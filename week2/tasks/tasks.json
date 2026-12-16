@@ -1,0 +1,1002 @@
+[
+  {
+    "id": "t01",
+    "title": "Adult, nothing outstanding",
+    "source": "demo SFC10005",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-14",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": []
+    },
+    "expected": {
+      "codes": [],
+      "action": "none"
+    }
+  },
+  {
+    "id": "t02",
+    "title": "Optional purposes never asked",
+    "source": "demo SFC10001",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-07-13",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": []
+    },
+    "expected": {
+      "codes": [
+        "purpose_never_asked"
+      ],
+      "action": "record_choice"
+    }
+  },
+  {
+    "id": "t03",
+    "title": "Mobile not verified, purposes never asked",
+    "source": "demo SFC10003",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-07-17",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": false,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": []
+    },
+    "expected": {
+      "codes": [
+        "mobile_unverified",
+        "purpose_never_asked"
+      ],
+      "action": "verify_mobile"
+    }
+  },
+  {
+    "id": "t04",
+    "title": "Notice never shown",
+    "source": "demo DRC10054",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 120,
+      "notice": {
+        "lastShownOn": null,
+        "lastShownIsCurrent": false
+      },
+      "mobileVerified": true,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": []
+    },
+    "expected": {
+      "codes": [
+        "notice_not_shown",
+        "purpose_never_asked"
+      ],
+      "action": "send_notice"
+    }
+  },
+  {
+    "id": "t05",
+    "title": "Child, guardian not verified",
+    "source": "demo LSC10047",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-04",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": {
+        "age": 6,
+        "guardianRecorded": true,
+        "guardianVerified": false
+      },
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": []
+    },
+    "expected": {
+      "codes": [
+        "guardian_unverified"
+      ],
+      "action": "verify_guardian"
+    }
+  },
+  {
+    "id": "t06",
+    "title": "Notice shown, but an older version",
+    "source": "edited SFC10005",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-14",
+        "lastShownIsCurrent": false
+      },
+      "mobileVerified": true,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": []
+    },
+    "expected": {
+      "codes": [
+        "notice_outdated"
+      ],
+      "action": "send_notice"
+    }
+  },
+  {
+    "id": "t07",
+    "title": "Consent review due",
+    "source": "edited SFC10005",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-14",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": "2026-12-28",
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": []
+    },
+    "expected": {
+      "codes": [
+        "consent_review_due"
+      ],
+      "action": "record_choice"
+    }
+  },
+  {
+    "id": "t08",
+    "title": "Child, no guardian recorded",
+    "source": "edited SFC10014",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-04",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": {
+        "age": 1,
+        "guardianRecorded": false,
+        "guardianVerified": false
+      },
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": []
+    },
+    "expected": {
+      "codes": [
+        "minor_without_guardian"
+      ],
+      "action": "add_guardian"
+    }
+  },
+  {
+    "id": "t09",
+    "title": "Access request overdue",
+    "source": "edited SFC10005",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-14",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": [
+        {
+          "type": "access",
+          "daysLeft": -2,
+          "requesterVerification": "verified",
+          "acknowledged": true,
+          "openTasks": 1
+        }
+      ]
+    },
+    "expected": {
+      "codes": [
+        "request_overdue"
+      ],
+      "action": "handle_request"
+    }
+  },
+  {
+    "id": "t10",
+    "title": "Correction request due in 2 days",
+    "source": "edited SFC10005",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-14",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": [
+        {
+          "type": "correction",
+          "daysLeft": 2,
+          "requesterVerification": "verified",
+          "acknowledged": true,
+          "openTasks": 0
+        }
+      ]
+    },
+    "expected": {
+      "codes": [
+        "request_due_soon"
+      ],
+      "action": "handle_request"
+    }
+  },
+  {
+    "id": "t11",
+    "title": "Erasure request not acknowledged",
+    "source": "edited SFC10005",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-14",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": [
+        {
+          "type": "erasure",
+          "daysLeft": 25,
+          "requesterVerification": "verified",
+          "acknowledged": false,
+          "openTasks": 0
+        }
+      ]
+    },
+    "expected": {
+      "codes": [
+        "request_not_acknowledged"
+      ],
+      "action": "acknowledge_request"
+    }
+  },
+  {
+    "id": "t12",
+    "title": "Requester not verified",
+    "source": "edited SFC10005",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-14",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": [
+        {
+          "type": "access",
+          "daysLeft": 18,
+          "requesterVerification": "pending",
+          "acknowledged": true,
+          "openTasks": 0
+        }
+      ]
+    },
+    "expected": {
+      "codes": [
+        "requester_unverified"
+      ],
+      "action": "verify_requester"
+    }
+  },
+  {
+    "id": "t13",
+    "title": "Unacknowledged request, old notice, mobile not verified",
+    "source": "edited SFC10005",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-14",
+        "lastShownIsCurrent": false
+      },
+      "mobileVerified": false,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": [
+        {
+          "type": "grievance",
+          "daysLeft": 22,
+          "requesterVerification": "verified",
+          "acknowledged": false,
+          "openTasks": 0
+        }
+      ]
+    },
+    "expected": {
+      "codes": [
+        "mobile_unverified",
+        "notice_outdated",
+        "request_not_acknowledged"
+      ],
+      "action": "acknowledge_request"
+    }
+  },
+  {
+    "id": "t14",
+    "title": "Overdue request from an unverified requester, not acknowledged",
+    "source": "edited SFC10005",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-14",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": [
+        {
+          "type": "erasure",
+          "daysLeft": -5,
+          "requesterVerification": "pending",
+          "acknowledged": false,
+          "openTasks": 0
+        }
+      ]
+    },
+    "expected": {
+      "codes": [
+        "request_not_acknowledged",
+        "request_overdue",
+        "requester_unverified"
+      ],
+      "action": "handle_request"
+    }
+  },
+  {
+    "id": "t15",
+    "title": "Child: notice never shown, no guardian, mobile not verified",
+    "source": "edited SFC10014",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": null,
+        "lastShownIsCurrent": false
+      },
+      "mobileVerified": false,
+      "minor": {
+        "age": 1,
+        "guardianRecorded": false,
+        "guardianVerified": false
+      },
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": []
+    },
+    "expected": {
+      "codes": [
+        "minor_without_guardian",
+        "mobile_unverified",
+        "notice_not_shown"
+      ],
+      "action": "send_notice"
+    }
+  },
+  {
+    "id": "t16",
+    "title": "Child: guardian not verified, mobile not verified, purpose never asked",
+    "source": "edited SFC10014",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-04",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": false,
+      "minor": {
+        "age": 1,
+        "guardianRecorded": true,
+        "guardianVerified": false
+      },
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": []
+    },
+    "expected": {
+      "codes": [
+        "guardian_unverified",
+        "mobile_unverified",
+        "purpose_never_asked"
+      ],
+      "action": "verify_guardian"
+    }
+  },
+  {
+    "id": "t17",
+    "title": "Child: blocked purpose never asked, mobile not verified",
+    "source": "edited SFC10014",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-04",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": false,
+      "minor": {
+        "age": 1,
+        "guardianRecorded": true,
+        "guardianVerified": true
+      },
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": []
+    },
+    "expected": {
+      "codes": [
+        "mobile_unverified"
+      ],
+      "action": "verify_mobile"
+    }
+  },
+  {
+    "id": "t18",
+    "title": "Child: only a blocked purpose never asked (nothing to do)",
+    "source": "edited SFC10014",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-04",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": {
+        "age": 1,
+        "guardianRecorded": true,
+        "guardianVerified": true
+      },
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "never_asked",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": []
+    },
+    "expected": {
+      "codes": [],
+      "action": "none"
+    }
+  },
+  {
+    "id": "t19",
+    "title": "Request with 4 days left, acknowledged and verified (nothing to do)",
+    "source": "edited SFC10005",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-14",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": [
+        {
+          "type": "correction",
+          "daysLeft": 4,
+          "requesterVerification": "verified",
+          "acknowledged": true,
+          "openTasks": 2
+        }
+      ]
+    },
+    "expected": {
+      "codes": [],
+      "action": "none"
+    }
+  },
+  {
+    "id": "t20",
+    "title": "Two requests: one due today, one not acknowledged",
+    "source": "edited SFC10005",
+    "input": {
+      "today": "2026-12-14",
+      "responsePeriodDays": 30,
+      "notice": {
+        "lastShownOn": "2027-06-14",
+        "lastShownIsCurrent": true
+      },
+      "mobileVerified": true,
+      "minor": null,
+      "purposes": [
+        {
+          "code": "reminders",
+          "description": "Appointment reminders by SMS or WhatsApp",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": false
+        },
+        {
+          "code": "marketing",
+          "description": "Health-camp and offer messages",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        },
+        {
+          "code": "testimonial",
+          "description": "Photo or review used in publicity",
+          "state": "granted",
+          "reviewDueBy": null,
+          "blockedForMinor": true
+        }
+      ],
+      "openRequests": [
+        {
+          "type": "withdrawal",
+          "daysLeft": 0,
+          "requesterVerification": "verified",
+          "acknowledged": true,
+          "openTasks": 0
+        },
+        {
+          "type": "access",
+          "daysLeft": 28,
+          "requesterVerification": "verified",
+          "acknowledged": false,
+          "openTasks": 0
+        }
+      ]
+    },
+    "expected": {
+      "codes": [
+        "request_due_soon",
+        "request_not_acknowledged"
+      ],
+      "action": "handle_request"
+    }
+  }
+]
