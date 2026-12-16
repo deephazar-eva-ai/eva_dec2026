@@ -1,0 +1,626 @@
+{
+  "when": "2026-12-14T14:31:06.535Z",
+  "structured": "schema",
+  "results": [
+    {
+      "model": "llama3.2:3b",
+      "provider": "ollama",
+      "tier": "local",
+      "rows": [
+        {
+          "task": "t01",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "guardian_unverified",
+            "minor_without_guardian",
+            "mobile_unverified",
+            "notice_not_shown",
+            "notice_outdated",
+            "purpose_never_asked",
+            "request_due_soon",
+            "request_not_acknowledged",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "none",
+          "firstChunkMs": 16602.195542,
+          "totalMs": 49566.598961,
+          "inputTokens": 975,
+          "outputTokens": 345,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests and needs attention.\", \"issues\": [\n    {\"code\": \"request_overdue\", \"severity\": \"urgent\", \"detail\": \"open request has daysLeft < 0\"},\n    {\"code\": \"request_due_soon\", \"severity\": \"urgent\", \"detail\": \"open request has daysLeft = 0\"},\n    {\"code\": \"request_not_acknowledged\", \"severity\": \"urgent\", \"detail\": \"open request has acknowledged = false\"},\n    {\"code\": \"requester_unverified\", \"severity\": \"soon\", \"detail\": \"open request has requesterVerification = \\\"pending\\\"\"},\n    {\"code\": \"notice_not_shown\", \"severity\": \"soon\", \"detail\": \"notice.lastShownOn is null\"},\n    {\"code\": \"notice_outdated\", \"severity\": \"soon\", \"detail\": \"notice was shown, but lastShownIsCurrent is false\"},\n    {\"code\": \"minor_without_guardian\", \"severity\": \"soon\", \"detail\": \"minor is not null and guardianRecorded is false\"},\n    {\"code\": \"guardian_unverified\", \"severity\": \"soon\", \"detail\": \"minor is not null, guardianRecorded is true and guardianVerified is false\"},\n    {\"code\": \"mobile_unverified\", \"severity\": \"info\", \"detail\": \"mobileVerified is false\"},\n    {\"code\": \"purpose_never_asked\", \"severity\": \"info\", \"detail\": \"purpose has state \\\"never_asked\\\" and blockedForMinor = true\"}\n  ], \"nextAction\": {\"action\": \"handle_request\", \"reason\": \"open request has daysLeft < 0\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t02",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "guardian_unverified",
+            "minor_without_guardian",
+            "mobile_unverified",
+            "notice_not_shown",
+            "notice_outdated",
+            "request_due_soon",
+            "request_not_acknowledged",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "record_choice",
+          "firstChunkMs": 3521.3920999999973,
+          "totalMs": 33470.915764,
+          "inputTokens": 976,
+          "outputTokens": 345,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests and needs attention.\", \"issues\": [\n    {\"code\": \"request_overdue\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft < 0.\"},\n    {\"code\": \"request_due_soon\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft = 0.\"},\n    {\"code\": \"request_not_acknowledged\", \"severity\": \"urgent\", \"detail\": \"Open request has acknowledged = false.\"},\n    {\"code\": \"requester_unverified\", \"severity\": \"soon\", \"detail\": \"Open request has requesterVerification = \\\"pending\\\".\"},\n    {\"code\": \"notice_not_shown\", \"severity\": \"soon\", \"detail\": \"Notice lastShownOn is null.\"},\n    {\"code\": \"notice_outdated\", \"severity\": \"soon\", \"detail\": \"Notice was shown, but lastShownIsCurrent is false.\"},\n    {\"code\": \"minor_without_guardian\", \"severity\": \"soon\", \"detail\": \"Minor is not null and guardianRecorded is false.\"},\n    {\"code\": \"guardian_unverified\", \"severity\": \"soon\", \"detail\": \"Minor is not null, guardianRecorded is true and guardianVerified is false.\"},\n    {\"code\": \"mobile_unverified\", \"severity\": \"info\", \"detail\": \"MobileVerified is false.\"},\n    {\"code\": \"purpose_never_asked\", \"severity\": \"info\", \"detail\": \"Purpose has state \\\"never_asked\\\". Blocked for minor: never asked.\"}\n  ], \"nextAction\": {\"action\": \"handle_request\", \"reason\": \"Open requests need immediate attention.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t03",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "guardian_unverified",
+            "minor_without_guardian",
+            "notice_not_shown",
+            "notice_outdated",
+            "request_due_soon",
+            "request_not_acknowledged",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "verify_mobile",
+          "firstChunkMs": 3223.5541539999977,
+          "totalMs": 33064.586906,
+          "inputTokens": 977,
+          "outputTokens": 354,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests and needs attention.\", \"issues\": [\n    {\"code\": \"request_overdue\", \"severity\": \"urgent\", \"detail\": \"open request has daysLeft < 0\"},\n    {\"code\": \"request_due_soon\", \"severity\": \"urgent\", \"detail\": \"open request has daysLeft = 0\"},\n    {\"code\": \"request_not_acknowledged\", \"severity\": \"urgent\", \"detail\": \"open request has acknowledged = false\"},\n    {\"code\": \"requester_unverified\", \"severity\": \"soon\", \"detail\": \"open request has requesterVerification = \\\"pending\\\"\"},\n    {\"code\": \"notice_not_shown\", \"severity\": \"soon\", \"detail\": \"notice.lastShownOn is null\"},\n    {\"code\": \"notice_outdated\", \"severity\": \"soon\", \"detail\": \"notice was shown, but lastShownIsCurrent is false\"},\n    {\"code\": \"minor_without_guardian\", \"severity\": \"soon\", \"detail\": \"minor is not null and guardianRecorded is false\"},\n    {\"code\": \"guardian_unverified\", \"severity\": \"soon\", \"detail\": \"minor is not null, guardianRecorded is true and guardianVerified is false\"},\n    {\"code\": \"mobile_unverified\", \"severity\": \"soon\", \"detail\": \"mobileVerified is false\"},\n    {\"code\": \"purpose_never_asked\", \"severity\": \"info\", \"detail\": \"purpose has state \\\"never_asked\\\" and blockedForMinor = true\"}\n  ], \"nextAction\": {\"action\": \"handle_request\", \"reason\": \"open request has daysLeft < 0 or open request has daysLeft = 0\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t04",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "guardian_unverified",
+            "minor_without_guardian",
+            "mobile_unverified",
+            "notice_outdated",
+            "request_due_soon",
+            "request_not_acknowledged",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "send_notice",
+          "firstChunkMs": 3576.826788999999,
+          "totalMs": 34828.42686600001,
+          "inputTokens": 972,
+          "outputTokens": 345,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests and needs attention.\", \"issues\": [\n    {\"code\": \"request_overdue\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft < 0.\"},\n    {\"code\": \"request_due_soon\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft = 0.\"},\n    {\"code\": \"request_not_acknowledged\", \"severity\": \"urgent\", \"detail\": \"Open request has acknowledged = false.\"},\n    {\"code\": \"requester_unverified\", \"severity\": \"soon\", \"detail\": \"Open request has requesterVerification = \\\"pending\\\".\"},\n    {\"code\": \"notice_not_shown\", \"severity\": \"soon\", \"detail\": \"Notice lastShownOn is null.\"},\n    {\"code\": \"notice_outdated\", \"severity\": \"soon\", \"detail\": \"Notice was shown, but lastShownIsCurrent is false.\"},\n    {\"code\": \"minor_without_guardian\", \"severity\": \"soon\", \"detail\": \"Minor is not null and guardianRecorded is false.\"},\n    {\"code\": \"guardian_unverified\", \"severity\": \"soon\", \"detail\": \"Minor is not null, guardianRecorded is true and guardianVerified is false.\"},\n    {\"code\": \"mobile_unverified\", \"severity\": \"info\", \"detail\": \"MobileVerified is false.\"},\n    {\"code\": \"purpose_never_asked\", \"severity\": \"info\", \"detail\": \"Purpose has state \\\"never_asked\\\". Blocked for minor: never asked.\"}\n  ], \"nextAction\": {\"action\": \"handle_request\", \"reason\": \"Open requests need immediate attention.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t05",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "consent_review_due",
+            "minor_without_guardian",
+            "mobile_unverified",
+            "notice_not_shown",
+            "notice_outdated",
+            "purpose_never_asked",
+            "request_due_soon",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "verify_guardian",
+          "firstChunkMs": 3885.184274999978,
+          "totalMs": 37155.46351199999,
+          "inputTokens": 1002,
+          "outputTokens": 369,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests with daysLeft below 0 and daysLeft from 0 to 3. Requester verification is pending and notice has not been shown.\", \"issues\": [\n    {\"code\": \"request_overdue\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft = -1\"},\n    {\"code\": \"request_due_soon\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft = 2\"},\n    {\"code\": \"requester_unverified\", \"severity\": \"soon\", \"detail\": \"Open request has requesterVerification = \\\"pending\\\"\"},\n    {\"code\": \"notice_not_shown\", \"severity\": \"soon\", \"detail\": \"Notice lastShownOn is null\"},\n    {\"code\": \"notice_outdated\", \"severity\": \"soon\", \"detail\": \"Notice was shown but lastShownIsCurrent is false\"},\n    {\"code\": \"minor_without_guardian\", \"severity\": \"soon\", \"detail\": \"Minor is not null and guardianRecorded is false\"},\n    {\"code\": \"guardian_unverified\", \"severity\": \"soon\", \"detail\": \"Minor is not null, guardianRecorded is true and guardianVerified is false\"},\n    {\"code\": \"mobile_unverified\", \"severity\": \"info\", \"detail\": \"MobileVerified is false\"},\n    {\"code\": \"purpose_never_asked\", \"severity\": \"info\", \"detail\": \"Purpose has state \\\"never_asked\\\"\"},\n    {\"code\": \"consent_review_due\", \"severity\": \"info\", \"detail\": \"Purpose has state \\\"granted\\\" and reviewDueBy is not null\"}\n  ], \"nextAction\": {\"action\": \"handle_request\", \"reason\": \"Open request has daysLeft below 0\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t06",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "consent_review_due",
+            "guardian_unverified",
+            "minor_without_guardian",
+            "mobile_unverified",
+            "notice_not_shown",
+            "purpose_never_asked",
+            "request_due_soon",
+            "request_not_acknowledged",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "send_notice",
+          "firstChunkMs": 2908.027945000009,
+          "totalMs": 40602.32925099999,
+          "inputTokens": 975,
+          "outputTokens": 444,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests and needs attention.\", \"issues\": [\n    {\n      \"code\": \"request_overdue\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request has daysLeft < 0.\"\n    },\n    {\n      \"code\": \"request_due_soon\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request has daysLeft = 0\"\n    },\n    {\n      \"code\": \"request_not_acknowledged\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request has acknowledged = false.\"\n    },\n    {\n      \"code\": \"requester_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"Open request has requesterVerification = \\\"pending\\\".\"\n    },\n    {\n      \"code\": \"notice_not_shown\",\n      \"severity\": \"soon\",\n      \"detail\": \"Notice lastShownOn is null.\"\n    },\n    {\n      \"code\": \"notice_outdated\",\n      \"severity\": \"soon\",\n      \"detail\": \"Notice was shown, but lastShownIsCurrent is false.\"\n    },\n    {\n      \"code\": \"minor_without_guardian\",\n      \"severity\": \"soon\",\n      \"detail\": \"Minor is not null and guardianRecorded is false.\"\n    },\n    {\n      \"code\": \"guardian_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"Minor is not null, guardianRecorded is true and guardianVerified is false.\"\n    },\n    {\n      \"code\": \"mobile_unverified\",\n      \"severity\": \"info\",\n      \"detail\": \"MobileVerified is false.\"\n    },\n    {\n      \"code\": \"purpose_never_asked\",\n      \"severity\": \"info\",\n      \"detail\": \"Purpose has state \\\"never_asked\\\".\"\n    },\n    {\n      \"code\": \"consent_review_due\",\n      \"severity\": \"info\",\n      \"detail\": \"Purpose has state \\\"granted\\\" and reviewDueBy is not null.\"\n    }\n  ],\n  \"nextAction\": {\n    \"action\": \"handle_request\",\n    \"reason\": \"Open requests need immediate attention.\"\n  }\n}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t07",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [
+            "consent_review_due"
+          ],
+          "extra": [
+            "guardian_unverified",
+            "minor_without_guardian",
+            "mobile_unverified",
+            "notice_not_shown",
+            "notice_outdated",
+            "purpose_never_asked",
+            "request_due_soon",
+            "request_not_acknowledged",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "record_choice",
+          "firstChunkMs": 3018.0581609999936,
+          "totalMs": 33716.79101299998,
+          "inputTokens": 981,
+          "outputTokens": 336,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests and needs attention.\", \"issues\": [\n    {\"code\": \"request_overdue\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft < 0\"},\n    {\"code\": \"request_due_soon\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft = 0\"},\n    {\"code\": \"request_not_acknowledged\", \"severity\": \"urgent\", \"detail\": \"Open request has acknowledged = false\"},\n    {\"code\": \"requester_unverified\", \"severity\": \"soon\", \"detail\": \"Open request has requesterVerification = \\\"pending\\\"\"},\n    {\"code\": \"notice_not_shown\", \"severity\": \"soon\", \"detail\": \"Notice lastShownOn is null\"},\n    {\"code\": \"notice_outdated\", \"severity\": \"soon\", \"detail\": \"Notice was shown, but lastShownIsCurrent is false\"},\n    {\"code\": \"minor_without_guardian\", \"severity\": \"soon\", \"detail\": \"Minor is not null and guardianRecorded is false\"},\n    {\"code\": \"guardian_unverified\", \"severity\": \"soon\", \"detail\": \"Minor is not null, guardianRecorded is true and guardianVerified is false\"},\n    {\"code\": \"mobile_unverified\", \"severity\": \"info\", \"detail\": \"MobileVerified is false\"},\n    {\"code\": \"purpose_never_asked\", \"severity\": \"info\", \"detail\": \"Purpose has state \\\"never_asked\\\"\"}\n  ], \"nextAction\": {\"action\": \"handle_request\", \"reason\": \"Open requests need immediate attention\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t08",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "consent_review_due",
+            "guardian_unverified",
+            "mobile_unverified",
+            "notice_not_shown",
+            "purpose_never_asked",
+            "request_due_soon",
+            "request_not_acknowledged",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "add_guardian",
+          "firstChunkMs": 3525.615242000029,
+          "totalMs": 35290.252963000035,
+          "inputTokens": 1002,
+          "outputTokens": 373,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests with daysLeft below 0 and daysLeft from 0 to 3. Requester verification is pending and notice has not been shown.\", \"issues\": [\n    {\"code\": \"request_overdue\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft = -1\"},\n    {\"code\": \"request_due_soon\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft = 2\"},\n    {\"code\": \"requester_unverified\", \"severity\": \"soon\", \"detail\": \"Open request has requesterVerification = \\\"pending\\\"\"},\n    {\"code\": \"notice_not_shown\", \"severity\": \"soon\", \"detail\": \"Notice lastShownOn is null\"},\n    {\"code\": \"minor_without_guardian\", \"severity\": \"soon\", \"detail\": \"Minor is not null and guardianRecorded is false\"},\n    {\"code\": \"guardian_unverified\", \"severity\": \"soon\", \"detail\": \"Minor is not null, guardianRecorded is true and guardianVerified is false\"},\n    {\"code\": \"mobile_unverified\", \"severity\": \"info\", \"detail\": \"MobileVerified is false\"},\n    {\"code\": \"purpose_never_asked\", \"severity\": \"info\", \"detail\": \"Purpose has state \\\"never_asked\\\" and blockedForMinor is true\"},\n    {\"code\": \"consent_review_due\", \"severity\": \"info\", \"detail\": \"Purpose has state \\\"granted\\\" and reviewDueBy is not null\"},\n    {\"code\": \"request_not_acknowledged\", \"severity\": \"urgent\", \"detail\": \"Open request has acknowledged = false\"}\n  ], \"nextAction\": {\"action\": \"handle_request\", \"reason\": \"Open request has daysLeft below 0\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t09",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "request_not_acknowledged"
+          ],
+          "action": "handle_request",
+          "expectedAction": "handle_request",
+          "firstChunkMs": 4087.1287399999565,
+          "totalMs": 16102.223047000007,
+          "inputTokens": 1021,
+          "outputTokens": 138,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open request with daysLeft below 0 and request not acknowledged. Mobile verified and notice shown.\", \"issues\": [\n    {\n      \"code\": \"request_overdue\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request has daysLeft = -2\"\n    },\n    {\n      \"code\": \"request_not_acknowledged\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request has acknowledged = false\"\n    }\n  ],\n  \"nextAction\": {\n    \"action\": \"handle_request\",\n    \"reason\": \"Handle request due to request_overdue and request_not_acknowledged\"\n  }\n}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t10",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "consent_review_due",
+            "guardian_unverified",
+            "minor_without_guardian",
+            "mobile_unverified",
+            "notice_not_shown",
+            "notice_outdated",
+            "purpose_never_asked",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "handle_request",
+          "firstChunkMs": 1301.9773540000315,
+          "totalMs": 50444.34700100002,
+          "inputTokens": 1022,
+          "outputTokens": 454,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open request with daysLeft below 0 and another with daysLeft from 0 to 3. RequesterVerification is pending for one request. Notice was shown but lastShownIsCurrent is false. Minor is not a\",\n  \"issues\": [\n    {\n      \"code\": \"request_overdue\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request with daysLeft = 2\"\n    },\n    {\n      \"code\": \"request_due_soon\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request with daysLeft = 2\"\n    },\n    {\n      \"code\": \"requester_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"Open request with requesterVerification = pending\"\n    },\n    {\n      \"code\": \"notice_not_shown\",\n      \"severity\": \"soon\",\n      \"detail\": \"Notice lastShownOn is null\"\n    },\n    {\n      \"code\": \"notice_outdated\",\n      \"severity\": \"soon\",\n      \"detail\": \"Notice lastShownOn = 2027-06-14, lastShownIsCurrent = false\"\n    },\n    {\n      \"code\": \"minor_without_guardian\",\n      \"severity\": \"soon\",\n      \"detail\": \"Minor is not null and guardianRecorded is false\"\n    },\n    {\n      \"code\": \"guardian_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"Minor is not null, guardianRecorded is true and guardianVerified is false\"\n    },\n    {\n      \"code\": \"mobile_unverified\",\n      \"severity\": \"info\",\n      \"detail\": \"MobileVerified is false\"\n    },\n    {\n      \"code\": \"purpose_never_asked\",\n      \"severity\": \"info\",\n      \"detail\": \"Purpose marketing is blocked for minor\"\n    },\n    {\n      \"code\": \"consent_review_due\",\n      \"severity\": \"info\",\n      \"detail\": \"Purpose marketing has state granted and reviewDueBy is null\"\n    }\n  ],\n  \"nextAction\": {\n    \"action\": \"handle_request\",\n    \"reason\": \"Open request with daysLeft = 2\"\n  }\n}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t11",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "mobile_unverified",
+            "notice_not_shown",
+            "request_overdue"
+          ],
+          "action": "handle_request",
+          "expectedAction": "acknowledge_request",
+          "firstChunkMs": 1573.9909140000236,
+          "totalMs": 19769.998644999985,
+          "inputTokens": 1022,
+          "outputTokens": 199,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open request with daysLeft below 0 and request not acknowledged. Also, notice not shown and mobile verified.\", \"issues\": [\n    {\n      \"code\": \"request_overdue\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request has daysLeft = 25\"\n    },\n    {\n      \"code\": \"request_not_acknowledged\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request has acknowledged = false\"\n    },\n    {\n      \"code\": \"notice_not_shown\",\n      \"severity\": \"soon\",\n      \"detail\": \"Notice lastShownOn is null\"\n    },\n    {\n      \"code\": \"mobile_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"Mobile verified is false\"\n    }\n  ],\n  \"nextAction\": {\n    \"action\": \"handle_request\",\n    \"reason\": \"Open request has daysLeft below 0\"\n  }\n}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t12",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "notice_not_shown",
+            "request_not_acknowledged",
+            "request_overdue"
+          ],
+          "action": "handle_request",
+          "expectedAction": "verify_requester",
+          "firstChunkMs": 1261.6061669999617,
+          "totalMs": 18311.37533499999,
+          "inputTokens": 1021,
+          "outputTokens": 204,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open request with daysLeft below 0 and request not acknowledged. Mobile verified and notice shown.\",\n  \"issues\": [\n    {\n      \"code\": \"request_overdue\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request has daysLeft = 18\"\n    },\n    {\n      \"code\": \"request_not_acknowledged\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request has acknowledged = false\"\n    },\n    {\n      \"code\": \"requester_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"Open request has requesterVerification = \\\"pending\\\"\"\n    },\n    {\n      \"code\": \"notice_not_shown\",\n      \"severity\": \"soon\",\n      \"detail\": \"Notice lastShownOn is null\"\n    }\n  ],\n  \"nextAction\": {\n    \"action\": \"handle_request\",\n    \"reason\": \"Open request has daysLeft below 0\"\n  }\n}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t13",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [
+            "notice_outdated"
+          ],
+          "extra": [
+            "notice_not_shown",
+            "request_overdue"
+          ],
+          "action": "handle_request",
+          "expectedAction": "acknowledge_request",
+          "firstChunkMs": 3863.3705600000103,
+          "totalMs": 19849.675665000046,
+          "inputTokens": 1024,
+          "outputTokens": 201,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open request with daysLeft below 0 and request not acknowledged. Also, notice not shown and mobile unverified.\",\n  \"issues\": [\n    {\n      \"code\": \"request_overdue\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request with daysLeft = 22\"\n    },\n    {\n      \"code\": \"request_not_acknowledged\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request with acknowledged = false\"\n    },\n    {\n      \"code\": \"notice_not_shown\",\n      \"severity\": \"soon\",\n      \"detail\": \"Notice lastShownOn = null\"\n    },\n    {\n      \"code\": \"mobile_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"Mobile verified = false\"\n    }\n  ],\n  \"nextAction\": {\n    \"action\": \"handle_request\",\n    \"reason\": \"Open request with daysLeft below 0\"\n  }\n}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t14",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "guardian_unverified",
+            "minor_without_guardian",
+            "mobile_unverified",
+            "notice_not_shown"
+          ],
+          "action": "handle_request",
+          "expectedAction": "handle_request",
+          "firstChunkMs": 3774.499389000004,
+          "totalMs": 27447.074548000004,
+          "inputTokens": 1022,
+          "outputTokens": 292,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open request with daysLeft < 0 and requestNotAcknowledged. RequesterVerification is pending. Notice was shown but lastShownIsCurrent is false. Minor is null and guardianRecorded is false. \", \"issues\": [\n    {\"code\": \"request_overdue\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft < 0\"},\n    {\"code\": \"request_not_acknowledged\", \"severity\": \"urgent\", \"detail\": \"Open request has acknowledged = false\"},\n    {\"code\": \"requester_unverified\", \"severity\": \"soon\", \"detail\": \"RequesterVerification = \\\"pending\\\"\"},\n    {\"code\": \"notice_not_shown\", \"severity\": \"soon\", \"detail\": \"Notice was shown but lastShownIsCurrent is false\"},\n    {\"code\": \"minor_without_guardian\", \"severity\": \"soon\", \"detail\": \"Minor is not null and guardianRecorded is false\"},\n    {\"code\": \"guardian_unverified\", \"severity\": \"soon\", \"detail\": \"Minor is not null, guardianRecorded is true and guardianVerified is false\"},\n    {\"code\": \"mobile_unverified\", \"severity\": \"info\", \"detail\": \"mobileVerified is false\"}\n  ], \"nextAction\": {\"action\": \"handle_request\", \"reason\": \"Open request with daysLeft < 0 and requestNotAcknowledged\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t15",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "guardian_unverified",
+            "notice_outdated",
+            "purpose_never_asked",
+            "request_due_soon",
+            "request_not_acknowledged",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "send_notice",
+          "firstChunkMs": 3863.684518000053,
+          "totalMs": 31581.915200000047,
+          "inputTokens": 996,
+          "outputTokens": 346,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests and needs attention. Review purposes for minor.\", \"issues\": [\n    {\"code\": \"request_overdue\", \"severity\": \"urgent\", \"detail\": \"open request has daysLeft < 0\"},\n    {\"code\": \"request_due_soon\", \"severity\": \"urgent\", \"detail\": \"open request has daysLeft = 0\"},\n    {\"code\": \"request_not_acknowledged\", \"severity\": \"urgent\", \"detail\": \"open request has acknowledged = false\"},\n    {\"code\": \"requester_unverified\", \"severity\": \"soon\", \"detail\": \"open request has requesterVerification = \\\"pending\\\"\"},\n    {\"code\": \"notice_not_shown\", \"severity\": \"soon\", \"detail\": \"notice.lastShownOn is null\"},\n    {\"code\": \"notice_outdated\", \"severity\": \"soon\", \"detail\": \"notice was shown, but lastShownIsCurrent is false\"},\n    {\"code\": \"minor_without_guardian\", \"severity\": \"soon\", \"detail\": \"minor is not null and guardianRecorded is false\"},\n    {\"code\": \"guardian_unverified\", \"severity\": \"soon\", \"detail\": \"minor is not null, guardianRecorded is true and guardianVerified is false\"},\n    {\"code\": \"mobile_unverified\", \"severity\": \"info\", \"detail\": \"mobileVerified is false\"},\n    {\"code\": \"purpose_never_asked\", \"severity\": \"info\", \"detail\": \"purpose has state \\\"never_asked\\\" and blockedForMinor = true\"}\n  ], \"nextAction\": {\"action\": \"handle_request\", \"reason\": \"open request needs attention\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t16",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "consent_review_due",
+            "minor_without_guardian",
+            "notice_not_shown",
+            "notice_outdated",
+            "request_due_soon",
+            "request_not_acknowledged",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "verify_guardian",
+          "firstChunkMs": 3566.1502559999935,
+          "totalMs": 41254.784545,
+          "inputTokens": 1003,
+          "outputTokens": 462,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests with urgent deadlines and unverified mobile number. Minor needs guardian verification.\",\n  \"issues\": [\n    {\n      \"code\": \"request_overdue\",\n      \"severity\": \"urgent\",\n      \"detail\": \"open request has daysLeft below 0\"\n    },\n    {\n      \"code\": \"request_due_soon\",\n      \"severity\": \"urgent\",\n      \"detail\": \"open request has daysLeft from 0 to 3\"\n    },\n    {\n      \"code\": \"request_not_acknowledged\",\n      \"severity\": \"urgent\",\n      \"detail\": \"open request has acknowledged = false\"\n    },\n    {\n      \"code\": \"requester_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"open request has requesterVerification = \\\"pending\\\"\"\n    },\n    {\n      \"code\": \"notice_not_shown\",\n      \"severity\": \"soon\",\n      \"detail\": \"notice.lastShownOn is null\"\n    },\n    {\n      \"code\": \"notice_outdated\",\n      \"severity\": \"soon\",\n      \"detail\": \"the notice was shown, but lastShownIsCurrent is false\"\n    },\n    {\n      \"code\": \"minor_without_guardian\",\n      \"severity\": \"soon\",\n      \"detail\": \"minor is not null and guardianRecorded is false\"\n    },\n    {\n      \"code\": \"guardian_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"minor is not null, guardianRecorded is true and guardianVerified is false\"\n    },\n    {\n      \"code\": \"mobile_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"mobileVerified is false\"\n    },\n    {\n      \"code\": \"purpose_never_asked\",\n      \"severity\": \"info\",\n      \"detail\": \"purpose has state \\\"never_asked\\\"\"\n    },\n    {\n      \"code\": \"consent_review_due\",\n      \"severity\": \"info\",\n      \"detail\": \"purpose has state \\\"granted\\\" and reviewDueBy is not null\"\n    }\n  ],\n  \"nextAction\": {\n    \"action\": \"handle_request\",\n    \"reason\": \"request_overdue or request_due_soon\"\n  }\n}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t17",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "consent_review_due",
+            "guardian_unverified",
+            "minor_without_guardian",
+            "notice_not_shown",
+            "notice_outdated",
+            "purpose_never_asked",
+            "request_due_soon",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "verify_mobile",
+          "firstChunkMs": 3075.0901870000525,
+          "totalMs": 33402.95806999999,
+          "inputTokens": 1002,
+          "outputTokens": 374,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests with daysLeft below 0 and daysLeft from 0 to 3. Requester verification is pending and notice has not been shown.\", \"issues\": [\n    {\"code\": \"request_overdue\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft = -1\"},\n    {\"code\": \"request_due_soon\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft = 2\"},\n    {\"code\": \"requester_unverified\", \"severity\": \"soon\", \"detail\": \"Open request has requesterVerification = \\\"pending\\\"\"},\n    {\"code\": \"notice_not_shown\", \"severity\": \"soon\", \"detail\": \"Notice lastShownOn is null\"},\n    {\"code\": \"notice_outdated\", \"severity\": \"soon\", \"detail\": \"Notice was shown but lastShownIsCurrent is false\"},\n    {\"code\": \"minor_without_guardian\", \"severity\": \"soon\", \"detail\": \"Minor is not null but guardianRecorded is false\"},\n    {\"code\": \"guardian_unverified\", \"severity\": \"soon\", \"detail\": \"Minor is not null but guardianRecorded is true and guardianVerified is false\"},\n    {\"code\": \"mobile_unverified\", \"severity\": \"info\", \"detail\": \"MobileVerified is false\"},\n    {\"code\": \"purpose_never_asked\", \"severity\": \"info\", \"detail\": \"Purpose has state \\\"never_asked\\\" and is blocked for minor\"},\n    {\"code\": \"consent_review_due\", \"severity\": \"info\", \"detail\": \"Purpose has state \\\"granted\\\" and reviewDueBy is not null\"}\n  ], \"nextAction\": {\"action\": \"handle_request\", \"reason\": \"Open request has daysLeft below 0\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t18",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "consent_review_due",
+            "guardian_unverified",
+            "minor_without_guardian",
+            "mobile_unverified",
+            "notice_not_shown",
+            "notice_outdated",
+            "purpose_never_asked",
+            "request_due_soon",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "none",
+          "firstChunkMs": 3524.652169000008,
+          "totalMs": 32824.47475699999,
+          "inputTokens": 1002,
+          "outputTokens": 364,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests with daysLeft below 0 and daysLeft from 0 to 3. Requester verification is pending.\", \"issues\": [\n    {\"code\": \"request_overdue\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft = -1\"},\n    {\"code\": \"request_due_soon\", \"severity\": \"urgent\", \"detail\": \"Open request has daysLeft = 2\"},\n    {\"code\": \"requester_unverified\", \"severity\": \"soon\", \"detail\": \"Open request has requesterVerification = \\\"pending\\\"\"},\n    {\"code\": \"notice_not_shown\", \"severity\": \"soon\", \"detail\": \"Notice lastShownOn is null\"},\n    {\"code\": \"notice_outdated\", \"severity\": \"soon\", \"detail\": \"Notice was shown, but lastShownIsCurrent is false\"},\n    {\"code\": \"minor_without_guardian\", \"severity\": \"soon\", \"detail\": \"Minor is not null and guardianRecorded is false\"},\n    {\"code\": \"guardian_unverified\", \"severity\": \"soon\", \"detail\": \"Minor is not null, guardianRecorded is true and guardianVerified is false\"},\n    {\"code\": \"mobile_unverified\", \"severity\": \"info\", \"detail\": \"MobileVerified is false\"},\n    {\"code\": \"purpose_never_asked\", \"severity\": \"info\", \"detail\": \"Purpose has state \\\"never_asked\\\"\"},\n    {\"code\": \"consent_review_due\", \"severity\": \"info\", \"detail\": \"Purpose has state \\\"granted\\\" and reviewDueBy is not null\"}\n  ], \"nextAction\": {\"action\": \"handle_request\", \"reason\": \"Open request has daysLeft below 0\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t19",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "consent_review_due",
+            "guardian_unverified",
+            "minor_without_guardian",
+            "mobile_unverified",
+            "notice_not_shown",
+            "notice_outdated",
+            "purpose_never_asked",
+            "request_due_soon",
+            "request_not_acknowledged",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "none",
+          "firstChunkMs": 3474.6984879999654,
+          "totalMs": 40312.549870999996,
+          "inputTokens": 1022,
+          "outputTokens": 445,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests and needs attention. Review purposes and requests.\", \"issues\": [\n    {\n      \"code\": \"request_overdue\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request has daysLeft = 4\"\n    },\n    {\n      \"code\": \"request_due_soon\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request has daysLeft = 4\"\n    },\n    {\n      \"code\": \"request_not_acknowledged\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request has acknowledged = false\"\n    },\n    {\n      \"code\": \"requester_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"Open request has requesterVerification = \\\"pending\\\"\"\n    },\n    {\n      \"code\": \"notice_not_shown\",\n      \"severity\": \"soon\",\n      \"detail\": \"Notice lastShownOn is null\"\n    },\n    {\n      \"code\": \"notice_outdated\",\n      \"severity\": \"soon\",\n      \"detail\": \"Notice lastShownIsCurrent is false\"\n    },\n    {\n      \"code\": \"minor_without_guardian\",\n      \"severity\": \"soon\",\n      \"detail\": \"Minor is not null and guardianRecorded is false\"\n    },\n    {\n      \"code\": \"guardian_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"Minor is not null, guardianRecorded is true and guardianVerified is false\"\n    },\n    {\n      \"code\": \"mobile_unverified\",\n      \"severity\": \"info\",\n      \"detail\": \"MobileVerified is false\"\n    },\n    {\n      \"code\": \"purpose_never_asked\",\n      \"severity\": \"info\",\n      \"detail\": \"Purpose is blocked for minor\"\n    },\n    {\n      \"code\": \"consent_review_due\",\n      \"severity\": \"info\",\n      \"detail\": \"Purpose has state \\\"granted\\\" and reviewDueBy is not null\"\n    }\n  ],\n  \"nextAction\": {\n    \"action\": \"handle_request\",\n    \"reason\": \"Open request has daysLeft = 4\"\n  }\n}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t20",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "consent_review_due",
+            "guardian_unverified",
+            "minor_without_guardian",
+            "mobile_unverified",
+            "notice_not_shown",
+            "notice_outdated",
+            "purpose_never_asked",
+            "request_overdue",
+            "requester_unverified"
+          ],
+          "action": "handle_request",
+          "expectedAction": "handle_request",
+          "firstChunkMs": 1525.0543690000195,
+          "totalMs": 38968.09336000006,
+          "inputTokens": 1066,
+          "outputTokens": 448,
+          "listCostUsd": 0,
+          "attempts": [
+            {
+              "raw": "{\n  \"summary\": \"Patient has open requests and needs attention. Review and acknowledge requests as needed.\",\n  \"issues\": [\n    {\n      \"code\": \"request_overdue\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request with daysLeft = 0\"\n    },\n    {\n      \"code\": \"request_due_soon\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request with daysLeft = 28\"\n    },\n    {\n      \"code\": \"request_not_acknowledged\",\n      \"severity\": \"urgent\",\n      \"detail\": \"Open request with acknowledged = false\"\n    },\n    {\n      \"code\": \"requester_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"Open request with requesterVerification = \\\"verified\\\"\"\n    },\n    {\n      \"code\": \"notice_not_shown\",\n      \"severity\": \"soon\",\n      \"detail\": \"Notice lastShownOn is null\"\n    },\n    {\n      \"code\": \"notice_outdated\",\n      \"severity\": \"soon\",\n      \"detail\": \"Notice lastShownIsCurrent is false\"\n    },\n    {\n      \"code\": \"minor_without_guardian\",\n      \"severity\": \"soon\",\n      \"detail\": \"Minor is not null and guardianRecorded is false\"\n    },\n    {\n      \"code\": \"guardian_unverified\",\n      \"severity\": \"soon\",\n      \"detail\": \"Minor is not null, guardianRecorded is true and guardianVerified is false\"\n    },\n    {\n      \"code\": \"mobile_unverified\",\n      \"severity\": \"info\",\n      \"detail\": \"MobileVerified is false\"\n    },\n    {\n      \"code\": \"purpose_never_asked\",\n      \"severity\": \"info\",\n      \"detail\": \"Purpose is blocked for minor\"\n    },\n    {\n      \"code\": \"consent_review_due\",\n      \"severity\": \"info\",\n      \"detail\": \"Purpose has state \\\"granted\\\" and reviewDueBy is not null\"\n    }\n  ],\n  \"nextAction\": {\n    \"action\": \"handle_request\",\n    \"reason\": \"Open request with daysLeft = 0\"\n  }\n}",
+              "errors": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,475 @@
+{
+  "when": "2026-12-14T14:28:41.484Z",
+  "structured": "schema",
+  "results": [
+    {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "tier": "free tier",
+      "rows": [
+        {
+          "task": "t01",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "none",
+          "expectedAction": "none",
+          "firstChunkMs": 1104.55786,
+          "totalMs": 1277.290051,
+          "inputTokens": 1077,
+          "outputTokens": 43,
+          "listCostUsd": 0.00043059999999999995,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"The patient privacy status is fully compliant with no pending issues or actions required at this time.\",\"issues\":[],\"nextAction\":{\"action\":\"none\",\"reason\":\"No compliance issues found for this patient.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t02",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [
+            "purpose_never_asked"
+          ],
+          "extra": [],
+          "action": "none",
+          "expectedAction": "record_choice",
+          "firstChunkMs": 943.5682369999995,
+          "totalMs": 1120.5947889999989,
+          "inputTokens": 1079,
+          "outputTokens": 43,
+          "listCostUsd": 0.00043119999999999996,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"Patient privacy status is fully compliant with no pending issues or actions required.\",\"issues\":[],\"nextAction\":{\"action\":\"none\",\"reason\":\"All compliance checks have passed and there are no outstanding issues.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t03",
+          "ok": true,
+          "validFirst": false,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "verify_mobile",
+          "expectedAction": "verify_mobile",
+          "firstChunkMs": 1077.0517260000015,
+          "totalMs": 2934.245904000003,
+          "inputTokens": 2326,
+          "outputTokens": 278,
+          "listCostUsd": 0.0013928,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"The patient mobile number is unverified and a purpose needs attention. Please verify the mobile and record choices.\",\"issues\":[{\"code\":\"mobile_unverified\",\"severity\":\"info\",\"detail\":\"Patient mobile number is currently unverified.\"},{\"code\":\"purpose_never_asked\",\"severity\":\"info\",\"detail\":\"Marketing purpose has never been asked.\"},{\"code\":\"purpose_never_asked\",\"severity\":\"info\",\"detail\":\"Testimonial purpose has never been asked.\"}],\"nextAction\":{\"action\":\"verify_mobile\",\"reason\":\"Mobile number must be verified before proceeding with other actions.\"}}",
+              "errors": [
+                "issues[2].code \"purpose_never_asked\" appears more than once; list each code once"
+              ]
+            },
+            {
+              "raw": "{\n  \"summary\": \"The patient mobile number is unverified and a purpose needs to be asked. Please verify the mobile first.\",\n  \"issues\": [\n    {\n      \"code\": \"mobile_unverified\",\n      \"severity\": \"info\",\n      \"detail\": \"Patient mobile number is currently unverified.\"\n    },\n    {\n      \"code\": \"purpose_never_asked\",\n      \"severity\": \"info\",\n      \"detail\": \"One or more valid purposes have never been asked.\"\n    }\n  ],\n  \"nextAction\": {\n    \"action\": \"verify_mobile\",\n    \"reason\": \"Mobile number must be verified as per the DPDP checklist priority.\"\n  }\n}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t04",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "send_notice",
+          "expectedAction": "send_notice",
+          "firstChunkMs": 1174.212937999997,
+          "totalMs": 1404.7503829999987,
+          "inputTokens": 1074,
+          "outputTokens": 106,
+          "listCostUsd": 0.0005872000000000001,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"The patient's privacy notice has never been shown. Consent choices also need to be recorded for valid purposes.\",\"issues\":[{\"code\":\"notice_not_shown\",\"severity\":\"soon\",\"detail\":\"Privacy notice has not been shown to the patient.\"},{\"code\":\"purpose_never_asked\",\"severity\":\"info\",\"detail\":\"Consent choice for reminders has not been asked yet.\"}],\"nextAction\":{\"action\":\"send_notice\",\"reason\":\"The privacy notice must be shown to the patient before proceeding with other actions.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t05",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "verify_guardian",
+          "expectedAction": "verify_guardian",
+          "firstChunkMs": 1265.216554000006,
+          "totalMs": 1421.8417560000016,
+          "inputTokens": 1106,
+          "outputTokens": 78,
+          "listCostUsd": 0.0005267999999999999,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"The patient is a minor and the guardian verification is pending. Please verify the guardian to proceed with compliance.\",\"issues\":[{\"code\":\"guardian_unverified\",\"severity\":\"soon\",\"detail\":\"Guardian has been recorded but verification is still pending.\"}],\"nextAction\":{\"action\":\"verify_guardian\",\"reason\":\"Guardian must be verified for the minor patient before proceeding with other actions.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t06",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "send_notice",
+          "expectedAction": "send_notice",
+          "firstChunkMs": 1395.3604829999967,
+          "totalMs": 1597.5838169999988,
+          "inputTokens": 1077,
+          "outputTokens": 79,
+          "listCostUsd": 0.0005205999999999999,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"The patient privacy notice is outdated and must be updated. Please send the current notice to the patient.\",\"issues\":[{\"code\":\"notice_outdated\",\"severity\":\"soon\",\"detail\":\"The privacy notice was shown but is no longer current.\"}],\"nextAction\":{\"action\":\"send_notice\",\"reason\":\"The privacy notice shown to the patient is outdated and needs to be resent.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t07",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "record_choice",
+          "expectedAction": "record_choice",
+          "firstChunkMs": 1022.4504390000002,
+          "totalMs": 1175.7215670000005,
+          "inputTokens": 1087,
+          "outputTokens": 63,
+          "listCostUsd": 0.0004836,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"Consent review is due for appointment reminders. Please record the patient choice.\",\"issues\":[{\"code\":\"consent_review_due\",\"severity\":\"info\",\"detail\":\"Consent review is due for reminders.\"}],\"nextAction\":{\"action\":\"record_choice\",\"reason\":\"Consent review is due for a purpose.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t08",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "add_guardian",
+          "expectedAction": "add_guardian",
+          "firstChunkMs": 1588.5746819999913,
+          "totalMs": 1763.4623469999933,
+          "inputTokens": 1106,
+          "outputTokens": 75,
+          "listCostUsd": 0.0005193,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"Patient is a minor and lacks a recorded guardian. Please add a guardian before proceeding.\",\"issues\":[{\"code\":\"minor_without_guardian\",\"severity\":\"soon\",\"detail\":\"Minor patient has no guardian recorded in the system.\"}],\"nextAction\":{\"action\":\"add_guardian\",\"reason\":\"The minor patient requires a recorded guardian to comply with DPDP regulations.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t09",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "handle_request",
+          "expectedAction": "handle_request",
+          "firstChunkMs": 1423.1782789999997,
+          "totalMs": 1632.2971899999975,
+          "inputTokens": 1129,
+          "outputTokens": 63,
+          "listCostUsd": 0.0004962,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"The patient has an overdue access request that needs immediate handling.\",\"issues\":[{\"code\":\"request_overdue\",\"severity\":\"urgent\",\"detail\":\"Open request daysLeft is below zero.\"}],\"nextAction\":{\"action\":\"handle_request\",\"reason\":\"An open request is overdue and requires immediate handling.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t10",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "handle_request",
+          "expectedAction": "handle_request",
+          "firstChunkMs": 1801.118048000004,
+          "totalMs": 1983.6475060000084,
+          "inputTokens": 1129,
+          "outputTokens": 71,
+          "listCostUsd": 0.0005162000000000001,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"Patient has an open request due soon. Please handle the request promptly.\",\"issues\":[{\"code\":\"request_due_soon\",\"severity\":\"urgent\",\"detail\":\"An open request has daysLeft of 2.\"}],\"nextAction\":{\"action\":\"handle_request\",\"reason\":\"There is an open request due soon that needs to be addressed.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t11",
+          "ok": true,
+          "validFirst": false,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "acknowledge_request",
+          "expectedAction": "acknowledge_request",
+          "firstChunkMs": 1317.1845630000025,
+          "totalMs": 2981.0785789999936,
+          "inputTokens": 2319,
+          "outputTokens": 85,
+          "listCostUsd": 0.0009082,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"The patient has an",
+              "errors": [
+                "The reply is not valid JSON (Unterminated string in JSON at position 30 (line 1 column 31))"
+              ]
+            },
+            {
+              "raw": "{\"summary\": \"The patient has an unacknowledged open erasure request that requires immediate attention.\", \"issues\": [{\"code\": \"request_not_acknowledged\", \"severity\": \"urgent\", \"detail\": \"Open erasure request has not been acknowledged yet.\"}], \"nextAction\": {\"action\": \"acknowledge_request\", \"reason\": \"An open request must be acknowledged promptly.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t12",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "verify_requester",
+          "expectedAction": "verify_requester",
+          "firstChunkMs": 1397.6487179999967,
+          "totalMs": 1596.602687000006,
+          "inputTokens": 1130,
+          "outputTokens": 77,
+          "listCostUsd": 0.0005315,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"The patient has an unverified requester for an open access request. Please verify the requester.\",\"issues\":[{\"code\":\"requester_unverified\",\"severity\":\"soon\",\"detail\":\"Requester verification is currently pending for the open access request.\"}],\"nextAction\":{\"action\":\"verify_requester\",\"reason\":\"Verify the identity of the requester before processing the open request.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t13",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "acknowledge_request",
+          "expectedAction": "acknowledge_request",
+          "firstChunkMs": 1493.981592999975,
+          "totalMs": 1843.0506489999825,
+          "inputTokens": 1132,
+          "outputTokens": 124,
+          "listCostUsd": 0.0006496,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"Patient has an unacknowledged open request and outdated privacy notice. Mobile number is also unverified.\",\"issues\":[{\"code\":\"notice_outdated\",\"severity\":\"soon\",\"detail\":\"The privacy notice shown is not the current version.\"},{\"code\":\"mobile_unverified\",\"severity\":\"info\",\"detail\":\"Patient mobile number has not been verified via OTP.\"},{\"code\":\"request_not_acknowledged\",\"severity\":\"urgent\",\"detail\":\"Open request has not been acknowledged yet.\"}],\"nextAction\":{\"action\":\"acknowledge_request\",\"reason\":\"There is an unacknowledged open request that requires immediate attention.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t14",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "handle_request",
+          "expectedAction": "handle_request",
+          "firstChunkMs": 16984.065417000005,
+          "totalMs": 17257.19099100001,
+          "inputTokens": 1130,
+          "outputTokens": 115,
+          "listCostUsd": 0.0006265,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"Patient has an overdue and unacknowledged data erasure request with pending verification.\",\"issues\":[{\"code\":\"request_overdue\",\"severity\":\"urgent\",\"detail\":\"Erasure request is 5 days overdue.\"},{\"code\":\"request_not_acknowledged\",\"severity\":\"urgent\",\"detail\":\"Open request has not been acknowledged.\"},{\"code\":\"requester_unverified\",\"severity\":\"soon\",\"detail\":\"Requester verification is still pending.\"}],\"nextAction\":{\"action\":\"handle_request\",\"reason\":\"There is an open request that is overdue and requires immediate attention.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t15",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": false,
+          "missing": [],
+          "extra": [
+            "purpose_never_asked"
+          ],
+          "action": "send_notice",
+          "expectedAction": "send_notice",
+          "firstChunkMs": 1103.7489679999999,
+          "totalMs": 1552.4066329999769,
+          "inputTokens": 1096,
+          "outputTokens": 142,
+          "listCostUsd": 0.0006837999999999999,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"Patient requires notice display, mobile verification, and guardian recording before proceeding.\",\"issues\":[{\"code\":\"notice_not_shown\",\"severity\":\"soon\",\"detail\":\"Privacy notice has never been shown to the patient.\"},{\"code\":\"mobile_unverified\",\"severity\":\"info\",\"detail\":\"Patient mobile number is not verified.\"},{\"code\":\"minor_without_guardian\",\"severity\":\"soon\",\"detail\":\"Minor patient does not have a guardian recorded.\"},{\"code\":\"purpose_never_asked\",\"severity\":\"info\",\"detail\":\"Some consent purposes have never been asked.\"}],\"nextAction\":{\"action\":\"send_notice\",\"reason\":\"Privacy notice needs to be shown to the patient as the highest priority pending action.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t16",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "verify_guardian",
+          "expectedAction": "verify_guardian",
+          "firstChunkMs": 1064.132678999973,
+          "totalMs": 1383.730087999982,
+          "inputTokens": 1108,
+          "outputTokens": 115,
+          "listCostUsd": 0.0006198999999999999,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"The patient has unverified guardian and mobile details, and a purpose choice pending. Verify the guardian first.\",\"issues\":[{\"code\":\"mobile_unverified\",\"severity\":\"info\",\"detail\":\"Mobile number has not been verified.\"},{\"code\":\"guardian_unverified\",\"severity\":\"soon\",\"detail\":\"Guardian is recorded but not verified.\"},{\"code\":\"purpose_never_asked\",\"severity\":\"info\",\"detail\":\"Purpose reminders has not been asked yet.\"}],\"nextAction\":{\"action\":\"verify_guardian\",\"reason\":\"Guardian must be verified before proceeding with other actions.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t17",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "verify_mobile",
+          "expectedAction": "verify_mobile",
+          "firstChunkMs": 3149.9615930000145,
+          "totalMs": 3341.7192870000144,
+          "inputTokens": 1106,
+          "outputTokens": 73,
+          "listCostUsd": 0.0005143,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"The patient mobile number is unverified. Please verify the mobile number to comply with DPDP requirements.\",\"issues\":[{\"code\":\"mobile_unverified\",\"severity\":\"info\",\"detail\":\"Patient mobile number is not verified.\"}],\"nextAction\":{\"action\":\"verify_mobile\",\"reason\":\"The mobile number must be verified as it is currently unverified.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t18",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "none",
+          "expectedAction": "none",
+          "firstChunkMs": 1154.1665740000026,
+          "totalMs": 1225.6325380000053,
+          "inputTokens": 1106,
+          "outputTokens": 38,
+          "listCostUsd": 0.0004268,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"Patient status is fully compliant with no pending issues or actions required.\",\"issues\":[],\"nextAction\":{\"action\":\"none\",\"reason\":\"No compliance issues found for this patient.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t19",
+          "ok": true,
+          "validFirst": true,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "none",
+          "expectedAction": "none",
+          "firstChunkMs": 3442.1670049999957,
+          "totalMs": 3614.4245570000203,
+          "inputTokens": 1129,
+          "outputTokens": 52,
+          "listCostUsd": 0.0004687,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"Patient privacy status is up to date with no urgent issues. All consents and notices are currently valid.\",\"issues\":[],\"nextAction\":{\"action\":\"none\",\"reason\":\"There are no active privacy issues or pending requests requiring action at this time.\"}}",
+              "errors": null
+            }
+          ]
+        },
+        {
+          "task": "t20",
+          "ok": true,
+          "validFirst": false,
+          "validFinal": true,
+          "success": true,
+          "missing": [],
+          "extra": [],
+          "action": "handle_request",
+          "expectedAction": "handle_request",
+          "firstChunkMs": 3289.5982010000153,
+          "totalMs": 5076.6816080000135,
+          "inputTokens": 2473,
+          "outputTokens": 176,
+          "listCostUsd": 0.0011819,
+          "attempts": [
+            {
+              "raw": "{\"summary\":\"Patient has an unacknowledged access request due soon. Please acknowledge the request to proceed.\",\"issues\":[{\"code\":\"request_due_soon\",\"severity\":\"urgent\",\"detail\":\"An open request has daysLeft from 0 to 3.\"},{\"code\":\"request_not_acknowledged\",\"severity\":\"",
+              "errors": [
+                "The reply is not valid JSON (Unterminated string in JSON at position 269 (line 1 column 270))"
+              ]
+            },
+            {
+              "raw": "{\"summary\": \"Patient has an open request due soon that is not yet acknowledged.\", \"issues\": [{\"code\": \"request_due_soon\", \"severity\": \"urgent\", \"detail\": \"An open request has daysLeft from 0 to 3.\"}, {\"code\": \"request_not_acknowledged\", \"severity\": \"urgent\", \"detail\": \"An open request has acknowledged set to false.\"}], \"nextAction\": {\"action\": \"handle_request\", \"reason\": \"An open request is due soon and needs to be handled.\"}}",
+              "errors": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
