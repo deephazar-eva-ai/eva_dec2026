@@ -4,20 +4,20 @@ The brief, the decisions and the schema are in [requirements.md](requirements.md
 
 ## What was built
 
-All of it is in [`src/apps/ext-records-sidebar`](../../../src/apps/ext-records-sidebar).
+All of it is in `src/apps/ext-records-sidebar` (in a private repository; file names are given for reference).
 
 | Part | File |
 |---|---|
-| What the model is sent (no name, mobile or IDs) | [`src/llm/input.ts`](../../../src/apps/ext-records-sidebar/src/llm/input.ts) |
-| Output schema, JSON Schema and validator | [`src/llm/schema.ts`](../../../src/apps/ext-records-sidebar/src/llm/schema.ts) |
-| Prompt, and the retry message with the errors | [`src/llm/prompt.ts`](../../../src/apps/ext-records-sidebar/src/llm/prompt.ts) |
-| Streaming calls: Gemini (server-sent events), Ollama (NDJSON) | [`src/llm/providers.ts`](../../../src/apps/ext-records-sidebar/src/llm/providers.ts) |
-| Stream, validate, retry once | [`src/llm/run.ts`](../../../src/apps/ext-records-sidebar/src/llm/run.ts) |
-| Expected answers and scoring | [`src/llm/rules.ts`](../../../src/apps/ext-records-sidebar/src/llm/rules.ts) |
-| Panel section and Settings | [`src/panel/next-steps.ts`](../../../src/apps/ext-records-sidebar/src/panel/next-steps.ts), [`entrypoints/sidepanel/main.ts`](../../../src/apps/ext-records-sidebar/entrypoints/sidepanel/main.ts) |
-| Task set generator | [`scripts/make-tasks.ts`](../../../src/apps/ext-records-sidebar/scripts/make-tasks.ts) → [`tasks/tasks.json`](tasks/tasks.json) |
-| Benchmark | [`scripts/bench.ts`](../../../src/apps/ext-records-sidebar/scripts/bench.ts) → [`results/`](results/) |
-| Tests | [`test/llm.test.ts`](../../../src/apps/ext-records-sidebar/test/llm.test.ts) |
+| What the model is sent (no name, mobile or IDs) | `src/llm/input.ts` |
+| Output schema, JSON Schema and validator | `src/llm/schema.ts` |
+| Prompt, and the retry message with the errors | `src/llm/prompt.ts` |
+| Streaming calls: Gemini (server-sent events), Ollama (NDJSON) | `src/llm/providers.ts` |
+| Stream, validate, retry once | `src/llm/run.ts` |
+| Expected answers and scoring | `src/llm/rules.ts` |
+| Panel section and Settings | `src/panel/next-steps.ts`, `entrypoints/sidepanel/main.ts` |
+| Task set generator | `scripts/make-tasks.ts` → [`tasks/tasks.json`](tasks/tasks.json) |
+| Benchmark | `scripts/bench.ts` → [`results/`](results/) |
+| Tests | `test/llm.test.ts` |
 
 The panel and the benchmark share the same prompt, schema, validator and retry code, so the benchmark measures what the extension does.
 

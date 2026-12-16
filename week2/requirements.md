@@ -47,11 +47,11 @@ How each column is measured:
 
 ## The extension: Records Sidebar
 
-Decided 14 Dec 2026: the assignment builds on **Records Sidebar**, in [`src/apps/ext-records-sidebar`](../../../src/apps/ext-records-sidebar). It's a WXT, Manifest V3 extension. It shows a patient's consent, notice and request status from the clinic app in a side panel, next to the clinic's existing records software. Details are in [browser-extensions.md](../../implemenation/browser-extensions.md#records-sidebar).
+Decided 14 Dec 2026: the assignment builds on **Records Sidebar**, in `src/apps/ext-records-sidebar`. It's a WXT, Manifest V3 extension. It shows a patient's consent, notice and request status from the clinic app in a side panel, next to the clinic's existing records software.
 
 Points that affect the assignment:
 
-- **UI.** The side panel ([`entrypoints/sidepanel`](../../../src/apps/ext-records-sidebar/entrypoints/sidepanel), views in `src/panel/`) is where the streamed reply appears.
+- **UI.** The side panel (`entrypoints/sidepanel`, views in `src/panel/`) is where the streamed reply appears.
 - **Permissions.** The manifest has `sidePanel`, `storage`, `scripting` and `identity`. Host access is optional and asked for one site at a time. The extension must also get access to the model's address: `https://generativelanguage.googleapis.com` for Gemini, or `http://localhost:11434` for Ollama. Ollama also needs `OLLAMA_ORIGINS` to allow the extension's `chrome-extension://` origin.
 - **Data.** The panel holds patient personal data. Sending real patient data to a hosted model would make the provider a processor under the DPDP Act, and nothing in the extension's design allows that. The assignment uses only the synthetic data behind `DemoGateway` and DemoEMR (`npm run demo:records`, `http://127.0.0.1:8766`). The extension's rule of keeping nothing on the device also applies to the model's replies.
 - **API key.** A Gemini key is the user's own. It's entered in Settings, kept in `chrome.storage`, and never committed.
@@ -62,7 +62,7 @@ Decided 14 Dec 2026. A **Next steps** button in the panel sends the open patient
 
 ### What the model is sent
 
-A reduced copy of the panel's `PatientStatus` (in [`packages/privacy-gateway/src/types.ts`](../../../src/packages/privacy-gateway/src/types.ts)), built in the extension. It contains:
+A reduced copy of the panel's `PatientStatus` (in `packages/privacy-gateway/src/types.ts`), built in the extension. It contains:
 
 - whether the notice is up to date, and when it was last shown;
 - whether the mobile is verified;

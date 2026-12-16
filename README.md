@@ -11,3 +11,5 @@
 [week2/screenshots](week2/screenshots): the Records Sidebar streaming the JSON reply from Ollama (llama3.2:3b), and the checked result.
 
 [week2/demo-streaming.md](week2/demo-streaming.md): how to run and record the streaming demo.
+
+[week2/demo-script.md](week2/demo-script.md): scene-by-scene voiceover script for the recording.
