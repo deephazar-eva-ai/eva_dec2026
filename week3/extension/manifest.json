@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Clinic Compliance Agent",
+  "version": "0.3.0",
+  "description": "An agent in Chrome's side panel that checks a clinic's DPDP compliance with tools: readiness gaps, open deadlines, a deadline calculator and saved reports.",
+  "action": { "default_title": "Open the Clinic Compliance Agent" },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "permissions": ["sidePanel", "storage", "scripting", "downloads"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*", "https://generativelanguage.googleapis.com/*"]
+}

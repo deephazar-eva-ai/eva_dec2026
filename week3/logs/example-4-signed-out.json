@@ -1,0 +1,111 @@
+{
+  "title": "Log: example-4-signed-out",
+  "model": "gemini-2.5-flash",
+  "at": "Sat Dec 19 2026 18:03:20 GMT+0530 (India Standard Time)",
+  "clinic": "http://127.0.0.1:8795 (not signed in)",
+  "steps": [
+    {
+      "kind": "question",
+      "text": "Which DPDP rules are we not ready for?",
+      "at": "2026-12-19T12:33:19.570Z"
+    },
+    {
+      "kind": "llm_call",
+      "n": 1,
+      "historyItems": 1,
+      "at": "2026-12-19T12:33:19.571Z"
+    },
+    {
+      "kind": "tool_call",
+      "n": 1,
+      "name": "get_readiness_gaps",
+      "args": {
+        "only_gaps": true
+      },
+      "at": "2026-12-19T12:33:20.087Z"
+    },
+    {
+      "kind": "tool_result",
+      "n": 1,
+      "name": "get_readiness_gaps",
+      "result": {
+        "ok": false,
+        "error": "Not signed in to the clinic app. Ask the user to sign in to the clinic app in its browser tab (as the owner or privacy contact), then try again."
+      },
+      "at": "2026-12-19T12:33:20.089Z"
+    },
+    {
+      "kind": "llm_call",
+      "n": 2,
+      "historyItems": 3,
+      "at": "2026-12-19T12:33:20.090Z"
+    },
+    {
+      "kind": "answer",
+      "n": 2,
+      "text": "Please sign in to the clinic app in its browser tab (as the owner or privacy contact) so I can check your readiness gaps. Let me know once you're signed in!",
+      "usage": {
+        "promptTokenCount": 1157,
+        "candidatesTokenCount": 37,
+        "totalTokenCount": 1194,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1157
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "at": "2026-12-19T12:33:20.690Z"
+    }
+  ],
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Which DPDP rules are we not ready for?"
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "functionCall": {
+            "name": "get_readiness_gaps",
+            "args": {
+              "only_gaps": true
+            },
+            "id": "call_5739747361363654416"
+          },
+          "thoughtSignature": "EqQBCqEBAVjVB3t/n9ovXTcUIqDax8Pi/iz0mRc0WKowcXrkrFegOd+uR4GnHgstMY4IEfLUQekJ1kjh6HSZmM/Nfmc/tBGqv8OH2vJrGkQxe2G5XzGSnNvHyA2nNXNQc9AGEsTHY6oXvMqjwRBRsQuUd8UFqWIO7sQip+0HzOdYfpKAfCvhXdBrVxi9Rp/AIwjZzSaaQoX1vnvf6BIbnhiCzw2okS8="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_5739747361363654416",
+            "name": "get_readiness_gaps",
+            "response": {
+              "ok": false,
+              "error": "Not signed in to the clinic app. Ask the user to sign in to the clinic app in its browser tab (as the owner or privacy contact), then try again."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "Please sign in to the clinic app in its browser tab (as the owner or privacy contact) so I can check your readiness gaps. Let me know once you're signed in!",
+          "thoughtSignature": "EqQBCqEBAVjVB3tL9D8A8kfnI5A88+l1P7diBD080ZesKuyYV3KH7M4v48OsY4e/YcegS5TjN0U9sSo1ykAEKSgCCqDt5fSi+R+Wotio38fdu+JSKGr+/DoPPFy3rObGHziiumcx9MxrOor3+Gtvq2FLeobEmiKMzJQ3AM1AJGuOYRdwnhVYDkLWXxmC2BWTC6rgeV7gvf3EIEd5WtqT1QwAkBRSPWg="
+        }
+      ],
+      "role": "model"
+    }
+  ]
+}

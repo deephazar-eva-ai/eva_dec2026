@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Clinic Compliance Agent</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Clinic Compliance Agent</h1>
+      <div class="bar">
+        <button id="new-chat" type="button">New chat</button>
+        <button id="export" type="button">Export log</button>
+        <button id="settings-toggle" type="button">Settings</button>
+      </div>
+    </header>
+
+    <form id="settings" hidden>
+      <label>Gemini API key <input id="api-key" type="password" autocomplete="off" placeholder="from aistudio.google.com/apikey" /></label>
+      <label>Model <input id="model" placeholder="gemini-2.5-flash" /></label>
+      <label>Clinic app address <input id="clinic-url" placeholder="http://127.0.0.1:8795" /></label>
+      <p class="hint">The key stays in this browser (chrome.storage.local). The clinic app must be open and signed in, in a tab at this address.</p>
+      <button type="submit">Save</button>
+    </form>
+
+    <main id="chain" aria-live="polite">
+      <p class="empty">Ask about the clinic's DPDP compliance. Every LLM call, tool call and tool result appears here.</p>
+    </main>
+
+    <section class="examples">
+      <button type="button" data-q="Which DPDP rules are we not ready for, and who owns each?">Readiness gaps</button>
+      <button type="button" data-q="We found a ransomware attack at 09:40 today. When are the CERT-In and Board deadlines, and how many hours are left for each?">Breach deadlines</button>
+      <button type="button" data-q="Is any privacy request or incident close to a deadline? Make me a to-do list, most urgent first, and save it as dpdp-todo.md.">To-do list</button>
+    </section>
+
+    <form id="ask">
+      <textarea id="question" rows="3" placeholder="Ask a question…" required></textarea>
+      <button id="send" type="submit">Ask</button>
+    </form>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

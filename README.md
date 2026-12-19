@@ -1,5 +1,13 @@
 # eva_dec2026
 
+## Week 3
+
+[week3/README.md](week3/README.md): the Clinic Compliance Agent. It's an agentic Chrome extension: Gemini runs in a loop with four custom tools (`get_readiness_gaps`, `list_open_deadlines`, `deadline_calculator`, `save_report`), and the panel shows every tool call and result. The README also says which tools the agent used in each example.
+
+[week3/logs](week3/logs): the example conversations, with every LLM call, tool call and result.
+
+[week3/demo-script.md](week3/demo-script.md): what to show in the video.
+
 ## Week 2
 
 [week2/README.md](week2/README.md): what was built and how to run it. [week2/requirements.md](week2/requirements.md): the brief, decisions, schema and results table.

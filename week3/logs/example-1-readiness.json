@@ -1,0 +1,213 @@
+{
+  "title": "Log: example-1-readiness",
+  "model": "gemini-2.5-flash",
+  "at": "Sat Dec 19 2026 18:02:56 GMT+0530 (India Standard Time)",
+  "clinic": "http://127.0.0.1:8795",
+  "steps": [
+    {
+      "kind": "question",
+      "text": "Which DPDP rules are we not ready for, and who owns each?",
+      "at": "2026-12-19T12:32:55.077Z"
+    },
+    {
+      "kind": "llm_call",
+      "n": 1,
+      "historyItems": 1,
+      "at": "2026-12-19T12:32:55.078Z"
+    },
+    {
+      "kind": "tool_call",
+      "n": 1,
+      "name": "get_readiness_gaps",
+      "args": {
+        "only_gaps": true
+      },
+      "at": "2026-12-19T12:32:55.639Z"
+    },
+    {
+      "kind": "tool_result",
+      "n": 1,
+      "name": "get_readiness_gaps",
+      "result": {
+        "ok": true,
+        "data": {
+          "rules_checked": 10,
+          "not_ready": 5,
+          "rules": [
+            {
+              "rule": "rule3",
+              "label": "Rule 3: notice before consent, in the patient’s language",
+              "ready": false,
+              "gaps": [
+                "No notice in Marathi"
+              ],
+              "owner": "Ravi Kumar"
+            },
+            {
+              "rule": "rule6",
+              "label": "Rule 6: reasonable security safeguards",
+              "ready": false,
+              "gaps": [
+                "3 security checklist item(s) not answered",
+                "Lab partner: no security clause"
+              ],
+              "owner": "Dr Meera Rao"
+            },
+            {
+              "rule": "rule8",
+              "label": "Rule 8: erase when no longer needed; keep logs a year",
+              "ready": false,
+              "gaps": [
+                "2 deletion proposal(s) waiting more than 14 days"
+              ],
+              "owner": "nobody assigned"
+            },
+            {
+              "rule": "rule10",
+              "label": "Rule 10: verifiable parental consent for children",
+              "ready": false,
+              "gaps": [
+                "4 child record(s) with a guardian not yet verified"
+              ],
+              "owner": "Ravi Kumar"
+            },
+            {
+              "rule": "rule14",
+              "label": "Rule 14: how to exercise rights, response period, nominee",
+              "ready": false,
+              "gaps": [
+                "How to nominate someone"
+              ],
+              "owner": "Dr Meera Rao"
+            }
+          ]
+        }
+      },
+      "at": "2026-12-19T12:32:55.641Z"
+    },
+    {
+      "kind": "llm_call",
+      "n": 2,
+      "historyItems": 3,
+      "at": "2026-12-19T12:32:55.641Z"
+    },
+    {
+      "kind": "answer",
+      "n": 2,
+      "text": "Here are the DPDP Rules the clinic is not ready for, along with the gaps and owners:\n\n| Rule | Gaps | Owner |\n|---|---|---|\n| **Rule 3** (Notice) | No notice in Marathi | Ravi Kumar |\n| **Rule 6** (Security) | 3 security checklist items unanswered; lab partner missing security clause | Dr Meera Rao |\n| **Rule 8** (Erasure & retention) | 2 deletion proposals waiting > 14 days | *Nobody assigned* |\n| **Rule 10** (Children's data) | 4 child records with unverified guardians | Ravi Kumar |\n| **Rule 14** (Rights & nomination) | Missing procedure on how to nominate someone | Dr Meera Rao |\n\n**Next action:** Assign an owner to Rule 8 (Erasure & retention), as it currently has no owner.",
+      "usage": {
+        "promptTokenCount": 1404,
+        "candidatesTokenCount": 191,
+        "totalTokenCount": 1595,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1404
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "at": "2026-12-19T12:32:56.527Z"
+    }
+  ],
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Which DPDP rules are we not ready for, and who owns each?"
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "functionCall": {
+            "name": "get_readiness_gaps",
+            "args": {
+              "only_gaps": true
+            },
+            "id": "call_7084194787450574080"
+          },
+          "thoughtSignature": "EqQBCqEBAVjVB3usRs+uXrqqbc1NDx7FQdKK4d48CPUGAjD7h7TT03SrgZoqZfjSRPRuCL74Ol1Szl2T2U0jEMfimIS5V7WJMoIvX9xk75Dc+B3qMIkDfrBNarbS1b6H0v1XPG1ExgYoY7nXGaPpqjhqTs/pb+y95XOypjyrOhQJXWhLmXob8SoqqgkORP/FpJUByXCtJbGDXOuyXTdj4Ly5r8bKNOE="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_7084194787450574080",
+            "name": "get_readiness_gaps",
+            "response": {
+              "ok": true,
+              "data": {
+                "rules_checked": 10,
+                "not_ready": 5,
+                "rules": [
+                  {
+                    "rule": "rule3",
+                    "label": "Rule 3: notice before consent, in the patient’s language",
+                    "ready": false,
+                    "gaps": [
+                      "No notice in Marathi"
+                    ],
+                    "owner": "Ravi Kumar"
+                  },
+                  {
+                    "rule": "rule6",
+                    "label": "Rule 6: reasonable security safeguards",
+                    "ready": false,
+                    "gaps": [
+                      "3 security checklist item(s) not answered",
+                      "Lab partner: no security clause"
+                    ],
+                    "owner": "Dr Meera Rao"
+                  },
+                  {
+                    "rule": "rule8",
+                    "label": "Rule 8: erase when no longer needed; keep logs a year",
+                    "ready": false,
+                    "gaps": [
+                      "2 deletion proposal(s) waiting more than 14 days"
+                    ],
+                    "owner": "nobody assigned"
+                  },
+                  {
+                    "rule": "rule10",
+                    "label": "Rule 10: verifiable parental consent for children",
+                    "ready": false,
+                    "gaps": [
+                      "4 child record(s) with a guardian not yet verified"
+                    ],
+                    "owner": "Ravi Kumar"
+                  },
+                  {
+                    "rule": "rule14",
+                    "label": "Rule 14: how to exercise rights, response period, nominee",
+                    "ready": false,
+                    "gaps": [
+                      "How to nominate someone"
+                    ],
+                    "owner": "Dr Meera Rao"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "Here are the DPDP Rules the clinic is not ready for, along with the gaps and owners:\n\n| Rule | Gaps | Owner |\n|---|---|---|\n| **Rule 3** (Notice) | No notice in Marathi | Ravi Kumar |\n| **Rule 6** (Security) | 3 security checklist items unanswered; lab partner missing security clause | Dr Meera Rao |\n| **Rule 8** (Erasure & retention) | 2 deletion proposals waiting > 14 days | *Nobody assigned* |\n| **Rule 10** (Children's data) | 4 child records with unverified guardians | Ravi Kumar |\n| **Rule 14** (Rights & nomination) | Missing procedure on how to nominate someone | Dr Meera Rao |\n\n**Next action:** Assign an owner to Rule 8 (Erasure & retention), as it currently has no owner.",
+          "thoughtSignature": "EqQBCqEBAVjVB3vgzNt5aXWYGxrtb19NHksuZ2BAId4/fuAXl9vghFP1y9oywEt5iHmMUdhcA9Ofmrcaw6AsqW8v62J+W4csJBpd+Jxv6f7dJ/A6Pn97WKflyazM15yc6whaBFuHAIVjuVSz1GQCSo162DrFDgZtTsrVjoywCSOyRgCzUnkEmJrUBsmx/VxdRCeZF4oS2KISddosTuw/99A1o49YVBY="
+        }
+      ],
+      "role": "model"
+    }
+  ]
+}

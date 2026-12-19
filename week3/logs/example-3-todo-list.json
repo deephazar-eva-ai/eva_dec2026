@@ -1,0 +1,363 @@
+{
+  "title": "Log: example-3-todo-list",
+  "model": "gemini-2.5-flash",
+  "at": "Sat Dec 19 2026 18:03:14 GMT+0530 (India Standard Time)",
+  "clinic": "http://127.0.0.1:8795",
+  "steps": [
+    {
+      "kind": "question",
+      "text": "Is any privacy request or incident close to a deadline? Make me a to-do list, most urgent first, and save it as dpdp-todo.md.",
+      "at": "2026-12-19T12:33:10.895Z"
+    },
+    {
+      "kind": "llm_call",
+      "n": 1,
+      "historyItems": 1,
+      "at": "2026-12-19T12:33:10.895Z"
+    },
+    {
+      "kind": "reasoning",
+      "n": 1,
+      "text": "I am going to list all open privacy requests and incidents with their legal deadlines from the clinic app.",
+      "at": "2026-12-19T12:33:11.607Z"
+    },
+    {
+      "kind": "tool_call",
+      "n": 1,
+      "name": "list_open_deadlines",
+      "args": {
+        "kind": "both"
+      },
+      "at": "2026-12-19T12:33:11.607Z"
+    },
+    {
+      "kind": "tool_result",
+      "n": 1,
+      "name": "list_open_deadlines",
+      "result": {
+        "ok": true,
+        "data": {
+          "now": "2026-12-19T18:03:11+05:30",
+          "requests": [
+            {
+              "number": "R-2026-0007",
+              "type": "access",
+              "received": "2026-12-18T18:01:00+05:30",
+              "requester_verified": false,
+              "acknowledged": false,
+              "state": "on_track",
+              "acknowledge_by": "2026-12-21T18:01:00+05:30",
+              "target": "2027-01-17T18:01:00+05:30",
+              "hard_deadline": "2027-02-01T18:01:00+05:30",
+              "hours_to_target": 696
+            },
+            {
+              "number": "R-2026-0005",
+              "type": "erasure",
+              "received": "2026-11-22T16:01:00+05:30",
+              "requester_verified": true,
+              "acknowledged": true,
+              "state": "on_track",
+              "acknowledge_by": "2026-11-24T16:01:00+05:30",
+              "target": "2026-12-22T16:01:00+05:30",
+              "hard_deadline": "2027-01-06T16:01:00+05:30",
+              "hours_to_target": 70
+            },
+            {
+              "number": "R-2026-0004",
+              "type": "correction",
+              "received": "2026-12-15T15:01:00+05:30",
+              "requester_verified": false,
+              "acknowledged": false,
+              "state": "ack_overdue",
+              "acknowledge_by": "2026-12-17T15:01:00+05:30",
+              "target": "2027-01-14T15:01:00+05:30",
+              "hard_deadline": "2027-01-29T15:01:00+05:30",
+              "hours_to_target": 621
+            }
+          ],
+          "incidents": [
+            {
+              "number": "INC-2026-0003",
+              "scenario": "lost_device",
+              "aware_at": "2026-12-19T13:31:00+05:30",
+              "is_cyber": true,
+              "personal_data": "yes",
+              "clocks": [
+                {
+                  "clock": "Report to CERT-In (6 hours)",
+                  "due": "2026-12-19T19:31:00+05:30",
+                  "state": "due_soon",
+                  "hours_left": 1.5
+                },
+                {
+                  "clock": "Tell the Board and affected patients (without delay)",
+                  "due": "2026-12-20T13:31:00+05:30",
+                  "state": "on_time",
+                  "hours_left": 19.5
+                },
+                {
+                  "clock": "Detailed report to the Board (72 hours)",
+                  "due": "2026-12-22T13:31:00+05:30",
+                  "state": "on_time",
+                  "hours_left": 67.5
+                }
+              ]
+            },
+            {
+              "number": "INC-2026-0002",
+              "scenario": "wrong_recipient",
+              "aware_at": "2026-12-18T12:01:00+05:30",
+              "is_cyber": false,
+              "personal_data": "yes",
+              "clocks": [
+                {
+                  "clock": "Tell the Board and affected patients (without delay)",
+                  "due": "2026-12-19T12:01:00+05:30",
+                  "state": "done",
+                  "hours_left": null
+                },
+                {
+                  "clock": "Detailed report to the Board (72 hours)",
+                  "due": "2026-12-21T12:01:00+05:30",
+                  "state": "on_time",
+                  "hours_left": 42
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "at": "2026-12-19T12:33:11.611Z"
+    },
+    {
+      "kind": "llm_call",
+      "n": 2,
+      "historyItems": 3,
+      "at": "2026-12-19T12:33:11.611Z"
+    },
+    {
+      "kind": "tool_call",
+      "n": 2,
+      "name": "save_report",
+      "args": {
+        "filename": "dpdp-todo.md",
+        "markdown": "# DPDP Compliance To-Do List\n*Generated: 19 Dec 2026, 18:03 IST*\n\n## 🚨 Urgent / Due Soon\n\n| Item | Action Required | Deadline | Time Left |\n|---|---|---|---|\n| **INC-2026-0003** | Report cyber incident to CERT-In | 19 Dec 2026, 19:31 IST | ~1.5 hours |\n| **R-2026-0004** | Acknowledge privacy request (Acknowledgment Overdue) | 17 Dec 2026, 15:01 IST | Overdue |\n\n---\n\n## 📌 Upcoming Deadlines\n\n| Item | Action Required | Deadline | Time Left |\n|---|---|---|---|\n| **INC-2026-0003** | Tell Board and affected patients | 20 Dec 2026, 13:31 IST | ~19.5 hours |\n| **INC-2026-0002** | Submit detailed report to the Board | 21 Dec 2026, 12:01 IST | 42 hours |\n| **INC-2026-0003** | Submit detailed report to the Board | 22 Dec 2026, 13:31 IST | 67.5 hours |\n| **R-2026-0005** | Complete erasure request target | 22 Dec 2026, 16:01 IST | 70 hours |\n| **R-2026-0007** | Acknowledge privacy request | 21 Dec 2026, 18:01 IST | On track |\n"
+      },
+      "at": "2026-12-19T12:33:13.104Z"
+    },
+    {
+      "kind": "tool_result",
+      "n": 2,
+      "name": "save_report",
+      "result": {
+        "ok": true,
+        "data": {
+          "saved_as": "logs/reports/dpdp-todo.md",
+          "characters": 930
+        }
+      },
+      "at": "2026-12-19T12:33:13.105Z"
+    },
+    {
+      "kind": "llm_call",
+      "n": 3,
+      "historyItems": 5,
+      "at": "2026-12-19T12:33:13.106Z"
+    },
+    {
+      "kind": "answer",
+      "n": 3,
+      "text": "Yes, **INC-2026-0003** has a CERT-In reporting deadline due very soon (in about 1.5 hours), and **R-2026-0004** is past its acknowledgment deadline. \n\nThe to-do list has been saved as `dpdp-todo.md` (saved at `logs/reports/dpdp-todo.md`). Here is the prioritized summary:\n\n### 🚨 Urgent / Due Soon\n1. **INC-2026-0003** (Cyber incident / lost device): **Report to CERT-In** — Due **19 Dec 2026, 19:31 IST** (~1.5 hours left).\n2. **R-2026-0004** (Correction request): **Acknowledge request** — Was due **17 Dec 2026, 15:01 IST** (Acknowledgment overdue).\n\n### 📌 Upcoming Deadlines\n* **INC-2026-0003**: Tell Board and affected patients — Due 20 Dec 2026, 13:31 IST (~19.5 hours left).\n* **INC-2026-0002**: Detailed report to the Board — Due 21 Dec 2026, 12:01 IST (42 hours left).\n* **INC-2026-0003**: Detailed report to the Board — Due 22 Dec 2026, 13:31 IST (67.5 hours left).\n* **R-2026-0005**: Complete erasure request — Due 22 Dec 2026, 16:01 IST (70 hours left).\n* **R-2026-0007**: Acknowledge request — Due 21 Dec 2026, 18:01 IST (On track).",
+      "usage": {
+        "promptTokenCount": 2641,
+        "candidatesTokenCount": 441,
+        "totalTokenCount": 3082,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 2641
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "at": "2026-12-19T12:33:14.531Z"
+    }
+  ],
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Is any privacy request or incident close to a deadline? Make me a to-do list, most urgent first, and save it as dpdp-todo.md."
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am going to list all open privacy requests and incidents with their legal deadlines from the clinic app."
+        },
+        {
+          "functionCall": {
+            "name": "list_open_deadlines",
+            "args": {
+              "kind": "both"
+            },
+            "id": "call_16366856943883026778"
+          },
+          "thoughtSignature": "EqMBCqABAVjVB3s+qlBQYWIy5k0ShzxSKX7ux7YSkA5UJHM0PkZROx/sOWeeMljeFnHex5ewmZ0IdG/r/x5GJxsvTpd9A1f/zmWbIIDty9mUkQM22TbbOl9RlJ4QXxx1nrsKuXt5XyFmZOVVZBNfVfHR9mU9gC7tQtpMe9j49gPNKbE6FUzGx9SOiC4sq+4TX40Wkv9Hu/lKJwoRDUParU0dySecXQ=="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_16366856943883026778",
+            "name": "list_open_deadlines",
+            "response": {
+              "ok": true,
+              "data": {
+                "now": "2026-12-19T18:03:11+05:30",
+                "requests": [
+                  {
+                    "number": "R-2026-0007",
+                    "type": "access",
+                    "received": "2026-12-18T18:01:00+05:30",
+                    "requester_verified": false,
+                    "acknowledged": false,
+                    "state": "on_track",
+                    "acknowledge_by": "2026-12-21T18:01:00+05:30",
+                    "target": "2027-01-17T18:01:00+05:30",
+                    "hard_deadline": "2027-02-01T18:01:00+05:30",
+                    "hours_to_target": 696
+                  },
+                  {
+                    "number": "R-2026-0005",
+                    "type": "erasure",
+                    "received": "2026-11-22T16:01:00+05:30",
+                    "requester_verified": true,
+                    "acknowledged": true,
+                    "state": "on_track",
+                    "acknowledge_by": "2026-11-24T16:01:00+05:30",
+                    "target": "2026-12-22T16:01:00+05:30",
+                    "hard_deadline": "2027-01-06T16:01:00+05:30",
+                    "hours_to_target": 70
+                  },
+                  {
+                    "number": "R-2026-0004",
+                    "type": "correction",
+                    "received": "2026-12-15T15:01:00+05:30",
+                    "requester_verified": false,
+                    "acknowledged": false,
+                    "state": "ack_overdue",
+                    "acknowledge_by": "2026-12-17T15:01:00+05:30",
+                    "target": "2027-01-14T15:01:00+05:30",
+                    "hard_deadline": "2027-01-29T15:01:00+05:30",
+                    "hours_to_target": 621
+                  }
+                ],
+                "incidents": [
+                  {
+                    "number": "INC-2026-0003",
+                    "scenario": "lost_device",
+                    "aware_at": "2026-12-19T13:31:00+05:30",
+                    "is_cyber": true,
+                    "personal_data": "yes",
+                    "clocks": [
+                      {
+                        "clock": "Report to CERT-In (6 hours)",
+                        "due": "2026-12-19T19:31:00+05:30",
+                        "state": "due_soon",
+                        "hours_left": 1.5
+                      },
+                      {
+                        "clock": "Tell the Board and affected patients (without delay)",
+                        "due": "2026-12-20T13:31:00+05:30",
+                        "state": "on_time",
+                        "hours_left": 19.5
+                      },
+                      {
+                        "clock": "Detailed report to the Board (72 hours)",
+                        "due": "2026-12-22T13:31:00+05:30",
+                        "state": "on_time",
+                        "hours_left": 67.5
+                      }
+                    ]
+                  },
+                  {
+                    "number": "INC-2026-0002",
+                    "scenario": "wrong_recipient",
+                    "aware_at": "2026-12-18T12:01:00+05:30",
+                    "is_cyber": false,
+                    "personal_data": "yes",
+                    "clocks": [
+                      {
+                        "clock": "Tell the Board and affected patients (without delay)",
+                        "due": "2026-12-19T12:01:00+05:30",
+                        "state": "done",
+                        "hours_left": null
+                      },
+                      {
+                        "clock": "Detailed report to the Board (72 hours)",
+                        "due": "2026-12-21T12:01:00+05:30",
+                        "state": "on_time",
+                        "hours_left": 42
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "functionCall": {
+            "name": "save_report",
+            "args": {
+              "filename": "dpdp-todo.md",
+              "markdown": "# DPDP Compliance To-Do List\n*Generated: 19 Dec 2026, 18:03 IST*\n\n## 🚨 Urgent / Due Soon\n\n| Item | Action Required | Deadline | Time Left |\n|---|---|---|---|\n| **INC-2026-0003** | Report cyber incident to CERT-In | 19 Dec 2026, 19:31 IST | ~1.5 hours |\n| **R-2026-0004** | Acknowledge privacy request (Acknowledgment Overdue) | 17 Dec 2026, 15:01 IST | Overdue |\n\n---\n\n## 📌 Upcoming Deadlines\n\n| Item | Action Required | Deadline | Time Left |\n|---|---|---|---|\n| **INC-2026-0003** | Tell Board and affected patients | 20 Dec 2026, 13:31 IST | ~19.5 hours |\n| **INC-2026-0002** | Submit detailed report to the Board | 21 Dec 2026, 12:01 IST | 42 hours |\n| **INC-2026-0003** | Submit detailed report to the Board | 22 Dec 2026, 13:31 IST | 67.5 hours |\n| **R-2026-0005** | Complete erasure request target | 22 Dec 2026, 16:01 IST | 70 hours |\n| **R-2026-0007** | Acknowledge privacy request | 21 Dec 2026, 18:01 IST | On track |\n"
+            },
+            "id": "call_10939822571153488393"
+          },
+          "thoughtSignature": "EqMBCqABAVjVB3sCMVz6VUCldOxzcgbQquzlbl73hLi3cr5E3KkzfVNzEKpGBB1/fGQTtUkqeP/AJF7bUvZ58/JqppB7aU35M47VPNTc0Ov3zbNGfDv9Es5TwoiFG57UPPSGXA66y3RHEEehzqjy4a2VHaG5LyzKnQzNtDBdp+8/7KmSvRdOOjmKoq9AxB78FzSlJeS1gpBTD57AkZ7R/zdgN0m/AQ=="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_10939822571153488393",
+            "name": "save_report",
+            "response": {
+              "ok": true,
+              "data": {
+                "saved_as": "logs/reports/dpdp-todo.md",
+                "characters": 930
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "Yes, **INC-2026-0003** has a CERT-In reporting deadline due very soon (in about 1.5 hours), and **R-2026-0004** is past its acknowledgment deadline. \n\nThe to-do list has been saved as `dpdp-todo.md` (saved at `logs/reports/dpdp-todo.md`). Here is the prioritized summary:\n\n### 🚨 Urgent / Due Soon\n1. **INC-2026-0003** (Cyber incident / lost device): **Report to CERT-In** — Due **19 Dec 2026, 19:31 IST** (~1.5 hours left).\n2. **R-2026-0004** (Correction request): **Acknowledge request** — Was due **17 Dec 2026, 15:01 IST** (Acknowledgment overdue).\n\n### 📌 Upcoming Deadlines\n* **INC-2026-0003**: Tell Board and affected patients — Due 20 Dec 2026, 13:31 IST (~19.5 hours left).\n* **INC-2026-0002**: Detailed report to the Board — Due 21 Dec 2026, 12:01 IST (42 hours left).\n* **INC-2026-0003**: Detailed report to the Board — Due 22 Dec 2026, 13:31 IST (67.5 hours left).\n* **R-2026-0005**: Complete erasure request — Due 22 Dec 2026, 16:01 IST (70 hours left).\n* **R-2026-0007**: Acknowledge request — Due 21 Dec 2026, 18:01 IST (On track).",
+          "thoughtSignature": "EqMBCqABAVjVB3uz3Y6dDezBUR+rKaP+AP1rrUC2HRld7pchNfkevcmLfm8c+J4jPkDv3wxzP+Dp/G8EvIYC+nZMlPcSHF+wgFTHIqP53oB3I7irEd0zLWs0ONZJ2xWXGNqsosnmQ37fdJ/XLe5ZJLrc8Yk67PUoof5p30upVLUcz93MKxQ0LjDhhU4iJeH2CMdWMIjojDhT+N1txwRNkim2OksCkQ=="
+        }
+      ],
+      "role": "model"
+    }
+  ]
+}
