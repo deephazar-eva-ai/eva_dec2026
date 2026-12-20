@@ -7,30 +7,41 @@
   </head>
   <body>
     <header>
-      <h1>Clinic Compliance Agent</h1>
+      <h1>Clinic Compliance Agent <span id="status" class="status">connecting…</span></h1>
       <div class="bar">
         <button id="new-chat" type="button">New chat</button>
         <button id="export" type="button">Export log</button>
+        <button id="open-console" type="button" title="The raw LLM requests and responses, live, in their own window">🖥 LLM console</button>
         <button id="settings-toggle" type="button">Settings</button>
       </div>
     </header>
 
     <form id="settings" hidden>
-      <label>Gemini API key <input id="api-key" type="password" autocomplete="off" placeholder="from aistudio.google.com/apikey" /></label>
-      <label>Model <input id="model" placeholder="gemini-2.5-flash" /></label>
+      <label>LLM provider
+        <select id="provider">
+          <option value="">As in week3/.env (LLM_PROVIDER)</option>
+          <option value="gemini">Gemini</option>
+          <option value="openrouter">OpenRouter</option>
+        </select>
+      </label>
+      <label>API key <input id="api-key" type="password" autocomplete="off" placeholder="leave empty to use the key in week3/.env" /></label>
+      <label>Model <input id="model" placeholder="leave empty for the model in week3/.env" /></label>
       <label>Clinic app address <input id="clinic-url" placeholder="http://127.0.0.1:8795" /></label>
-      <p class="hint">The key stays in this browser (chrome.storage.local). The clinic app must be open and signed in, in a tab at this address.</p>
+      <p class="hint" id="key-hint">Keys normally live in week3/.env (GEMINI_API_KEY, OPENROUTER_API_KEY), which is never committed. A key typed here stays in this browser (chrome.storage.local) and wins over .env. The clinic app must be open and signed in, in a tab at this address.</p>
       <button type="submit">Save</button>
     </form>
 
+    <div id="host-problem" class="problem" hidden></div>
+
     <main id="chain" aria-live="polite">
-      <p class="empty">Ask about the clinic's DPDP compliance. Every LLM call, tool call and tool result appears here.</p>
+      <p class="empty">Ask about the clinic's DPDP compliance. Every LLM call, tool call and tool result appears here; the raw requests and responses appear in the LLM console.</p>
     </main>
 
     <section class="examples">
-      <button type="button" data-q="Which DPDP rules are we not ready for, and who owns each?">Readiness gaps</button>
-      <button type="button" data-q="We found a ransomware attack at 09:40 today. When are the CERT-In and Board deadlines, and how many hours are left for each?">Breach deadlines</button>
-      <button type="button" data-q="Is any privacy request or incident close to a deadline? Make me a to-do list, most urgent first, and save it as dpdp-todo.md.">To-do list</button>
+      <select id="examples" aria-label="Run an example">
+        <option value="">Run an example…</option>
+      </select>
+      <span id="example-hint" class="hint"></span>
     </section>
 
     <form id="ask">

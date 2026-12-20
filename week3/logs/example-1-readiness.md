@@ -1,8 +1,9 @@
-# Log: example-1-readiness
+# Log: example-1-readiness (Readiness gaps)
 
-Model: `gemini-2.5-flash`  
-Run at: Sat Dec 19 2026 18:02:56 GMT+0530 (India Standard Time)  
-Clinic app: http://127.0.0.1:8795
+Model: `Gemini: gemini-2.5-flash`  
+Run at: 2026-12-20 08:12 IST  
+Clinic app: http://127.0.0.1:37453 (signed in as the owner)  
+Raw LLM requests and responses: [example-1-readiness.trace.jsonl](example-1-readiness.trace.jsonl)
 
 ## 🧑 Question
 
@@ -82,14 +83,14 @@ Which DPDP rules are we not ready for, and who owns each?
 
 ### ✅ Final answer
 
-Here are the DPDP Rules the clinic is not ready for, along with the gaps and owners:
+Here are the 5 DPDP Rules the clinic is not ready for, along with their current gaps and owners:
 
 | Rule | Gaps | Owner |
-|---|---|---|
-| **Rule 3** (Notice) | No notice in Marathi | Ravi Kumar |
-| **Rule 6** (Security) | 3 security checklist items unanswered; lab partner missing security clause | Dr Meera Rao |
-| **Rule 8** (Erasure & retention) | 2 deletion proposals waiting > 14 days | *Nobody assigned* |
-| **Rule 10** (Children's data) | 4 child records with unverified guardians | Ravi Kumar |
-| **Rule 14** (Rights & nomination) | Missing procedure on how to nominate someone | Dr Meera Rao |
+| :--- | :--- | :--- |
+| **Rule 3**: Notice before consent, in the patient’s language | No notice in Marathi | Ravi Kumar |
+| **Rule 6**: Reasonable security safeguards | 3 security checklist items not answered; Lab partner missing security clause | Dr Meera Rao |
+| **Rule 8**: Erase when no longer needed; keep logs a year | 2 deletion proposals waiting more than 14 days | *Nobody assigned* |
+| **Rule 10**: Verifiable parental consent for children | 4 child records with a guardian not yet verified | Ravi Kumar |
+| **Rule 14**: How to exercise rights, response period, nominee | How to nominate someone | Dr Meera Rao |
 
-**Next action:** Assign an owner to Rule 8 (Erasure & retention), as it currently has no owner.
+**Next Action:** Assign an owner for Rule 8 (currently unassigned) and address the unverified child records under Rule 10.

@@ -1,122 +1,218 @@
-# Week 3: Clinic Compliance Agent, an agentic Chrome extension
+# Week 3: Clinic Compliance Agent, an agentic Chrome extension (Python agent)
 
-A Chrome side panel that answers a small clinic's questions about its compliance with India's data protection law (the DPDP Act and Rules). It is an agent: Gemini is called in a loop, and each call carries the whole conversation so far. In between, it uses four custom tools to read the clinic app and to calculate legal deadlines. The panel shows every LLM call, tool call and tool result, not only the final answer.
+A Chrome side panel that answers a small clinic's questions about its compliance with India's data protection law (the DPDP Act and Rules). It is an agent: an LLM (Gemini directly, or any tool-calling model through OpenRouter) is called in a loop, and each call carries the whole conversation so far. In between, it uses **ten custom tools** to read the clinic app, calculate legal deadlines and look up legal facts. The panel shows every LLM call, tool call and tool result. A separate **LLM console** window shows the raw JSON of every request sent to the LLM and every response, live.
+
+**The agent is Python.** The loop, the LLM call, the tools, the deadline rules and the logs are all Python 3.11+, using only the standard library. Chrome only runs JavaScript inside an extension, so a thin JavaScript shell draws the panel and passes messages. It talks to the Python agent through Chrome's [native messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging): Chrome starts the Python program when the panel opens and stops it when the panel closes.
 
 **Why an LLM can't do this alone**
 
-- It can't see the clinic's data: which Rules are still open, which requests and incidents are due.
+- It can't see the clinic's data: which Rules are still open, which requests and incidents are due, which vendors lack a contract clause, who is behind on training.
 - It gets deadline arithmetic wrong, even though a missed deadline is a legal problem: "6 hours from 09:40 IST", "2 working days, skipping Sundays", or a deadline counted from 4.5 hours ago.
+- It guesses legal facts, such as which breach clocks apply, or the maximum penalty in the Act.
 
-The deadline tool uses the clinic app's own rules, and it is tested against the app's golden fixtures.
+The deadline tool uses the clinic app's own rules, and it is tested against the app's golden fixtures (286 cases).
 
-![The agent working out three breach deadlines with the deadline tool](screenshots/panel-2-breach-deadlines.png)
+## How it fits together
+
+```
+ Side panel (JavaScript: chat, step cards)          LLM console window (JavaScript)
+   │  ▲  native messaging (JSON frames)                    ▲  llm_trace messages
+   ▼  │                                                    │
+ Python agent host ──► LLM API ────────► llm-trace.jsonl ──┴── its own host, in console mode
+   ├─ the loop, ten tools, the rules   (Gemini or OpenRouter)
+   └─ clinic tools ──clinic_get──► side panel ──► fetch inside the clinic tab (signed-in session)
+                                                 │
+ cli/run.py and the live tests write the same trace, so the console shows those runs too
+```
+
+Clinic requests go through the clinic tab on purpose. The clinic app's session cookie is `HttpOnly` and `SameSite=Strict`, so a fetch from inside the tab simply works, and neither the extension nor Python ever handles a password or a token.
 
 ## The tools
 
-All four are in [`extension/tools.js`](extension/tools.js). Each has a clear name, a JSON schema with every field described, and error messages written for the LLM. Each error says what went wrong and what to do next. A tool never throws an exception: a problem comes back to the LLM as `{ "ok": false, "error": "…" }`, so the agent can recover.
+All ten are in [`clinic_agent/tools/`](clinic_agent/tools/). Each has a clear name, a JSON schema with every field described, and error messages written for the LLM: each error says what went wrong and what to do next. A tool never raises an exception: a problem comes back to the LLM as `{"ok": false, "error": "…"}`, so the agent can recover.
 
 | Tool | What it does | Input | Example error messages |
 |---|---|---|---|
-| `get_readiness_gaps` | Reads the clinic's DPDP Rules readiness checklist: for each Rule, whether the clinic is ready, what is missing and who owns it | `only_gaps: boolean` | "Not signed in to the clinic app. Ask the user to sign in…"; "…it needs the owner or the privacy contact" |
-| `list_open_deadlines` | Lists open privacy requests and incidents, with each legal deadline, its state and the hours left. **Patient names and IDs are removed** before anything reaches the LLM | `kind: requests \| incidents \| both` | "kind must be one of: requests, incidents, both."; "The clinic app isn't open. Ask the user to open … in a browser tab" |
-| `deadline_calculator` | Works out a legal deadline exactly, in Indian time, and the hours left: CERT-In 6 h, Board 24 h and 72 h, acknowledge a request in 2 working days (Sundays skipped), answer in 30 days | `rule` (5 choices), `start` (ISO date-time with offset), `response_days` (optional) | "start must be an ISO 8601 date-time with an offset, e.g. 2026-12-19T09:40:00+05:30"; "Unknown rule … Use one of: …"; "response_days is only for rights_target_30_days" |
-| `save_report` | Saves a Markdown report, such as a to-do list, to a file on this computer (Downloads/clinic-agent/) | `filename` (`.md`, no folders), `markdown` | "filename must end in .md and use only letters, digits…"; "markdown is empty: write the report first" |
+| `get_readiness_gaps` | The DPDP Rules readiness checklist: for each Rule, whether the clinic is ready, what is missing and who owns it | `only_gaps: boolean` | "Not signed in to the clinic app. Ask the user to sign in…"; "…it needs the owner or the privacy contact" |
+| `list_open_deadlines` | Open privacy requests and incidents, with each legal deadline, its state and the hours left. **Patient names and IDs are removed** | `kind: requests \| incidents \| both` | "kind must be one of: requests, incidents, both." |
+| `get_security_checklist` | The Rule 6 security checklist: each control done, partly done, not done or not answered, and overdue reviews | `only_open: boolean` | "only_open must be true or false." |
+| `get_vendor_status` | Vendors that handle patient data: agreement signed, missing contract clauses (security, 24-hour breach notice…), overdue reviews. Contact people's phones and emails are removed | `only_problems: boolean` | "The clinic app returned an unexpected answer for the vendor list…" |
+| `get_notice_status` | The privacy notice: published version, and each language that is ready or still a draft | `only_problems: boolean` | (the shared clinic errors) |
+| `get_training_status` | Staff privacy training: overdue modules and unacknowledged responsibilities, per person and per role | `only_overdue: boolean` | (the shared clinic errors) |
+| `deadline_calculator` | A legal deadline, exactly, in Indian time, and the hours left: CERT-In 6 h, Board 24 h and 72 h, acknowledge a request in 2 working days (Sundays skipped), answer in 30 days | `rule` (5 choices), `start` (ISO date-time with offset), `response_days` (optional) | "start must be an ISO 8601 date-time with an offset, e.g. 2026-12-19T09:40:00+05:30"; "Unknown rule … Use one of: …" |
+| `breach_applicability` | Which breach clocks apply: CERT-In for a cyber incident; the Board and the patients if personal data is affected **or not yet known**. Says which `deadline_calculator` rules to call next | `is_cyber: boolean`, `personal_data: yes \| no \| unknown`, `children_affected` (optional) | "personal_data must be yes, no or unknown: if the clinic doesn't know yet, use unknown (the Board clocks then apply)." |
+| `dpdp_penalty_lookup` | The maximum penalty in the DPDP Act's Schedule for a kind of breach (₹250 crore, ₹200 crore, …), so no amount is ever guessed | `obligation` (7 choices) | "Unknown obligation … Map a Rule to an obligation first: Rule 6 → security_safeguards; Rule 7 → breach_notification; …" |
+| `save_report` | Saves a Markdown report to a file on this computer (Downloads/clinic-agent/, or logs/reports/ from the CLI). Never overwrites | `filename` (`.md`, no folders), `markdown` | "filename must end in .md and use only letters, digits…"; "markdown is empty: write the report first" |
 
 ## Which tools the agent used in each example
 
-Full logs: every question, every LLM call (with the size of the history it was sent), the model's reasoning, each tool call and each result. Each log has a readable Markdown version and a raw JSON version that includes the exact `contents` sent to Gemini.
+Each example has a readable Markdown log, a JSON log with the exact history sent to the LLM, and the raw LLM trace: every request and response, with the key redacted. The table is built from the logs by `python3 cli/tools_table.py --write`.
 
+<!-- tools-table:start -->
 | Example | Question(s) | Tools the agent used | LLM calls | Log |
 |---|---|---|---|---|
 | 1. Readiness gaps | "Which DPDP rules are we not ready for, and who owns each?" | `get_readiness_gaps` | 2 | [md](logs/example-1-readiness.md) · [json](logs/example-1-readiness.json) |
-| 2. Breach deadlines, then a follow-up | "We found a ransomware attack at 09:40 today. When are the CERT-In and Board deadlines…?" then "A patient also asked for a copy of their data at 10:15 today. By when must we acknowledge it…?" | `deadline_calculator` ×3 (CERT-In 6 h, Board 24 h, Board 72 h), then `deadline_calculator` ×2 (acknowledge in 2 working days, answer in 30 days) | 4 + 3 | [md](logs/example-2-breach-deadlines.md) · [json](logs/example-2-breach-deadlines.json) |
-| 3. To-do list | "Is any privacy request or incident close to a deadline? Make me a to-do list, most urgent first, and save it as dpdp-todo.md." | `list_open_deadlines`, then `save_report` | 3 | [md](logs/example-3-todo-list.md) · [json](logs/example-3-todo-list.json) · [saved report](logs/reports/dpdp-todo.md) |
-| 4. Error handling (signed out) | "Which DPDP rules are we not ready for?" | `get_readiness_gaps`, which returns "Not signed in…". The agent tells the user to sign in instead of inventing an answer | 2 | [md](logs/example-4-signed-out.md) · [json](logs/example-4-signed-out.json) |
+| 2. Breach deadlines, then a follow-up | "We found a ransomware attack at 09:40 today. When are the CERT-In and Board deadlines, and how many hours are left for each?" then "A patient also asked for a copy of their data at the desk at 10:15 today. By when must we acknowledge it, and by when should we answer?" | `deadline_calculator` ×5 | 7 | [md](logs/example-2-breach-deadlines.md) · [json](logs/example-2-breach-deadlines.json) |
+| 3. To-do list | "Is any privacy request or incident close to a deadline? Make me a to-do list, most urgent first, and save it as dpdp-todo.md." | `list_open_deadlines`, `save_report` | 3 | [md](logs/example-3-todo-list.md) · [json](logs/example-3-todo-list.json) |
+| 4. Error handling: signed out | "Which DPDP rules are we not ready for?" | `get_readiness_gaps` | 2 | [md](logs/example-4-signed-out.md) · [json](logs/example-4-signed-out.json) |
+| 5. Rule 6 deep dive | Why are we not ready for Rule 6, and how serious is that? | not run yet | | |
+| 6. Privacy notice languages, then a follow-up | Is our privacy notice ready in every language we need? / Who owns fixing that? | not run yet | | |
+| 7. Stolen laptop, personal data unknown | A staff laptop was stolen this morning at 08:15; we don't know yet whether patient files were on it. What do we do, and by when? | not run yet | | |
+| 8. Weekly compliance report | Write this week's DPDP compliance report: gaps, deadlines, security, vendors, training. Save it as weekly-report.md. | not run yet | | |
+| 9. Error handling: the wrong role | Which vendors are missing a security clause? | not run yet | | |
+<!-- tools-table:end -->
 
-Example 2 is the "Query 1 → … → Query 2" chain from the brief. The second question goes into the same history, so the first LLM call for it is sent 9 history items: the whole first exchange.
+What each example is meant to show, and the tools it is expected to use (from [`clinic_agent/examples.py`](clinic_agent/examples.py)):
 
-The logs were made with `cli/run.mjs`, which runs the extension's own `agent.js`, `tools.js` and `llm.js` from the command line, so the run can be repeated exactly. The same examples also ran in Chrome: see the screenshots below. The demo clinic's dates move with the clock, so times and hours differ from run to run.
+| # | Shows | Expected tools |
+|---|---|---|
+| 1 | the simplest loop: one tool, then an answer | `get_readiness_gaps` |
+| 2 | calculation; a follow-up carrying the whole history | `breach_applicability`, `deadline_calculator` |
+| 3 | read, then write; patient names stripped | `list_open_deadlines`, `save_report` |
+| 4 | an error (signed out): the agent relays the fix instead of inventing an answer | `get_readiness_gaps` |
+| 5 | multi-step research: three sources, then a legal fact from a tool | `get_security_checklist`, `get_vendor_status`, `dpdp_penalty_lookup` (and often `get_readiness_gaps`) |
+| 6 | a follow-up that needs a second source | `get_notice_status`, then `get_readiness_gaps` |
+| 7 | reasoning under uncertainty: "unknown" means the Board clocks apply | `breach_applicability`, `deadline_calculator` |
+| 8 | the longest chain: six tools | `get_readiness_gaps`, `list_open_deadlines`, `get_security_checklist`, `get_vendor_status`, `get_training_status`, `save_report` |
+| 9 | a second error path: the receptionist gets 403 | `get_vendor_status` |
+
+## The LLM console
+
+The console is the proof under the step cards: the exact JSON sent to the LLM and the exact JSON that came back, as a test case runs. Open it with **🖥 LLM console** in the side panel, or from the extension icon's right-click menu. It opens as its own window docked to the right of the screen, because Chrome shows only one side panel at a time.
+
+- **➡️ Request #n**: the whole request, in the provider's own format (Gemini's `contents`, or OpenRouter's OpenAI-style `messages`). The history items new since the last call are highlighted, and the earlier ones are folded. That shows that the whole history is sent every time. The system prompt and the ten tool declarations are folded with "same as call 1". The API key shows as `AIza…redacted` or `Bearer sk-o…redacted`.
+- **⬅️ Response #n**: status, time, tokens, and the reply's thoughts 💭, tool calls 🔧 and text 🤖, plus the raw JSON.
+- **⏳ retries** (429/503) and **❌ failures** have their own lines.
+- "Request #3" in the console is "LLM call 3" in the side panel and in the logs.
+- Toolbar: Follow, Pause, this run / all runs, Expand/Collapse all, Copy JSON, text size A−/A+, Clear trace.
+
+Every way of running the agent appends to the same trace file (`~/.local/state/clinic-agent/llm-trace.jsonl`), and the console follows it. So it shows runs from the side panel, from `cli/run.py` and from the live tests. Without Chrome, `python3 -m clinic_agent.console` shows the same in a terminal.
 
 ## How the agent loop works
 
-[`extension/agent.js`](extension/agent.js), in short:
+[`clinic_agent/agent.py`](clinic_agent/agent.py), in short:
 
 ```
 history = [question]
 repeat (at most 10 LLM calls):
-    reply = Gemini(system prompt, history, tool definitions)   ← the whole history every time
+    reply = LLM(system prompt, history, tool definitions)      ← the whole history every time
     history += reply
     if reply has no tool calls → that is the final answer; stop
-    for each tool call: result = runTool(name, args); show the call and the result
-    history += all the results
+    for each tool call: result = run_tool(name, args); show the call and the result
+    history += all the results, in one turn
 ```
 
-A follow-up question is added to the same history, so it carries everything that came before it. **New chat** clears the history. The LLM call ([`extension/llm.js`](extension/llm.js)) uses Gemini's native function calling (`generateContent`, `tools.functionDeclarations`) at temperature 0. If Gemini answers 429 or 503, the call waits and sends the same request again.
+A follow-up question is added to the same history, so it carries everything that came before it. **New chat** clears the history. The LLM call ([`clinic_agent/llm.py`](clinic_agent/llm.py)) uses native function calling at temperature 0, with one of two providers:
+
+- **Gemini**: `generateContent` with `tools.functionDeclarations`;
+- **OpenRouter**: the OpenAI-style `chat/completions` API with `tools`, for any OpenRouter model that supports tool calling.
+
+Each provider keeps the history in its own format, and the loop is the same for both. If the provider answers 429, 502 or 503, the call waits 8, 16, then 24 seconds and sends the same request again.
 
 The system prompt tells the model to:
 
 - use the tools for any clinic data;
 - never work out a date or a number of hours itself;
-- say in one sentence what it is about to check before each tool call (that sentence is the 🤖 step in the chain);
-- follow a tool's error message rather than guess;
+- call `breach_applicability` before `deadline_calculator` for an incident;
+- never state a penalty without `dpdp_penalty_lookup`;
+- say in one sentence what it is about to check before each tool call;
+- follow a tool's error message rather than guess, and correct its own input when the error is about that;
 - never repeat patient details.
 
 ## Privacy
 
 The clinic app's whole point is that patient data stays in the clinic, and the agent keeps to that:
 
-- **Read-only.** The tools only send `GET` requests, so the agent can't change anything in the clinic app.
-- **No patient data to the LLM.** `list_open_deadlines` drops patient names and IDs, and a test checks this. The readiness checklist holds no patient data.
-- **Fictional data.** The demo clinic ([`demo-clinic/server.mjs`](demo-clinic/server.mjs)) holds only made-up records, and all the logs and the video use it.
-- **The extension never sees the clinic sign-in.** It sends each request from inside the clinic's own tab, with `chrome.scripting.executeScript`. That way the clinic's `HttpOnly`, `SameSite=Strict` session cookie is used as it is, and the extension handles no password or token.
-- **Your own API key.** The Gemini key is entered in Settings and kept in `chrome.storage.local`. It is never in the code or the logs.
+- **Read-only.** The clinic tools only send `GET` requests. The one write is `save_report`, to a file on this computer.
+- **No patient data to the LLM.** The tools drop patient names and IDs, contact details and free-text notes before anything reaches the LLM. [`tests/test_privacy.py`](tests/test_privacy.py) seeds the fake clinic data with sentinel names, phone numbers and notes, and checks that none comes out of any clinic tool or into the LLM trace. A new clinic tool fails the tests until it has a privacy case.
+- **Fictional data.** The demo clinic ([`demo_clinic/server.py`](demo_clinic/server.py)) holds only made-up records, and the logs and the video use it.
+- **The sign-in stays in the browser.** Clinic requests run inside the clinic tab, with `chrome.scripting.executeScript`.
+- **Your own API key.** Keys live in `week3/.env`, which is in `.gitignore` and readable only by you (a test checks that git ignores it). A key typed into Settings instead stays in `chrome.storage.local`. The Python agent holds the key in memory only; it is never in the code, the logs or the trace, and the panel is told only *where* the key came from, never the key.
 
 ## Running it
 
-You need Node 20 or later, Chrome and a Gemini API key (free at https://aistudio.google.com/apikey). There is nothing to install: the extension is plain JavaScript with no build step, and the scripts use only Node's built-in modules.
+You need Python 3.11 or later, Chrome, and a key for Gemini (free at https://aistudio.google.com/apikey) or OpenRouter (https://openrouter.ai/keys). The agent needs nothing installed: it uses only Python's standard library. The tests need pytest.
+
+**Your keys go in `week3/.env`** (never committed; `.env.example` shows every setting):
+
+```bash
+LLM_PROVIDER=gemini                    # or openrouter
+GEMINI_API_KEY=your-gemini-key
+GEMINI_MODEL=gemini-2.5-flash
+OPENROUTER_API_KEY=your-openrouter-key
+OPENROUTER_MODEL=google/gemini-2.5-flash   # any OpenRouter model with tool calling, e.g. openai/gpt-4o-mini
+```
+
+The side panel, the CLI and the live tests all read it. A non-empty environment variable wins over `.env`, and a provider, key or model typed into the panel's Settings wins over both.
 
 ```bash
 cd week3
-npm test                          # 20 tests: rules against the app's fixtures, tools, errors, the loop
-npm run demo-clinic               # the demo clinic, fictional data: http://127.0.0.1:8795
+python3 -m pip install -r requirements-dev.txt   # pytest
+python3 -m pytest                                # the tests: no network, no key; they never read your .env
+python3 demo_clinic/server.py                    # the demo clinic, fictional data: http://127.0.0.1:8795
 ```
 
 **In Chrome**
 
-1. Go to `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `week3/extension`.
-2. Open http://127.0.0.1:8795 and press **Sign in as the owner**.
-3. Click the extension's toolbar icon to open the side panel. Paste your Gemini key in **Settings** and press Save.
-4. Press an example button, or type a question. **Export log** saves the conversation as Markdown and JSON to Downloads/clinic-agent/.
+1. Install the Python agent as Chrome's native messaging host: `python3 host/install_host.py`. It writes a small manifest into Chrome's `NativeMessagingHosts` folder, naming the launcher and the one extension allowed to start it. The extension's ID is fixed by the key in its manifest: `cfdhmnpjolmoigljonhbjbplkhachklp`.
+2. Go to `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `week3/extension`.
+3. Open http://127.0.0.1:8795 and press **Sign in as the owner**.
+4. Click the extension's toolbar icon to open the side panel. The header shows "connected", the provider and model, and where the key came from (`.env` or Settings). To switch provider or model for a session, use **Settings**; leave the key empty to use `.env`.
+5. Press **🖥 LLM console** and put that window beside Chrome.
+6. Pick an example from **Run an example…**, or type a question. **Export log** saves Markdown, JSON and the raw trace to Downloads/clinic-agent/logs/.
 
-**From the command line**, the same agent, saving a log:
+**From the command line**, the same agent; the console window or the terminal console shows it live:
 
 ```bash
-GEMINI_API_KEY=... node cli/run.mjs --log my-run "Which DPDP rules are we not ready for?" "Who owns Rule 8?"
-GEMINI_API_KEY=... node cli/run.mjs --signed-out --log signed-out "Which DPDP rules are we not ready for?"
+python3 -m clinic_agent.console                       # in a second terminal: the LLM console
+python3 cli/run.py --example 5                        # one example, saving logs/example-5-….md/.json/.trace.jsonl
+python3 cli/run.py --example all                      # all nine
+python3 cli/run.py --provider openrouter --model openai/gpt-4o-mini --example 5
+python3 cli/run.py --log my-run "Which DPDP rules are we not ready for?" "Who owns Rule 8?"
+python3 cli/tools_table.py --write                    # refresh the table above from the logs
+python3 -m pytest -m live                             # check that the LLM picks the expected tools for all nine
 ```
 
-The real clinic app answers the same three API paths, with the same shapes, so the extension also works against it. Set the clinic address in Settings, e.g. `http://127.0.0.1:8790`, and sign in as the owner or the privacy contact. The clinic app itself is in a private repository.
+`cli/run.py --demo` starts its own demo clinic for the run. `--role receptionist` and `--signed-out` change the sign-in.
+
+The real clinic app answers the same API paths, in the same shapes, so the extension also works against it. Set the clinic address in Settings, e.g. `http://127.0.0.1:8790`, and sign in as the owner or the privacy contact. The clinic app itself is in a private repository.
+
+## Tests
+
+`python3 -m pytest` runs 595 tests in about 30 seconds, with no network and no key (they never read your `.env`):
+
+| File | What it checks |
+|---|---|
+| [`test_rules.py`](tests/test_rules.py) | the deadline rules against the clinic app's golden fixtures, one test per case; JavaScript-style rounding of the hours left |
+| [`test_tool_schemas.py`](tests/test_tool_schemas.py) | every tool's name, description and schema; that Gemini would accept it |
+| [`test_tools_calc.py`](tests/test_tools_calc.py) | `deadline_calculator` (each rule, midnight and year end, every error), `breach_applicability` (all 12 combinations), `dpdp_penalty_lookup` (every Schedule item) |
+| [`test_tools_clinic.py`](tests/test_tools_clinic.py) | the six clinic tools: results and filters; 401, 403, 500, not JSON, no clinic tab and an unexpected shape, each with its own message |
+| [`test_privacy.py`](tests/test_privacy.py) | no sentinel patient detail leaves any clinic tool or reaches the trace |
+| [`test_save_report.py`](tests/test_save_report.py), [`test_run_tool.py`](tests/test_run_tool.py) | file names, never overwriting; unknown tools and unexpected failures become error results |
+| [`test_agent.py`](tests/test_agent.py) | the loop with a scripted LLM: the whole history on every call, two tool calls in one turn, recovery from a tool error, the 10-call stop |
+| [`test_llm.py`](tests/test_llm.py), [`test_config.py`](tests/test_config.py) | both providers' requests and replies (Gemini; OpenRouter's tool calls, arguments and errors), retries, what is traced; reading `.env`, what wins over it, and that git ignores it |
+| [`test_trace.py`](tests/test_trace.py), [`test_console.py`](tests/test_console.py) | the trace (redaction, history counts, roll-over, following the file); the console host and the terminal console |
+| [`test_messaging.py`](tests/test_messaging.py), [`test_host.py`](tests/test_host.py) | native messaging frames and the 1 MB limit; the real host as a subprocess with a fake panel and a fake LLM server (both providers), including the `.env` key, including the clinic round trip and that nothing but frames reaches stdout |
+| [`test_demo_clinic.py`](tests/test_demo_clinic.py), [`test_install_host.py`](tests/test_install_host.py), [`test_examples.py`](tests/test_examples.py) | the demo clinic's sign-in, roles and data; the installer; the nine examples and `cli/run.py` end to end |
+| [`test_tool_choice_live.py`](tests/test_tool_choice_live.py) | (`-m live`, uses the key in `.env`) the nine examples against the real LLM: the expected tools are called |
 
 ## Files
 
 | File | What it is |
 |---|---|
-| [`extension/manifest.json`](extension/manifest.json) | Manifest V3: side panel, storage, scripting, downloads; host access to localhost and the Gemini API only |
-| [`extension/sidepanel.html`](extension/sidepanel.html), [`.js`](extension/sidepanel.js), [`.css`](extension/sidepanel.css) | The panel: chat, the reasoning chain, Settings, Export log, and the Chrome side of the tools |
-| [`extension/agent.js`](extension/agent.js) | The loop and the system prompt; the Markdown log format |
-| [`extension/llm.js`](extension/llm.js) | One Gemini call with function calling |
-| [`extension/tools.js`](extension/tools.js) | The four tools: schemas, implementations, error messages |
-| [`extension/rules.js`](extension/rules.js) | The deadline rules, as pure functions |
-| [`demo-clinic/server.mjs`](demo-clinic/server.mjs) | A stand-in clinic app with fictional data and a real sign-in cookie |
-| [`cli/run.mjs`](cli/run.mjs) | Runs the same agent from the command line and saves logs |
-| [`test/`](test/) | `node --test`: the rules against the app's golden fixtures, each tool and its errors, the loop with a scripted LLM, the Gemini request and reply |
+| [`clinic_agent/`](clinic_agent/) | The Python agent: [`host.py`](clinic_agent/host.py) (native messaging), [`agent.py`](clinic_agent/agent.py) (the loop), [`llm.py`](clinic_agent/llm.py) (Gemini and OpenRouter), [`config.py`](clinic_agent/config.py) (`.env`), [`tools/`](clinic_agent/tools/) (the ten tools), [`rules.py`](clinic_agent/rules.py) (deadline rules), [`trace.py`](clinic_agent/trace.py) and [`console.py`](clinic_agent/console.py) (the LLM console), [`logs.py`](clinic_agent/logs.py), [`examples.py`](clinic_agent/examples.py) |
+| [`extension/`](extension/) | The JavaScript shell: [`manifest.json`](extension/manifest.json) (side panel, native messaging, host access to localhost only), [`sidepanel.*`](extension/sidepanel.js) (chat, step cards, the clinic-tab requests), [`console.*`](extension/console.js) (the LLM console window) |
+| [`.env.example`](.env.example) | Every setting for `.env`: provider, keys, models |
+| [`host/install_host.py`](host/install_host.py) | Installs the native messaging host for Chrome, Chromium, Brave or Edge |
+| [`demo_clinic/server.py`](demo_clinic/server.py) | A stand-in clinic app with fictional data, a real sign-in cookie and two roles |
+| [`cli/run.py`](cli/run.py), [`cli/tools_table.py`](cli/tools_table.py) | The agent from the command line; the README table from the logs |
+| [`tests/`](tests/) | pytest |
 | [`logs/`](logs/) | The example conversations |
 | [`screenshots/`](screenshots/) | The side panel in Chrome |
-| [`demo-script.md`](demo-script.md) | What to show in the video |
+| [`docs/demo-script.md`](docs/demo-script.md) | What to show in the video |
+| [`docs/voiceover-script.md`](docs/voiceover-script.md) | What to say in the video, scene by scene |
 
 ## Screenshots
-
-From headless Chrome with the extension loaded, against the demo clinic.
 
 | Readiness gaps | To-do list (two tools) | Signed out (error handled) |
 |---|---|---|

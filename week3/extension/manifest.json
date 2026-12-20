@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Clinic Compliance Agent",
-  "version": "0.3.0",
-  "description": "An agent in Chrome's side panel that checks a clinic's DPDP compliance with tools: readiness gaps, open deadlines, a deadline calculator and saved reports.",
+  "version": "0.4.0",
+  "description": "An agent in Chrome's side panel that checks a clinic's DPDP compliance with ten tools. The agent itself is Python, reached through native messaging.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqiuT/RTv7xlI6LoLAeB6vsSQtYnaOTZubQamof88i2LCubg3f0BEaqUs8O0UpsH+MGwzzG7COffNeC+CjgKBvjbl+nLLLrkuubvxbTZKocYzx7txcwIworrWImcT96MxFPnovUzazavGU40VWkEk+mq+7UtTPOPQQLnffmfoTLtccjVLVAEe7drvv7Qtus26q8MYzpENOz2B0Ye1og9kcPbYnG1jNKiwZxjcGKn7qTFvNb605MkRQu+q41k4YY0Jy6EqtJUU/OrvNatCIG3j+3jDYDw4yxP/9LAJiIxUTPeledav0wcAhiAM9thJRGTDZlXbVNGy5Ec89xEHGhTPbQIDAQAB",
   "action": { "default_title": "Open the Clinic Compliance Agent" },
-  "background": { "service_worker": "background.js" },
+  "background": { "service_worker": "background.js", "type": "module" },
   "side_panel": { "default_path": "sidepanel.html" },
-  "permissions": ["sidePanel", "storage", "scripting", "downloads"],
-  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*", "https://generativelanguage.googleapis.com/*"]
+  "permissions": ["sidePanel", "storage", "scripting", "nativeMessaging", "contextMenus"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"]
 }

@@ -1,0 +1,2 @@
+# The agent itself uses only Python's standard library (3.11+). The tests need pytest.
+pytest>=7

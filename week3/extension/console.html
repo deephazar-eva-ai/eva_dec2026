@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>LLM console · Clinic Compliance Agent</title>
+    <link rel="stylesheet" href="console.css" />
+  </head>
+  <body>
+    <header>
+      <div class="title">
+        <h1>🖥 LLM console</h1>
+        <span id="status" class="status">connecting…</span>
+      </div>
+      <div id="trace-path" class="path"></div>
+      <div class="bar">
+        <label class="toggle"><input id="follow" type="checkbox" checked /> Follow</label>
+        <button id="pause" type="button">Pause</button>
+        <select id="run-filter" aria-label="Which runs to show">
+          <option value="this">This run</option>
+          <option value="all">All runs</option>
+        </select>
+        <button id="expand" type="button" title="Open every folded part">Expand all</button>
+        <button id="collapse" type="button">Collapse all</button>
+        <button id="clear-view" type="button">Clear view</button>
+        <span class="spacer"></span>
+        <button id="smaller" type="button" title="Smaller text">A−</button>
+        <button id="bigger" type="button" title="Larger text">A+</button>
+        <button id="clear-trace" type="button" class="danger" title="Delete the trace file">Clear trace</button>
+      </div>
+    </header>
+    <div id="paused" class="paused" hidden>Paused: <span id="paused-count">0</span> new entries waiting. <button id="resume" type="button">Resume</button></div>
+    <main id="log" aria-live="polite">
+      <p class="empty">Waiting for the agent. Every request sent to Gemini and every response appears here as it happens: from the side panel, from <code>cli/run.py</code> and from the live tests.</p>
+    </main>
+    <script type="module" src="console.js"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+# Written by host/install_host.py: it holds this computer's paths.
+host/clinic_agent_host
+# Your own API keys (copy .env.example to .env).
+.env
+.env.*
+!.env.example

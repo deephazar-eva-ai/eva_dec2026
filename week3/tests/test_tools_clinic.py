@@ -1,0 +1,169 @@
+"""The six clinic tools with a fake clinic: results, filters, and every error message."""
+
+import copy
+import re
+
+import pytest
+
+import clinic_data as D
+from clinic_agent.tools import ToolError, run_tool
+from conftest import FakeEnv, ok_json
+
+
+def env_with(routes, **kw):
+    return FakeEnv({p: (b if isinstance(b, tuple) else ok_json(b)) for p, b in routes.items()}, **kw)
+
+
+def run(name, args, routes):
+    return run_tool(name, args, env_with(routes))
+
+
+# ---- results -----------------------------------------------------------------------------
+
+def test_readiness_only_the_gaps_with_owners():
+    r = run("get_readiness_gaps", {"only_gaps": True}, {"/api/governance/readiness": D.READINESS})
+    assert [(x["rule"], x["owner"]) for x in r["data"]["rules"]] == [("rule3", "Ravi"), ("rule8", "nobody assigned")]
+    assert (r["data"]["rules_checked"], r["data"]["not_ready"]) == (3, 2)
+    assert len(run("get_readiness_gaps", {"only_gaps": False}, {"/api/governance/readiness": D.READINESS})["data"]["rules"]) == 3
+
+
+def test_open_deadlines_both_lists_in_indian_time():
+    r = run("list_open_deadlines", {"kind": "both"}, {"/api/rights-cases?status=open": D.CASES, "/api/incidents": D.INCIDENTS})
+    d = r["data"]
+    assert d["now"] == "2026-12-19T11:30:00+05:30"
+    assert d["requests"][0]["acknowledge_by"] == "2026-12-21T10:30:00+05:30"
+    assert d["requests"][0]["acknowledged"] is False
+    assert [i["number"] for i in d["incidents"]] == ["INC-1"]  # the closed one is left out
+    assert d["incidents"][0]["clocks"] == [{"clock": "Report to CERT-In (6 hours)", "due": "2026-12-19T13:00:00+05:30", "state": "due_soon", "hours_left": 1.5}]
+
+
+@pytest.mark.parametrize("kind, reads", [
+    ("requests", ["/api/rights-cases?status=open"]),
+    ("incidents", ["/api/incidents"]),
+    ("both", ["/api/rights-cases?status=open", "/api/incidents"]),
+])
+def test_open_deadlines_reads_only_what_was_asked(kind, reads):
+    env = env_with({"/api/rights-cases?status=open": D.CASES, "/api/incidents": D.INCIDENTS})
+    assert run_tool("list_open_deadlines", {"kind": kind}, env)["ok"]
+    assert env.requested == reads
+
+
+def test_security_checklist_counts_and_open_items():
+    r = run("get_security_checklist", {"only_open": True}, {"/api/governance/security": D.SECURITY})
+    d = r["data"]
+    assert d["counts"] == {"done": 2, "partial": 1, "not_done": 1, "not_applicable": 1, "not_answered": 1}
+    assert d["review_overdue"] == 1
+    assert [c["control"] for c in d["controls"]] == ["unique_logins", "updates", "device_encryption", "remote_wipe"]
+    assert d["controls"][3]["status"] == "not answered"
+    assert len(run("get_security_checklist", {"only_open": False}, {"/api/governance/security": D.SECURITY})["data"]["controls"]) == 6
+
+
+def test_vendors_problems_and_missing_clauses():
+    r = run("get_vendor_status", {"only_problems": True}, {"/api/governance/vendors": D.VENDORS})
+    d = r["data"]
+    assert (d["vendors_checked"], d["offboarded_not_shown"]) == (3, 1)
+    assert [v["vendor"] for v in d["vendors"]] == ["Lab One", "SMS Co"]   # Backup Co is fine
+    lab, sms = d["vendors"]
+    assert lab["agreement"] == "requested"
+    assert "Keeps reasonable security safeguards (Rule 6)" in lab["missing_clauses"]
+    assert any("no signed data processing agreement" in p for p in lab["problems"])
+    assert lab["flags"] == ["high: No security clause"]
+    assert sms["review_overdue"] is True and sms["problems"] == ["review overdue since 2026-11-01"]
+    assert len(run("get_vendor_status", {"only_problems": False}, {"/api/governance/vendors": D.VENDORS})["data"]["vendors"]) == 3
+
+
+def test_notice_languages_and_published_version():
+    routes = {"/api/privacy/notices/current?lang=en": D.NOTICE_CURRENT, "/api/privacy/notices/readiness": D.NOTICE_READINESS}
+    d = run("get_notice_status", {"only_problems": True}, routes)["data"]
+    assert d["published"] == {"version": "2026-11", "effective_from": "2026-11-20T10:00:00+05:30"}
+    assert d["languages"] == [{"lang": "mr", "language": "Marathi", "ready": False, "draft_translation": True, "draft_strings": 14,
+                               "purposes_shown_in_english": ["sms_reminders (no_translation)"]}]
+    assert run("get_notice_status", {"only_problems": False}, routes)["data"]["languages_checked"] == 2
+
+
+def test_notice_none_published_yet():
+    routes = {"/api/privacy/notices/current?lang=en": (404, "{}"), "/api/privacy/notices/readiness": D.NOTICE_READINESS}
+    assert run("get_notice_status", {"only_problems": False}, routes)["data"]["published"] == "No notice has been published yet."
+
+
+def test_training_overdue_and_not_acknowledged():
+    d = run("get_training_status", {"only_overdue": True}, {"/api/governance/training": D.TRAINING})["data"]
+    assert d["staff_checked"] == 3
+    assert [s["name"] for s in d["staff"]] == ["Priya"]
+    priya = d["staff"][0]
+    assert priya["overdue_modules"] == ["reception"] and priya["responsibilities_acknowledged"] is False
+    assert d["by_role"]["reception"] == {"staff": 1, "overdue_modules": 1, "not_acknowledged": 1}
+    assert d["by_role"]["clinician"] == {"staff": 1, "overdue_modules": 0, "not_acknowledged": 0}  # acknowledged, no modules
+    assert len(run("get_training_status", {"only_overdue": False}, {"/api/governance/training": D.TRAINING})["data"]["staff"]) == 3
+
+
+# ---- errors ------------------------------------------------------------------------------
+
+def _first_path(name):
+    return next(iter(D.CALLS[name][1]))
+
+
+@pytest.mark.parametrize("name", sorted(D.CALLS))
+@pytest.mark.parametrize("status, body, message", [
+    (401, "{}", r"Not signed in.*sign in"),
+    (403, "{}", r"owner or the privacy contact"),
+    (500, "{}", r"HTTP 500.*don't guess"),
+    (200, "<html>", r"isn't JSON.*Settings"),
+])
+def test_clinic_http_errors_say_what_to_do(name, status, body, message):
+    args, routes = D.CALLS[name]
+    first = _first_path(name)
+    env = env_with({**{p: ok_json(b) for p, b in routes.items()}, first: (status, body)})
+    r = run_tool(name, args, env)
+    assert r["ok"] is False
+    assert re.search(message, r["error"]), r["error"]
+
+
+@pytest.mark.parametrize("name", sorted(D.CALLS))
+def test_no_clinic_tab_is_passed_on(name):
+    def down(path):
+        raise ToolError("The clinic app isn't open. Ask the user to open http://127.0.0.1:8795 in a browser tab and sign in.")
+
+    r = run_tool(name, D.CALLS[name][0], FakeEnv(clinic_get=down))
+    assert r == {"ok": False, "error": "The clinic app isn't open. Ask the user to open http://127.0.0.1:8795 in a browser tab and sign in."}
+
+
+@pytest.mark.parametrize("name", sorted(D.CALLS))
+def test_an_unexpected_shape_is_explained_not_a_crash(name):
+    args, routes = D.CALLS[name]
+    broken = {}
+    for path, body in routes.items():
+        b = copy.deepcopy(body)
+        if isinstance(b, list) and b:
+            b[0] = {"unexpected": True}
+        elif isinstance(b, dict):
+            b = {"unexpected": True} if name != "get_notice_status" else b
+        broken[path] = b
+    if name == "get_notice_status":
+        broken["/api/privacy/notices/readiness"] = [{"unexpected": True}]
+    r = run(name, args, broken)
+    assert r["ok"] is False
+    assert "unexpected answer" in r["error"], r["error"]
+
+
+@pytest.mark.parametrize("name", sorted(D.CALLS))
+def test_a_list_where_an_object_is_expected_or_the_reverse(name):
+    args, routes = D.CALLS[name]
+    r = run(name, args, {p: "just a string" for p in routes})
+    assert r["ok"] is False and "unexpected answer" in r["error"], r
+
+
+@pytest.mark.parametrize("name, args, message", [
+    ("get_readiness_gaps", {}, "only_gaps must be true or false"),
+    ("get_readiness_gaps", {"only_gaps": "yes"}, "only_gaps must be true or false"),
+    ("list_open_deadlines", {"kind": "all"}, "requests, incidents, both"),
+    ("get_security_checklist", {"only_open": 1}, "only_open must be true or false"),
+    ("get_vendor_status", {}, "only_problems must be true or false"),
+    ("get_notice_status", {"only_problems": None}, "only_problems must be true or false"),
+    ("get_training_status", {}, "only_overdue must be true or false"),
+])
+def test_bad_arguments_are_explained_before_any_request(name, args, message):
+    env = FakeEnv()
+    r = run_tool(name, args, env)
+    assert r["ok"] is False and message in r["error"]
+    assert env.requested == []

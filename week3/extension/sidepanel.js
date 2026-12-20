@@ -1,65 +1,119 @@
-// The side panel: settings, the chat, and the reasoning chain. The agent runs here.
+// The side panel: Settings, the chat and the reasoning chain. The agent itself is Python
+// (clinic_agent/host.py), reached through Chrome native messaging. This page only:
+//   - sends the question and draws each step the agent reports;
+//   - runs the clinic requests the agent asks for, inside the clinic tab (clinic_get).
 
-import { runAgent, stepsToMarkdown } from './agent.js';
-import { geminiLLM } from './llm.js';
-import { ToolError } from './tools.js';
+import { openConsole } from './open-console.js';
 
+const HOST = 'com.eva.clinic_agent';
 const $ = (id) => document.getElementById(id);
-const DEFAULTS = { apiKey: '', model: 'gemini-2.5-flash', clinicUrl: 'http://127.0.0.1:8795' };
+const DEFAULTS = { provider: '', apiKey: '', model: '', clinicUrl: 'http://127.0.0.1:8795' };
 
 let settings = { ...DEFAULTS };
-let contents = []; // the whole conversation, sent to the LLM on every call
-let steps = []; // what the panel shows, and what Export log saves
+let port = null;
+let busy = false;
+let queue = []; // the rest of an example's questions
+let examples = [];
 
-// ---- What the tools need from Chrome ---------------------------------------------------
+// ---- The connection to the Python agent ------------------------------------------------
 
-/** The tab where the clinic app is open, or a ToolError the LLM can act on. */
-async function clinicTab() {
+function connect() {
+  port = chrome.runtime.connectNative(HOST);
+  port.onMessage.addListener(onMessage);
+  port.onDisconnect.addListener(() => {
+    const why = chrome.runtime.lastError?.message ?? 'the agent stopped';
+    port = null;
+    setStatus('not connected', 'bad');
+    if (/not found|forbidden/i.test(why)) {
+      showProblem(`The Python agent isn't installed for this browser (${why}). In a terminal, in the week3 folder, run:<br><code>python3 host/install_host.py</code><br>then reload this panel.`);
+    } else {
+      showProblem(`The agent stopped (${escapeHtml(why)}). See ~/.local/state/clinic-agent/host.log. It restarts on the next question; the chat history was lost.`);
+    }
+    if (busy) finish();
+  });
+  port.postMessage(helloMessage());
+}
+
+function helloMessage() {
+  return { type: 'hello', provider: settings.provider, api_key: settings.apiKey, model: settings.model, clinic_url: settings.clinicUrl };
+}
+
+function send(message) {
+  if (!port) {
+    $('host-problem').hidden = true;
+    connect();
+  }
+  port.postMessage(message);
+}
+
+async function onMessage(msg) {
+  switch (msg.type) {
+    case 'ready': {
+      const key = msg.key_from ? `key from ${msg.key_from}` : 'no key';
+      setStatus(`connected · ${msg.provider_label} ${msg.model} · ${key} · run ${msg.run}`, msg.key_from ? 'ok' : 'bad');
+      $('host-problem').hidden = true;
+      if (msg.examples) fillExamples(msg.examples);
+      if (!msg.key_from) {
+        $('settings').hidden = false;
+        $('key-hint').textContent = `No ${msg.provider_label} key yet: put it in week3/.env, or type it above. Keys found in .env: ${Object.entries(msg.keys_in_env).filter(([, v]) => v).map(([k]) => k).join(', ') || 'none'}.`;
+      }
+      break;
+    }
+    case 'step':
+      render(msg.step);
+      break;
+    case 'clinic_get':
+      port?.postMessage({ type: 'clinic_result', id: msg.id, ...(await clinicGet(msg.path)) });
+      break;
+    case 'done':
+      finish();
+      if (queue.length) ask(queue.shift());
+      break;
+    case 'error':
+      render({ kind: 'error', text: msg.message });
+      queue = [];
+      finish();
+      break;
+    case 'cleared':
+      if (msg.why) {
+        $('chain').innerHTML = '';
+        render({ kind: 'saved', text: msg.why });
+      }
+      break;
+    case 'saved':
+      render({ kind: 'saved', text: `Log exported: ${msg.paths.join(', ')}` });
+      break;
+  }
+}
+
+// ---- What the agent's clinic tools need from Chrome -------------------------------------
+
+/** The request runs inside the clinic tab, so it is same-origin and carries the signed-in
+ *  session cookie (HttpOnly, SameSite=Strict). Neither this page nor Python sees a password or a token. */
+async function clinicGet(path) {
   const base = settings.clinicUrl.replace(/\/+$/, '');
   const tabs = await chrome.tabs.query({});
   const tab = tabs.find((t) => t.url && (t.url === base || t.url.startsWith(base + '/')));
-  if (!tab) throw new ToolError(`The clinic app isn't open. Ask the user to open ${base} in a browser tab and sign in, then try again.`);
-  return tab;
-}
-
-const env = {
-  now: () => new Date(),
-
-  // The request runs inside the clinic tab, so it is same-origin and carries the signed-in
-  // session cookie (HttpOnly, SameSite=Strict). The extension never sees a password or a token.
-  async clinicGet(path) {
-    const tab = await clinicTab();
-    let injected;
-    try {
-      [injected] = await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        func: async (p) => {
-          try {
-            const r = await fetch(p, { credentials: 'same-origin', headers: { accept: 'application/json' } });
-            return { status: r.status, body: await r.text() };
-          } catch (e) {
-            return { status: 0, body: String(e) };
-          }
-        },
-        args: [path],
-      });
-    } catch (e) {
-      throw new ToolError(`Couldn't read from the clinic tab (${e.message}). Ask the user to reload the clinic app tab.`);
-    }
+  if (!tab) return { error: `The clinic app isn't open. Ask the user to open ${base} in a browser tab and sign in, then try again.` };
+  try {
+    const [injected] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: async (p) => {
+        try {
+          const r = await fetch(p, { credentials: 'same-origin', headers: { accept: 'application/json' } });
+          return { status: r.status, body: await r.text() };
+        } catch (e) {
+          return { status: 0, body: String(e) };
+        }
+      },
+      args: [path],
+    });
     const res = injected?.result;
-    if (!res || res.status === 0) throw new ToolError(`The clinic app at ${settings.clinicUrl} didn't answer. Ask the user to check that it is running.`);
+    if (!res || res.status === 0) return { error: `The clinic app at ${base} didn't answer. Ask the user to check that it is running.` };
     return res;
-  },
-
-  async saveReport(filename, markdown) {
-    await download(`clinic-agent/${filename}`, markdown, 'text/markdown');
-    return `Downloads/clinic-agent/${filename}`;
-  },
-};
-
-function download(filename, text, type) {
-  const url = `data:${type};charset=utf-8,${encodeURIComponent(text)}`;
-  return chrome.downloads.download({ url, filename, conflictAction: 'uniquify', saveAs: false });
+  } catch (e) {
+    return { error: `Couldn't read from the clinic tab (${e.message}). Ask the user to reload the clinic app tab.` };
+  }
 }
 
 // ---- Showing the reasoning chain -------------------------------------------------------
@@ -73,6 +127,7 @@ const LABEL = {
   answer: '✅ Final answer',
   stopped: '⚠️ Stopped',
   error: '⚠️ Error',
+  saved: '💾 Note',
 };
 
 function render(step) {
@@ -81,11 +136,11 @@ function render(step) {
   const el = document.createElement('div');
   el.className = `step ${step.kind}`;
   if (step.kind === 'llm_call') {
-    el.textContent = `LLM call ${step.n}: sending the whole history (${step.historyItems} ${step.historyItems === 1 ? 'item' : 'items'})…`;
+    el.textContent = `📨 LLM call ${step.n}: sending the whole history (${step.history_items} ${step.history_items === 1 ? 'item' : 'items'})… · see Request #${step.n} in the LLM console`;
   } else {
     const tag = document.createElement('div');
     tag.className = 'tag';
-    tag.textContent = LABEL[step.kind];
+    tag.textContent = LABEL[step.kind] ?? step.kind;
     if (step.name) {
       const code = document.createElement('code');
       code.textContent = step.name;
@@ -112,18 +167,27 @@ function render(step) {
 /** Short JSON in full; long JSON folded, with its size. */
 function collapsible(value, what) {
   const json = JSON.stringify(value, null, 2);
-  if (json.length <= 600) return pre(value);
+  if (json.length <= 600) return pre(json);
   const d = document.createElement('details');
   const s = document.createElement('summary');
   s.textContent = `${what}: ${json.length} characters (open)`;
-  d.append(s, pre(value));
+  d.append(s, pre(json));
   return d;
+}
+
+function pre(text) {
+  const p = document.createElement('pre');
+  p.textContent = text;
+  return p;
+}
+
+function escapeHtml(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /** Just enough Markdown for the answers: tables, lists, headings, bold, italics and code. Text is escaped first. */
 function markdown(src) {
-  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/&lt;br&gt;/g, '<br>');
+  const inline = (t) => escapeHtml(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/&lt;br&gt;/g, '<br>');
   const cells = (row) => row.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
   const out = [];
   const lines = src.split('\n');
@@ -144,55 +208,69 @@ function markdown(src) {
   return out.join('');
 }
 
-function pre(value) {
-  const p = document.createElement('pre');
-  p.textContent = JSON.stringify(value, null, 2);
-  return p;
+function setStatus(text, kind) {
+  $('status').textContent = text;
+  $('status').className = `status ${kind ?? ''}`;
 }
 
-function onStep(step) {
-  steps.push({ ...step, at: new Date().toISOString() });
-  render(step);
+function showProblem(html) {
+  $('host-problem').innerHTML = html;
+  $('host-problem').hidden = false;
 }
 
 // ---- Asking ----------------------------------------------------------------------------
 
-async function ask(question) {
+function ask(question) {
+  busy = true;
   $('send').disabled = true;
-  document.querySelectorAll('.examples button').forEach((b) => (b.disabled = true));
-  try {
-    const llm = geminiLLM({ apiKey: settings.apiKey, model: settings.model });
-    await runAgent({ question, contents, llm, env, onStep });
-  } catch (e) {
-    onStep({ kind: 'error', text: e.message });
-  } finally {
-    $('send').disabled = false;
-    document.querySelectorAll('.examples button').forEach((b) => (b.disabled = false));
-  }
+  $('examples').disabled = true;
+  send({ type: 'ask', question });
+}
+
+function finish() {
+  busy = false;
+  $('send').disabled = false;
+  $('examples').disabled = false;
 }
 
 $('ask').addEventListener('submit', (e) => {
   e.preventDefault();
   const q = $('question').value.trim();
-  if (!q) return;
+  if (!q || busy) return;
   $('question').value = '';
   ask(q);
 });
-document.querySelectorAll('.examples button').forEach((b) => b.addEventListener('click', () => ask(b.dataset.q)));
+
+function fillExamples(list) {
+  examples = list;
+  const sel = $('examples');
+  sel.length = 1;
+  for (const ex of list) {
+    const o = document.createElement('option');
+    o.value = String(ex.number);
+    o.textContent = `${ex.number}. ${ex.title}`;
+    sel.append(o);
+  }
+}
+
+$('examples').addEventListener('change', () => {
+  const ex = examples.find((e) => String(e.number) === $('examples').value);
+  $('examples').value = '';
+  if (!ex || busy) return;
+  const before = ex.role === null ? 'Sign out in the clinic tab first.' : ex.role !== 'owner' ? `Sign in as the ${ex.role} in the clinic tab first.` : '';
+  $('example-hint').textContent = `${ex.title}: ${ex.shows}. ${before}`;
+  queue = ex.questions.slice(1);
+  ask(ex.questions[0]);
+});
 
 $('new-chat').addEventListener('click', () => {
-  contents = [];
-  steps = [];
+  queue = [];
+  send({ type: 'new_chat' });
   $('chain').innerHTML = '<p class="empty">New chat: the history is empty.</p>';
 });
 
-$('export').addEventListener('click', async () => {
-  if (!steps.length) return;
-  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-  const md = stepsToMarkdown(steps, { title: 'Clinic Compliance Agent: conversation log', model: settings.model, at: new Date().toString(), clinic: settings.clinicUrl });
-  await download(`clinic-agent/log-${stamp}.md`, md, 'text/markdown');
-  await download(`clinic-agent/log-${stamp}.json`, JSON.stringify({ model: settings.model, steps, contents }, null, 2), 'application/json');
-});
+$('export').addEventListener('click', () => send({ type: 'export_log' }));
+$('open-console').addEventListener('click', () => openConsole());
 
 // ---- Settings --------------------------------------------------------------------------
 
@@ -205,15 +283,17 @@ $('settings').addEventListener('submit', async (e) => {
     alert('The clinic app address must be on this computer, e.g. http://127.0.0.1:8795.');
     return;
   }
-  settings = { apiKey: $('api-key').value.trim(), model: $('model').value.trim() || DEFAULTS.model, clinicUrl: clinicUrl.replace(/\/+$/, '') };
+  settings = { provider: $('provider').value, apiKey: $('api-key').value.trim(), model: $('model').value.trim(), clinicUrl: clinicUrl.replace(/\/+$/, '') };
   await chrome.storage.local.set(settings);
   $('settings').hidden = true;
+  send(helloMessage());
 });
 
 (async () => {
   settings = { ...DEFAULTS, ...(await chrome.storage.local.get(Object.keys(DEFAULTS))) };
+  $('provider').value = settings.provider;
   $('api-key').value = settings.apiKey;
   $('model').value = settings.model;
   $('clinic-url').value = settings.clinicUrl;
-  if (!settings.apiKey) $('settings').hidden = false;
+  connect(); // the host's "ready" says whether a key was found; Settings opens if not
 })();
