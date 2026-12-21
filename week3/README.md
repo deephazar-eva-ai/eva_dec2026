@@ -63,7 +63,7 @@ Each example has a readable Markdown log, a JSON log with the exact history sent
 | 9. Error handling: the wrong role | "Which vendors are missing a security clause?" | `get_vendor_status` | 2 | [md](logs/example-9-wrong-role.md) · [json](logs/example-9-wrong-role.json) · [raw LLM trace](logs/example-9-wrong-role.trace.jsonl) |
 <!-- tools-table:end -->
 
-**10. Deadline watch (continuous monitoring)**: not a question but a crossing. The watch checked the demo clinic every 15 seconds with no LLM call; at check 2, INC-2026-0003's CERT-In clock went below the 1.48-hour line, and the agent was asked what to do. Tools the agent used: `list_open_deadlines`, `dpdp_penalty_lookup`; 3 LLM calls. Log: [md](logs/example-10-deadline-watch.md) · [json](logs/example-10-deadline-watch.json) · [raw LLM trace](logs/example-10-deadline-watch.trace.jsonl). Run with `python3 cli/watch.py --demo --threshold next --every 15 --log example-10-deadline-watch`.
+**10. Deadline watch (continuous monitoring)**: not a question but a crossing. The watch checked the demo clinic every 15 seconds with no LLM call; at check 4, INC-2026-0003's CERT-In clock went below the 1.48-hour line, and the agent was asked what to do. Tools the agent used: `list_open_deadlines`; 2 LLM calls. Log: [md](logs/example-10-deadline-watch.md) · [json](logs/example-10-deadline-watch.json) · [raw LLM trace](logs/example-10-deadline-watch.trace.jsonl). Run with `python3 cli/watch.py --demo --threshold next --every 15 --log example-10-deadline-watch`.
 
 What each example is meant to show, and the tools it is expected to use (from [`clinic_agent/examples.py`](clinic_agent/examples.py)):
 

@@ -1,33 +1,32 @@
 {
   "title": "Log: example-10-deadline-watch (Deadline watch: continuous monitoring)",
   "model": "Gemini: gemini-2.5-flash",
-  "at": "2026-12-21 20:09 IST",
-  "clinic": "http://127.0.0.1:44605 (signed in as the owner)",
+  "at": "2026-12-21 20:21 IST",
+  "clinic": "http://127.0.0.1:35589 (signed in as the owner)",
   "tools_used": [
-    "list_open_deadlines",
-    "dpdp_penalty_lookup"
+    "list_open_deadlines"
   ],
   "steps": [
     {
       "kind": "watch",
-      "text": "check 1 at 20:08:53 IST: 9 open clocks (1 overdue), alert line 1.48 h. Next deadline: INC-2026-0003: Report to CERT-In (6 hours), due Mon 21 Dec 2026, 21:38 IST (1.49 hours left). Already below the line when the watch started (no alert): R-2026-0004: acknowledge the correction request, due Sat 19 Dec 2026, 17:08 IST (51.01 hours overdue).",
-      "at": "2026-12-21T20:08:53+05:30"
+      "text": "check 1 at 20:20:18 IST: 9 open clocks (1 overdue), alert line 1.48 h. Next deadline: INC-2026-0003: Report to CERT-In (6 hours), due Mon 21 Dec 2026, 21:50 IST (1.49 hours left). Already below the line when the watch started (no alert): R-2026-0004: acknowledge the correction request, due Sat 19 Dec 2026, 17:20 IST (51.01 hours overdue).",
+      "at": "2026-12-21T20:20:18+05:30"
     },
     {
       "kind": "watch",
-      "text": "check 2 at 20:09:08 IST: 9 open clocks (1 overdue), alert line 1.48 h. Next deadline: INC-2026-0003: Report to CERT-In (6 hours), due Mon 21 Dec 2026, 21:38 IST (1.48 hours left). CROSSED: INC-2026-0003: Report to CERT-In (6 hours), due Mon 21 Dec 2026, 21:38 IST (1.48 hours left).",
-      "at": "2026-12-21T20:09:08+05:30"
+      "text": "check 4 at 20:21:03 IST: 9 open clocks (1 overdue), alert line 1.48 h. Next deadline: INC-2026-0003: Report to CERT-In (6 hours), due Mon 21 Dec 2026, 21:50 IST (1.48 hours left). CROSSED: INC-2026-0003: Report to CERT-In (6 hours), due Mon 21 Dec 2026, 21:50 IST (1.48 hours left).",
+      "at": "2026-12-21T20:21:03+05:30"
     },
     {
       "kind": "question",
-      "text": "Deadline watch alert: a clock has just gone below 1.48 hours left. INC-2026-0003: Report to CERT-In (6 hours), due Mon 21 Dec 2026, 21:38 IST (1.48 hours left). What must we do now, and by when?",
-      "at": "2026-12-21T20:09:08+05:30"
+      "text": "Deadline watch alert: a clock has just gone below 1.48 hours left. INC-2026-0003: Report to CERT-In (6 hours), due Mon 21 Dec 2026, 21:50 IST (1.48 hours left). What must we do now, and by when?",
+      "at": "2026-12-21T20:21:03+05:30"
     },
     {
       "kind": "llm_call",
       "n": 1,
       "history_items": 1,
-      "at": "2026-12-21T20:09:08+05:30"
+      "at": "2026-12-21T20:21:03+05:30"
     },
     {
       "kind": "tool_call",
@@ -36,7 +35,7 @@
       "args": {
         "kind": "incidents"
       },
-      "at": "2026-12-21T20:09:10+05:30"
+      "at": "2026-12-21T20:21:13+05:30"
     },
     {
       "kind": "tool_result",
@@ -45,30 +44,35 @@
       "result": {
         "ok": true,
         "data": {
-          "now": "2026-12-21T20:09:10+05:30",
+          "now": "2026-12-21T20:21:13+05:30",
+          "now_text": "Mon 21 Dec 2026, 20:21 IST",
           "incidents": [
             {
               "number": "INC-2026-0003",
               "scenario": "lost_device",
-              "aware_at": "2026-12-21T15:38:00+05:30",
+              "aware_at": "2026-12-21T15:50:00+05:30",
+              "aware_at_text": "Mon 21 Dec 2026, 15:50 IST",
               "is_cyber": true,
               "personal_data": "yes",
               "clocks": [
                 {
                   "clock": "Report to CERT-In (6 hours)",
-                  "due": "2026-12-21T21:38:00+05:30",
+                  "due": "2026-12-21T21:50:00+05:30",
+                  "due_text": "Mon 21 Dec 2026, 21:50 IST",
                   "state": "due_soon",
                   "hours_left": 1.5
                 },
                 {
                   "clock": "Tell the Board and affected patients (without delay)",
-                  "due": "2026-12-22T15:38:00+05:30",
+                  "due": "2026-12-22T15:50:00+05:30",
+                  "due_text": "Tue 22 Dec 2026, 15:50 IST",
                   "state": "on_time",
                   "hours_left": 19.5
                 },
                 {
                   "clock": "Detailed report to the Board (72 hours)",
-                  "due": "2026-12-24T15:38:00+05:30",
+                  "due": "2026-12-24T15:50:00+05:30",
+                  "due_text": "Thu 24 Dec 2026, 15:50 IST",
                   "state": "on_time",
                   "hours_left": 67.5
                 }
@@ -77,19 +81,22 @@
             {
               "number": "INC-2026-0002",
               "scenario": "wrong_recipient",
-              "aware_at": "2026-12-20T14:08:00+05:30",
+              "aware_at": "2026-12-20T14:20:00+05:30",
+              "aware_at_text": "Sun 20 Dec 2026, 14:20 IST",
               "is_cyber": false,
               "personal_data": "yes",
               "clocks": [
                 {
                   "clock": "Tell the Board and affected patients (without delay)",
-                  "due": "2026-12-21T14:08:00+05:30",
+                  "due": "2026-12-21T14:20:00+05:30",
+                  "due_text": "Mon 21 Dec 2026, 14:20 IST",
                   "state": "done",
                   "hours_left": null
                 },
                 {
                   "clock": "Detailed report to the Board (72 hours)",
-                  "due": "2026-12-23T14:08:00+05:30",
+                  "due": "2026-12-23T14:20:00+05:30",
+                  "due_text": "Wed 23 Dec 2026, 14:20 IST",
                   "state": "on_time",
                   "hours_left": 42.0
                 }
@@ -98,71 +105,31 @@
           ]
         }
       },
-      "at": "2026-12-21T20:09:10+05:30"
+      "at": "2026-12-21T20:21:13+05:30"
     },
     {
       "kind": "llm_call",
       "n": 2,
       "history_items": 3,
-      "at": "2026-12-21T20:09:10+05:30"
-    },
-    {
-      "kind": "reasoning",
-      "n": 2,
-      "text": "I am checking the penalty associated with a breach notification failure to understand the urgency of this CERT-In deadline.",
-      "at": "2026-12-21T20:09:11+05:30"
-    },
-    {
-      "kind": "tool_call",
-      "n": 2,
-      "name": "dpdp_penalty_lookup",
-      "args": {
-        "obligation": "breach_notification"
-      },
-      "at": "2026-12-21T20:09:11+05:30"
-    },
-    {
-      "kind": "tool_result",
-      "n": 2,
-      "name": "dpdp_penalty_lookup",
-      "result": {
-        "ok": true,
-        "data": {
-          "obligation": "breach_notification",
-          "schedule_item": 2,
-          "section": "Section 8(6)",
-          "breach": "Failing to tell the Board or the affected Data Principals about a personal data breach",
-          "maximum_penalty": "up to ₹200 crore",
-          "maximum_penalty_rupees": 2000000000,
-          "note": "This is the maximum. The Board sets the amount case by case (section 33(2)): the nature, gravity and duration of the breach, the harm, whether it was repeated, and what the clinic did to limit it.",
-          "source": "Digital Personal Data Protection Act, 2023, the Schedule (section 33)."
-        }
-      },
-      "at": "2026-12-21T20:09:11+05:30"
-    },
-    {
-      "kind": "llm_call",
-      "n": 3,
-      "history_items": 5,
-      "at": "2026-12-21T20:09:11+05:30"
+      "at": "2026-12-21T20:21:13+05:30"
     },
     {
       "kind": "answer",
-      "n": 3,
-      "text": "For incident **INC-2026-0003** (lost device), the **CERT-In 6-hour clock** is running out. \n\n### What you must do right now:\n1. **Submit the CERT-In incident report immediately** via the [CERT-In Incident Reporting Portal](https://www.cert-in.org.in/) or email/fax using their incident reporting form.\n2. **Include all known technical details** regarding the lost device (hardware identifiers, time/location of loss, encryption status, and whether patient data was exposed).\n\n### Deadlines:\n* **CERT-In Report (6 hours):** Due **Mon 21 Dec 2026, 21:38 IST** (~1.48 hours left).\n* **Data Protection Board & Patients (24 hours):** Due Tue 22 Dec 2026, 15:38 IST (~19.5 hours left).\n* **Detailed Board Report (72 hours):** Due Wed 24 Dec 2026, 15:38 IST (~67.5 hours left).\n\n*Note: Failing to notify a breach under the DPDP Act can attract penalties of up to ₹200 crore under the Schedule.*",
+      "n": 2,
+      "text": "For **INC-2026-0003**, the CERT-In cyber incident report must be submitted immediately.\n\n### Action Plan & Deadline\n* **Action:** Submit the mandatory incident report to CERT-In (via their portal, email, or fax) detailing the cyber incident (lost device).\n* **Deadline:** **Mon 21 Dec 2026, 21:50 IST** (approximately 1.5 hours remaining).\n\n### Subsequent Clocks to Keep in Mind\n* **Tell the Board and affected patients:** Due **Tue 22 Dec 2026, 15:50 IST** (19.5 hours left).\n* **Detailed report to the Board (72 hours):** Due **Thu 24 Dec 2026, 15:50 IST** (67.5 hours left).",
       "usage": {
-        "promptTokenCount": 3060,
-        "candidatesTokenCount": 278,
-        "totalTokenCount": 3338,
+        "promptTokenCount": 3144,
+        "candidatesTokenCount": 189,
+        "totalTokenCount": 3333,
         "promptTokensDetails": [
           {
             "modality": "TEXT",
-            "tokenCount": 3060
+            "tokenCount": 3144
           }
         ],
         "serviceTier": "standard"
       },
-      "at": "2026-12-21T20:09:13+05:30"
+      "at": "2026-12-21T20:21:15+05:30"
     }
   ],
   "contents": [
@@ -170,7 +137,7 @@
       "role": "user",
       "parts": [
         {
-          "text": "Deadline watch alert: a clock has just gone below 1.48 hours left. INC-2026-0003: Report to CERT-In (6 hours), due Mon 21 Dec 2026, 21:38 IST (1.48 hours left). What must we do now, and by when?"
+          "text": "Deadline watch alert: a clock has just gone below 1.48 hours left. INC-2026-0003: Report to CERT-In (6 hours), due Mon 21 Dec 2026, 21:50 IST (1.48 hours left). What must we do now, and by when?"
         }
       ]
     },
@@ -182,9 +149,9 @@
             "args": {
               "kind": "incidents"
             },
-            "id": "call_17854703029308599257"
+            "id": "call_4347084630950268208"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3vyaxL6ktwWafctMbwdPZAx+bMTwSiGYeuvXu6KFRbD1V3fDklTpU0h33EjNNjJWP/PfJPlkLhGt9OX0BzFksShIzYZltpzFRGeBbvetckWTSjvVfWYWVdSlCiEtxa7xR3MdTrB5CWRTTUD1HbyuFrMjGKQv0ro4L027pZgErMP5fksCpgCFGLQTg5EyB8qJ0HPlQdHT/3r0TGSf/g="
+          "thoughtSignature": "EqQBCqEBAVjVB3u9/K2svE3IoxUUPn27aH3AVjZegYo3Vu8+FYyHfRGBWzqcIYsU6WC1iNOnWb0qvr+odBC7RsqEcbIOKmcx9en6YQFMgsJGXEX06uwNy/ShYciXDfzCQDVjojUTndgqIH4x2jufZaiajW7y5KjigHCDKkxvnGL0O2Ls/IQXYOaQ3W9rq6QzQ79lWLmktu9TTGEnggl1+/GqAKnF828="
         }
       ],
       "role": "model"
@@ -194,35 +161,40 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_17854703029308599257",
+            "id": "call_4347084630950268208",
             "name": "list_open_deadlines",
             "response": {
               "ok": true,
               "data": {
-                "now": "2026-12-21T20:09:10+05:30",
+                "now": "2026-12-21T20:21:13+05:30",
+                "now_text": "Mon 21 Dec 2026, 20:21 IST",
                 "incidents": [
                   {
                     "number": "INC-2026-0003",
                     "scenario": "lost_device",
-                    "aware_at": "2026-12-21T15:38:00+05:30",
+                    "aware_at": "2026-12-21T15:50:00+05:30",
+                    "aware_at_text": "Mon 21 Dec 2026, 15:50 IST",
                     "is_cyber": true,
                     "personal_data": "yes",
                     "clocks": [
                       {
                         "clock": "Report to CERT-In (6 hours)",
-                        "due": "2026-12-21T21:38:00+05:30",
+                        "due": "2026-12-21T21:50:00+05:30",
+                        "due_text": "Mon 21 Dec 2026, 21:50 IST",
                         "state": "due_soon",
                         "hours_left": 1.5
                       },
                       {
                         "clock": "Tell the Board and affected patients (without delay)",
-                        "due": "2026-12-22T15:38:00+05:30",
+                        "due": "2026-12-22T15:50:00+05:30",
+                        "due_text": "Tue 22 Dec 2026, 15:50 IST",
                         "state": "on_time",
                         "hours_left": 19.5
                       },
                       {
                         "clock": "Detailed report to the Board (72 hours)",
-                        "due": "2026-12-24T15:38:00+05:30",
+                        "due": "2026-12-24T15:50:00+05:30",
+                        "due_text": "Thu 24 Dec 2026, 15:50 IST",
                         "state": "on_time",
                         "hours_left": 67.5
                       }
@@ -231,19 +203,22 @@
                   {
                     "number": "INC-2026-0002",
                     "scenario": "wrong_recipient",
-                    "aware_at": "2026-12-20T14:08:00+05:30",
+                    "aware_at": "2026-12-20T14:20:00+05:30",
+                    "aware_at_text": "Sun 20 Dec 2026, 14:20 IST",
                     "is_cyber": false,
                     "personal_data": "yes",
                     "clocks": [
                       {
                         "clock": "Tell the Board and affected patients (without delay)",
-                        "due": "2026-12-21T14:08:00+05:30",
+                        "due": "2026-12-21T14:20:00+05:30",
+                        "due_text": "Mon 21 Dec 2026, 14:20 IST",
                         "state": "done",
                         "hours_left": null
                       },
                       {
                         "clock": "Detailed report to the Board (72 hours)",
-                        "due": "2026-12-23T14:08:00+05:30",
+                        "due": "2026-12-23T14:20:00+05:30",
+                        "due_text": "Wed 23 Dec 2026, 14:20 IST",
                         "state": "on_time",
                         "hours_left": 42.0
                       }
@@ -259,50 +234,8 @@
     {
       "parts": [
         {
-          "text": "I am checking the penalty associated with a breach notification failure to understand the urgency of this CERT-In deadline."
-        },
-        {
-          "functionCall": {
-            "name": "dpdp_penalty_lookup",
-            "args": {
-              "obligation": "breach_notification"
-            },
-            "id": "call_2205870805166809725"
-          },
-          "thoughtSignature": "EqQBCqEBAVjVB3tUxV9LhGLmSE5cUaLtxNhw3tkOW8ZBFBGjPpK8iEyxUHrJIR5U5kzmyl/ZTahJtkcSnorqWIkiPEEA5rSyaXWFmIPl0F7dCzHJuFGj4ed149mDKv1O/qnCO+QVc2esrnmrUz9bbmZdk9x/FHmJQmWMT1yxpOBRY7LtH2KxzpAF6Xc7J4j1RjgoZqrjPs4ntjH0lOFSM3513jE7XT0="
-        }
-      ],
-      "role": "model"
-    },
-    {
-      "role": "user",
-      "parts": [
-        {
-          "functionResponse": {
-            "id": "call_2205870805166809725",
-            "name": "dpdp_penalty_lookup",
-            "response": {
-              "ok": true,
-              "data": {
-                "obligation": "breach_notification",
-                "schedule_item": 2,
-                "section": "Section 8(6)",
-                "breach": "Failing to tell the Board or the affected Data Principals about a personal data breach",
-                "maximum_penalty": "up to ₹200 crore",
-                "maximum_penalty_rupees": 2000000000,
-                "note": "This is the maximum. The Board sets the amount case by case (section 33(2)): the nature, gravity and duration of the breach, the harm, whether it was repeated, and what the clinic did to limit it.",
-                "source": "Digital Personal Data Protection Act, 2023, the Schedule (section 33)."
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "parts": [
-        {
-          "text": "For incident **INC-2026-0003** (lost device), the **CERT-In 6-hour clock** is running out. \n\n### What you must do right now:\n1. **Submit the CERT-In incident report immediately** via the [CERT-In Incident Reporting Portal](https://www.cert-in.org.in/) or email/fax using their incident reporting form.\n2. **Include all known technical details** regarding the lost device (hardware identifiers, time/location of loss, encryption status, and whether patient data was exposed).\n\n### Deadlines:\n* **CERT-In Report (6 hours):** Due **Mon 21 Dec 2026, 21:38 IST** (~1.48 hours left).\n* **Data Protection Board & Patients (24 hours):** Due Tue 22 Dec 2026, 15:38 IST (~19.5 hours left).\n* **Detailed Board Report (72 hours):** Due Wed 24 Dec 2026, 15:38 IST (~67.5 hours left).\n\n*Note: Failing to notify a breach under the DPDP Act can attract penalties of up to ₹200 crore under the Schedule.*",
-          "thoughtSignature": "EqQBCqEBAVjVB3ur+2FP/guNkVPCY+7P6fLgNG5IedrZno72Xgprjk1h4ojgvXKcRmMEuymQyi84Hs0M66VTqdkj3Lwj4TDvxTba29Z9ymZIq0VmKYbQDbCGglh+bZAo91M8tfGYt61utP+VOHfzrXakchI+jb7gd1gBFwGNPbo3yV6EB91Edb5FBPwIz/4WJoQLUshy4upFEWPYoEL8XMzPXuLKEL8="
+          "text": "For **INC-2026-0003**, the CERT-In cyber incident report must be submitted immediately.\n\n### Action Plan & Deadline\n* **Action:** Submit the mandatory incident report to CERT-In (via their portal, email, or fax) detailing the cyber incident (lost device).\n* **Deadline:** **Mon 21 Dec 2026, 21:50 IST** (approximately 1.5 hours remaining).\n\n### Subsequent Clocks to Keep in Mind\n* **Tell the Board and affected patients:** Due **Tue 22 Dec 2026, 15:50 IST** (19.5 hours left).\n* **Detailed report to the Board (72 hours):** Due **Thu 24 Dec 2026, 15:50 IST** (67.5 hours left).",
+          "thoughtSignature": "EqQBCqEBAVjVB3sSV9EqTlFK0/GRalSfi+h816devCoI0A7h4sslfticdQz12xpOa6Gxj2bnAuXTrWwGDjJZk2pUoO7zBe7LK1ZakjX9PfahMjzBrjWRebjt+YnBQeOCqJChKjLpvnwuXuDOwPi5EPQVxdicHRqvy+piRQInaGtERBzrv7KztdUM230GMCXfCl8OkNT/fZiu17r4Raj6+O9xIUew6io="
         }
       ],
       "role": "model"

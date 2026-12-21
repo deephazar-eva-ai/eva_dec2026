@@ -26,6 +26,8 @@ def system_prompt(now: datetime) -> str:
         "Never work out a date or a number of hours yourself. For a deadline the user tells you about, use "
         "deadline_calculator. list_open_deadlines already gives each due time and the hours left: use those as "
         "they are, without calculating them again.",
+        "Never work out a weekday yourself either: when a tool gives a time as text (fields ending in _text, e.g. "
+        "\"Thu 24 Dec 2026, 15:38 IST\"), quote that text as it is.",
         "For a breach or incident, call breach_applicability before deadline_calculator, and calculate only the "
         "clocks that apply.",
         "Never state a penalty amount without dpdp_penalty_lookup.",

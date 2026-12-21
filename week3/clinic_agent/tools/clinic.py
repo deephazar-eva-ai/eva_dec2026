@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import functools
 
-from ..rules import hours_between, parse_iso, to_ist
+from ..rules import hours_between, ist_text, parse_iso, to_ist
 from . import ToolError, clinic_json, need_bool, ok, tool, unexpected
 
 
@@ -40,6 +40,13 @@ def _list(value, what: str) -> list:
 
 def _ist_or_none(text):
     return to_ist(parse_iso(text)) if text else None
+
+
+def _when(text: str) -> dict:
+    """A clinic time as {"iso", "text"}: the text, e.g. "Thu 24 Dec 2026, 15:38 IST", is for quoting,
+    so the LLM never works out a weekday itself (it gets them wrong)."""
+    d = parse_iso(text)
+    return {"iso": to_ist(d), "text": ist_text(d)}
 
 
 # ---- 1. Readiness ------------------------------------------------------------------------
@@ -82,7 +89,8 @@ def get_readiness_gaps(args, env):
     "list_open_deadlines",
     "Lists the clinic's open privacy requests (access, correction, erasure, and so on) and open incidents, "
     "with every legal deadline, its state and the hours left, from the clinic app. Patient names are removed. "
-    "Use it to find what is due, late or close to a deadline.",
+    "Each time comes twice: ISO, and as text with its weekday (e.g. \"Thu 24 Dec 2026, 15:38 IST\"); quote the "
+    "text as it is. Use it to find what is due, late or close to a deadline.",
     {
         "type": "object",
         "properties": {
@@ -97,25 +105,29 @@ def list_open_deadlines(args, env):
     if args.get("kind") not in ("requests", "incidents", "both"):
         raise ToolError("kind must be one of: requests, incidents, both.")
     now = env.now()
-    data: dict = {"now": to_ist(now)}
+    data: dict = {"now": to_ist(now), "now_text": ist_text(now)}
     if args["kind"] != "incidents":
         cases = _list(clinic_json(env, "/api/rights-cases?status=open"), "the list of privacy requests")
         # Only what the question needs: no patientName, patientId or internal id.
-        data["requests"] = [
-            {
+        data["requests"] = []
+        for c in cases:
+            received, ack, target, hard = (_when(c[k]) for k in ("receivedAt", "ackDueAt", "targetAt", "dueAt"))
+            data["requests"].append({
                 "number": c["number"],
                 "type": c["type"],
-                "received": to_ist(parse_iso(c["receivedAt"])),
+                "received": received["iso"],
+                "received_text": received["text"],
                 "requester_verified": c.get("verification") == "verified",
                 "acknowledged": c.get("acknowledgedAt") is not None,
                 "state": c["sla"],
-                "acknowledge_by": to_ist(parse_iso(c["ackDueAt"])),
-                "target": to_ist(parse_iso(c["targetAt"])),
-                "hard_deadline": to_ist(parse_iso(c["dueAt"])),
+                "acknowledge_by": ack["iso"],
+                "acknowledge_by_text": ack["text"],
+                "target": target["iso"],
+                "target_text": target["text"],
+                "hard_deadline": hard["iso"],
+                "hard_deadline_text": hard["text"],
                 "hours_to_target": hours_between(now, parse_iso(c["targetAt"])),
-            }
-            for c in cases
-        ]
+            })
     if args["kind"] != "requests":
         incidents = _list(clinic_json(env, "/api/incidents"), "the list of incidents")
         data["incidents"] = [
@@ -123,12 +135,14 @@ def list_open_deadlines(args, env):
                 "number": i["number"],
                 "scenario": i.get("scenario"),
                 "aware_at": to_ist(parse_iso(i["awareAt"])),
+                "aware_at_text": ist_text(parse_iso(i["awareAt"])),
                 "is_cyber": i.get("isCyber"),
                 "personal_data": i.get("personalData"),
                 "clocks": [
                     {
                         "clock": k["label"],
                         "due": to_ist(parse_iso(k["dueAt"])),
+                        "due_text": ist_text(parse_iso(k["dueAt"])),
                         "state": k["state"],
                         "hours_left": None if k.get("doneAt") else hours_between(now, parse_iso(k["dueAt"])),
                     }

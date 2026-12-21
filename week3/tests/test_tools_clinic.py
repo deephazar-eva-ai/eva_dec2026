@@ -34,7 +34,14 @@ def test_open_deadlines_both_lists_in_indian_time():
     assert d["requests"][0]["acknowledge_by"] == "2026-12-21T10:30:00+05:30"
     assert d["requests"][0]["acknowledged"] is False
     assert [i["number"] for i in d["incidents"]] == ["INC-1"]  # the closed one is left out
-    assert d["incidents"][0]["clocks"] == [{"clock": "Report to CERT-In (6 hours)", "due": "2026-12-19T13:00:00+05:30", "state": "due_soon", "hours_left": 1.5}]
+    assert d["incidents"][0]["clocks"] == [{"clock": "Report to CERT-In (6 hours)", "due": "2026-12-19T13:00:00+05:30",
+                                            "due_text": "Sat 19 Dec 2026, 13:00 IST", "state": "due_soon", "hours_left": 1.5}]
+    # Every time also comes as text with its weekday, so the LLM never works one out.
+    assert d["now_text"] == "Sat 19 Dec 2026, 11:30 IST"
+    req = d["requests"][0]
+    assert (req["acknowledge_by_text"], req["target_text"], req["hard_deadline_text"], req["received_text"]) == (
+        "Mon 21 Dec 2026, 10:30 IST", "Sun 17 Jan 2027, 10:30 IST", "Mon 1 Feb 2027, 10:30 IST", "Fri 18 Dec 2026, 10:30 IST")
+    assert d["incidents"][0]["aware_at_text"] == "Sat 19 Dec 2026, 07:00 IST"
 
 
 @pytest.mark.parametrize("kind, reads", [
