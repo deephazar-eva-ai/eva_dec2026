@@ -1,0 +1,124 @@
+{
+  "title": "Clinic Compliance Agent: chat-20261221-215843",
+  "model": "Gemini: gemini-2.5-flash",
+  "at": "2026-12-21 22:00 IST",
+  "clinic": "http://127.0.0.1:8795",
+  "run": "chat-20261221-215843",
+  "tools_used": [
+    "get_vendor_status"
+  ],
+  "steps": [
+    {
+      "kind": "question",
+      "text": "Which vendors are missing a security clause?",
+      "at": "2026-12-21T21:58:43+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 1,
+      "history_items": 1,
+      "at": "2026-12-21T21:58:43+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 1,
+      "text": "I am checking the vendor status to see which third-party processors are missing a security clause.",
+      "at": "2026-12-21T21:58:45+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 1,
+      "name": "get_vendor_status",
+      "args": {
+        "only_problems": true
+      },
+      "at": "2026-12-21T21:58:45+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 1,
+      "name": "get_vendor_status",
+      "result": {
+        "ok": false,
+        "error": "The signed-in user may not see this: it needs the owner or the privacy contact. Ask the user to sign in with one of those roles."
+      },
+      "at": "2026-12-21T21:58:45+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 2,
+      "history_items": 3,
+      "at": "2026-12-21T21:58:45+05:30"
+    },
+    {
+      "kind": "answer",
+      "n": 2,
+      "text": "The tool returned an error stating that the signed-in user may not view the vendor status because it requires the owner or the privacy contact role. Please sign in with one of those roles to check which vendors are missing a security clause.",
+      "usage": {
+        "promptTokenCount": 2445,
+        "candidatesTokenCount": 47,
+        "totalTokenCount": 2492,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 2445
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "at": "2026-12-21T21:58:46+05:30"
+    }
+  ],
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Which vendors are missing a security clause?"
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am checking the vendor status to see which third-party processors are missing a security clause."
+        },
+        {
+          "functionCall": {
+            "name": "get_vendor_status",
+            "args": {
+              "only_problems": true
+            },
+            "id": "call_8274515749102305321"
+          },
+          "thoughtSignature": "EqQBCqEBAVjVB3uVckeAyWcAao/ubMIEh+9dWP50V3zsaIlYTTwDNfxo/LuXAfiuxCSbmc4h+R7gyMwUky+7b4A5TrnghEwwEui+bgG7Mm3AQG1srC1D6IALufiXkIhA7AJetJlFbPy81NuXDvgtRjkA3MlvdmGUtD2YYs4NDwt+mvHXRmF1enb+Cpj3dUXnKGLshfcXF4qToXm3kwnkwfgXkhJ0yz4="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_8274515749102305321",
+            "name": "get_vendor_status",
+            "response": {
+              "ok": false,
+              "error": "The signed-in user may not see this: it needs the owner or the privacy contact. Ask the user to sign in with one of those roles."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "The tool returned an error stating that the signed-in user may not view the vendor status because it requires the owner or the privacy contact role. Please sign in with one of those roles to check which vendors are missing a security clause.",
+          "thoughtSignature": "EqQBCqEBAVjVB3s6Jxf8DR56X7JR/hBn8bGKJxJunjreoZSnuJNi3KQ28pxjlY7rbpdhsJEFjSD36V0Fnh0qWIQEqvBaYzXi9lOLWjr0bFBL+/Qio3JBXSstD7fK54cTZgq498e7qb1ryG3KLH3boGbQZ2MsPG1XQE1GG3hv3/8cOd+mj+DwXya18gwLKL1KsPtCsiLS78ajVLPl8ZkpcefhNMyQ/ow="
+        }
+      ],
+      "role": "model"
+    }
+  ]
+}

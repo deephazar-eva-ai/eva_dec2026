@@ -1,7 +1,7 @@
 # Log: example-2-breach-deadlines (Breach deadlines, then a follow-up)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-20 11:23 IST  
+Run at: 2026-12-21 21:59 IST  
 Clinic app: http://127.0.0.1:8795 (signed in as the owner)  
 Raw LLM requests and responses: [example-2-breach-deadlines.trace.jsonl](example-2-breach-deadlines.trace.jsonl)
 
@@ -15,8 +15,8 @@ We found a ransomware attack at 09:40 today. Which clocks apply, when are they d
 
 ```json
 {
-  "personal_data": "unknown",
-  "is_cyber": true
+  "is_cyber": true,
+  "personal_data": "unknown"
 }
 ```
 
@@ -85,7 +85,7 @@ We found a ransomware attack at 09:40 today. Which clocks apply, when are they d
 ```json
 {
   "rule": "cert_in_6h",
-  "start": "2026-12-20T09:40:00+05:30"
+  "start": "2026-12-21T09:40:00+05:30"
 }
 ```
 
@@ -97,24 +97,22 @@ We found a ransomware attack at 09:40 today. Which clocks apply, when are they d
   "data": {
     "rule": "cert_in_6h",
     "label": "Report to CERT-In (6 hours)",
-    "start": "2026-12-20T09:40:00+05:30",
-    "due": "2026-12-20T15:40:00+05:30",
-    "due_text": "Sun 20 Dec 2026, 15:40 IST",
-    "now": "2026-12-20T11:23:07+05:30",
-    "hours_left": 4.3,
-    "overdue": false
+    "start": "2026-12-21T09:40:00+05:30",
+    "due": "2026-12-21T15:40:00+05:30",
+    "due_text": "Mon 21 Dec 2026, 15:40 IST",
+    "now": "2026-12-21T21:59:39+05:30",
+    "hours_left": -6.3,
+    "overdue": true
   }
 }
 ```
-
-### LLM call 3 (sent the whole history: 5 items)
 
 🔧 **Tool call:** `deadline_calculator`
 
 ```json
 {
-  "start": "2026-12-20T09:40:00+05:30",
-  "rule": "board_initial_24h"
+  "rule": "board_initial_24h",
+  "start": "2026-12-21T09:40:00+05:30"
 }
 ```
 
@@ -126,23 +124,21 @@ We found a ransomware attack at 09:40 today. Which clocks apply, when are they d
   "data": {
     "rule": "board_initial_24h",
     "label": "Tell the Board and affected patients (target 24 hours)",
-    "start": "2026-12-20T09:40:00+05:30",
-    "due": "2026-12-21T09:40:00+05:30",
-    "due_text": "Mon 21 Dec 2026, 09:40 IST",
-    "now": "2026-12-20T11:23:07+05:30",
-    "hours_left": 22.3,
+    "start": "2026-12-21T09:40:00+05:30",
+    "due": "2026-12-22T09:40:00+05:30",
+    "due_text": "Tue 22 Dec 2026, 09:40 IST",
+    "now": "2026-12-21T21:59:39+05:30",
+    "hours_left": 11.7,
     "overdue": false
   }
 }
 ```
 
-### LLM call 4 (sent the whole history: 7 items)
-
 🔧 **Tool call:** `deadline_calculator`
 
 ```json
 {
-  "start": "2026-12-20T09:40:00+05:30",
+  "start": "2026-12-21T09:40:00+05:30",
   "rule": "board_report_72h"
 }
 ```
@@ -155,43 +151,45 @@ We found a ransomware attack at 09:40 today. Which clocks apply, when are they d
   "data": {
     "rule": "board_report_72h",
     "label": "Detailed report to the Board (72 hours)",
-    "start": "2026-12-20T09:40:00+05:30",
-    "due": "2026-12-23T09:40:00+05:30",
-    "due_text": "Wed 23 Dec 2026, 09:40 IST",
-    "now": "2026-12-20T11:23:08+05:30",
-    "hours_left": 70.3,
+    "start": "2026-12-21T09:40:00+05:30",
+    "due": "2026-12-24T09:40:00+05:30",
+    "due_text": "Thu 24 Dec 2026, 09:40 IST",
+    "now": "2026-12-21T21:59:39+05:30",
+    "hours_left": 59.7,
     "overdue": false
   }
 }
 ```
 
-### LLM call 5 (sent the whole history: 9 items)
+### LLM call 3 (sent the whole history: 5 items)
 
 ### ✅ Final answer
 
-**Next Action:** File the CERT-In report immediately, as it is the tightest deadline (due in 4.3 hours).
+Because this is a ransomware attack and personal data involvement is not yet ruled out, three compliance clocks apply. 
 
-### Applicable Clocks & Deadlines
-Since this is a cyber incident with personal data status currently unknown, three separate clocks apply starting from today at 09:40 IST:
-
-| Obligation | Due Time | Time Left |
-| :--- | :--- | :--- |
-| **Report to CERT-In** (Cyber incident) | Sun 20 Dec 2026, 15:40 IST | ~4.3 hours |
-| **Intimate Data Protection Board & Patients** (Target 24 hours) | Mon 21 Dec 2026, 09:40 IST | ~22.3 hours |
-| **Detailed Report to the Board** (72 hours) | Wed 23 Dec 2026, 09:40 IST | ~70.3 hours |
+### Action required immediately:
+* **CERT-In Cyber Incident Report (6 hours):** 
+  * **Due:** Mon 21 Dec 2026, 15:40 IST
+  * **Status:** Overdue by 6.3 hours (expired at 15:40 today). *Report immediately.*
+* **Initial Notification to Data Protection Board and Affected Patients (24 hours):** 
+  * **Due:** Tue 22 Dec 2026, 09:40 IST
+  * **Time left:** 11.7 hours remaining.
+* **Detailed Incident Report to Data Protection Board (72 hours):** 
+  * **Due:** Thu 24 Dec 2026, 09:40 IST
+  * **Time left:** 59.7 hours remaining.
 
 ## 🧑 Question
 
 A patient also asked for a copy of their data at 10:15 today. By when must we acknowledge and answer it?
 
-### LLM call 1 (sent the whole history: 11 items)
+### LLM call 1 (sent the whole history: 7 items)
 
 🔧 **Tool call:** `deadline_calculator`
 
 ```json
 {
-  "rule": "rights_ack_2_working_days",
-  "start": "2026-12-20T10:15:00+05:30"
+  "start": "2026-12-21T10:15:00+05:30",
+  "rule": "rights_ack_2_working_days"
 }
 ```
 
@@ -203,25 +201,23 @@ A patient also asked for a copy of their data at 10:15 today. By when must we ac
   "data": {
     "rule": "rights_ack_2_working_days",
     "label": "Acknowledge the privacy request (2 working days)",
-    "start": "2026-12-20T10:15:00+05:30",
-    "due": "2026-12-22T10:15:00+05:30",
-    "due_text": "Tue 22 Dec 2026, 10:15 IST",
-    "now": "2026-12-20T11:23:11+05:30",
-    "hours_left": 46.9,
+    "start": "2026-12-21T10:15:00+05:30",
+    "due": "2026-12-23T10:15:00+05:30",
+    "due_text": "Wed 23 Dec 2026, 10:15 IST",
+    "now": "2026-12-21T21:59:46+05:30",
+    "hours_left": 36.3,
     "overdue": false,
     "note": "Working days are Monday to Saturday: Sundays are skipped. Public holidays are not skipped (they count as working days), so check the calendar if one falls in between."
   }
 }
 ```
 
-### LLM call 2 (sent the whole history: 13 items)
-
 🔧 **Tool call:** `deadline_calculator`
 
 ```json
 {
-  "rule": "rights_target_30_days",
-  "start": "2026-12-20T10:15:00+05:30"
+  "start": "2026-12-21T10:15:00+05:30",
+  "rule": "rights_target_30_days"
 }
 ```
 
@@ -233,22 +229,25 @@ A patient also asked for a copy of their data at 10:15 today. By when must we ac
   "data": {
     "rule": "rights_target_30_days",
     "label": "Answer the privacy request",
-    "start": "2026-12-20T10:15:00+05:30",
-    "due": "2027-01-19T10:15:00+05:30",
-    "due_text": "Tue 19 Jan 2027, 10:15 IST",
-    "now": "2026-12-20T11:23:12+05:30",
-    "hours_left": 718.9,
+    "start": "2026-12-21T10:15:00+05:30",
+    "due": "2027-01-20T10:15:00+05:30",
+    "due_text": "Wed 20 Jan 2027, 10:15 IST",
+    "now": "2026-12-21T21:59:46+05:30",
+    "hours_left": 708.3,
     "overdue": false
   }
 }
 ```
 
-### LLM call 3 (sent the whole history: 15 items)
+### LLM call 2 (sent the whole history: 9 items)
 
 ### ✅ Final answer
 
-**Next Action:** Acknowledge the patient's request within 2 working days (by Tuesday).
+For the patient's data access request received at 10:15 today:
 
-### Privacy Request Deadlines
-* **Acknowledgment (2 working days):** Due **Tue 22 Dec 2026, 10:15 IST** (~46.9 hours left) — *Note: Sundays are skipped.*
-* **Full Answer / Fulfillment (30 days):** Due **Tue 19 Jan 2027, 10:15 IST** (~718.9 hours left).
+* **Acknowledgment (2 working days):**
+  * **Due:** Wed 23 Dec 2026, 10:15 IST
+  * **Time left:** 36.3 hours remaining (Sundays are skipped).
+* **Full Response / Data Copy (30 days):**
+  * **Due:** Wed 20 Jan 2027, 10:15 IST
+  * **Time left:** 708.3 hours remaining.

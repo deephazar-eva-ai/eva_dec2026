@@ -1,7 +1,7 @@
 {
   "title": "Log: example-2-breach-deadlines (Breach deadlines, then a follow-up)",
   "model": "Gemini: gemini-2.5-flash",
-  "at": "2026-12-20 11:23 IST",
+  "at": "2026-12-21 21:59 IST",
   "clinic": "http://127.0.0.1:8795 (signed in as the owner)",
   "tools_used": [
     "breach_applicability",
@@ -15,23 +15,23 @@
     {
       "kind": "question",
       "text": "We found a ransomware attack at 09:40 today. Which clocks apply, when are they due, and how many hours are left?",
-      "at": "2026-12-20T11:23:05+05:30"
+      "at": "2026-12-21T21:59:36+05:30"
     },
     {
       "kind": "llm_call",
       "n": 1,
       "history_items": 1,
-      "at": "2026-12-20T11:23:05+05:30"
+      "at": "2026-12-21T21:59:36+05:30"
     },
     {
       "kind": "tool_call",
       "n": 1,
       "name": "breach_applicability",
       "args": {
-        "personal_data": "unknown",
-        "is_cyber": true
+        "is_cyber": true,
+        "personal_data": "unknown"
       },
-      "at": "2026-12-20T11:23:06+05:30"
+      "at": "2026-12-21T21:59:38+05:30"
     },
     {
       "kind": "tool_result",
@@ -90,13 +90,13 @@
           ]
         }
       },
-      "at": "2026-12-20T11:23:06+05:30"
+      "at": "2026-12-21T21:59:38+05:30"
     },
     {
       "kind": "llm_call",
       "n": 2,
       "history_items": 3,
-      "at": "2026-12-20T11:23:06+05:30"
+      "at": "2026-12-21T21:59:38+05:30"
     },
     {
       "kind": "tool_call",
@@ -104,9 +104,9 @@
       "name": "deadline_calculator",
       "args": {
         "rule": "cert_in_6h",
-        "start": "2026-12-20T09:40:00+05:30"
+        "start": "2026-12-21T09:40:00+05:30"
       },
-      "at": "2026-12-20T11:23:07+05:30"
+      "at": "2026-12-21T21:59:39+05:30"
     },
     {
       "kind": "tool_result",
@@ -117,130 +117,118 @@
         "data": {
           "rule": "cert_in_6h",
           "label": "Report to CERT-In (6 hours)",
-          "start": "2026-12-20T09:40:00+05:30",
-          "due": "2026-12-20T15:40:00+05:30",
-          "due_text": "Sun 20 Dec 2026, 15:40 IST",
-          "now": "2026-12-20T11:23:07+05:30",
-          "hours_left": 4.3,
-          "overdue": false
+          "start": "2026-12-21T09:40:00+05:30",
+          "due": "2026-12-21T15:40:00+05:30",
+          "due_text": "Mon 21 Dec 2026, 15:40 IST",
+          "now": "2026-12-21T21:59:39+05:30",
+          "hours_left": -6.3,
+          "overdue": true
         }
       },
-      "at": "2026-12-20T11:23:07+05:30"
-    },
-    {
-      "kind": "llm_call",
-      "n": 3,
-      "history_items": 5,
-      "at": "2026-12-20T11:23:07+05:30"
+      "at": "2026-12-21T21:59:39+05:30"
     },
     {
       "kind": "tool_call",
-      "n": 3,
+      "n": 2,
       "name": "deadline_calculator",
       "args": {
-        "start": "2026-12-20T09:40:00+05:30",
-        "rule": "board_initial_24h"
+        "rule": "board_initial_24h",
+        "start": "2026-12-21T09:40:00+05:30"
       },
-      "at": "2026-12-20T11:23:07+05:30"
+      "at": "2026-12-21T21:59:39+05:30"
     },
     {
       "kind": "tool_result",
-      "n": 3,
+      "n": 2,
       "name": "deadline_calculator",
       "result": {
         "ok": true,
         "data": {
           "rule": "board_initial_24h",
           "label": "Tell the Board and affected patients (target 24 hours)",
-          "start": "2026-12-20T09:40:00+05:30",
-          "due": "2026-12-21T09:40:00+05:30",
-          "due_text": "Mon 21 Dec 2026, 09:40 IST",
-          "now": "2026-12-20T11:23:07+05:30",
-          "hours_left": 22.3,
+          "start": "2026-12-21T09:40:00+05:30",
+          "due": "2026-12-22T09:40:00+05:30",
+          "due_text": "Tue 22 Dec 2026, 09:40 IST",
+          "now": "2026-12-21T21:59:39+05:30",
+          "hours_left": 11.7,
           "overdue": false
         }
       },
-      "at": "2026-12-20T11:23:07+05:30"
-    },
-    {
-      "kind": "llm_call",
-      "n": 4,
-      "history_items": 7,
-      "at": "2026-12-20T11:23:07+05:30"
+      "at": "2026-12-21T21:59:39+05:30"
     },
     {
       "kind": "tool_call",
-      "n": 4,
+      "n": 2,
       "name": "deadline_calculator",
       "args": {
-        "start": "2026-12-20T09:40:00+05:30",
+        "start": "2026-12-21T09:40:00+05:30",
         "rule": "board_report_72h"
       },
-      "at": "2026-12-20T11:23:08+05:30"
+      "at": "2026-12-21T21:59:39+05:30"
     },
     {
       "kind": "tool_result",
-      "n": 4,
+      "n": 2,
       "name": "deadline_calculator",
       "result": {
         "ok": true,
         "data": {
           "rule": "board_report_72h",
           "label": "Detailed report to the Board (72 hours)",
-          "start": "2026-12-20T09:40:00+05:30",
-          "due": "2026-12-23T09:40:00+05:30",
-          "due_text": "Wed 23 Dec 2026, 09:40 IST",
-          "now": "2026-12-20T11:23:08+05:30",
-          "hours_left": 70.3,
+          "start": "2026-12-21T09:40:00+05:30",
+          "due": "2026-12-24T09:40:00+05:30",
+          "due_text": "Thu 24 Dec 2026, 09:40 IST",
+          "now": "2026-12-21T21:59:39+05:30",
+          "hours_left": 59.7,
           "overdue": false
         }
       },
-      "at": "2026-12-20T11:23:08+05:30"
+      "at": "2026-12-21T21:59:39+05:30"
     },
     {
       "kind": "llm_call",
-      "n": 5,
-      "history_items": 9,
-      "at": "2026-12-20T11:23:08+05:30"
+      "n": 3,
+      "history_items": 5,
+      "at": "2026-12-21T21:59:39+05:30"
     },
     {
       "kind": "answer",
-      "n": 5,
-      "text": "**Next Action:** File the CERT-In report immediately, as it is the tightest deadline (due in 4.3 hours).\n\n### Applicable Clocks & Deadlines\nSince this is a cyber incident with personal data status currently unknown, three separate clocks apply starting from today at 09:40 IST:\n\n| Obligation | Due Time | Time Left |\n| :--- | :--- | :--- |\n| **Report to CERT-In** (Cyber incident) | Sun 20 Dec 2026, 15:40 IST | ~4.3 hours |\n| **Intimate Data Protection Board & Patients** (Target 24 hours) | Mon 21 Dec 2026, 09:40 IST | ~22.3 hours |\n| **Detailed Report to the Board** (72 hours) | Wed 23 Dec 2026, 09:40 IST | ~70.3 hours |",
+      "n": 3,
+      "text": "Because this is a ransomware attack and personal data involvement is not yet ruled out, three compliance clocks apply. \n\n### Action required immediately:\n* **CERT-In Cyber Incident Report (6 hours):** \n  * **Due:** Mon 21 Dec 2026, 15:40 IST\n  * **Status:** Overdue by 6.3 hours (expired at 15:40 today). *Report immediately.*\n* **Initial Notification to Data Protection Board and Affected Patients (24 hours):** \n  * **Due:** Tue 22 Dec 2026, 09:40 IST\n  * **Time left:** 11.7 hours remaining.\n* **Detailed Incident Report to Data Protection Board (72 hours):** \n  * **Due:** Thu 24 Dec 2026, 09:40 IST\n  * **Time left:** 59.7 hours remaining.",
       "usage": {
-        "promptTokenCount": 3352,
-        "candidatesTokenCount": 213,
-        "totalTokenCount": 3565,
+        "promptTokenCount": 3448,
+        "candidatesTokenCount": 210,
+        "totalTokenCount": 3658,
         "promptTokensDetails": [
           {
             "modality": "TEXT",
-            "tokenCount": 3352
+            "tokenCount": 3448
           }
         ],
         "serviceTier": "standard"
       },
-      "at": "2026-12-20T11:23:10+05:30"
+      "at": "2026-12-21T21:59:44+05:30"
     },
     {
       "kind": "question",
       "text": "A patient also asked for a copy of their data at 10:15 today. By when must we acknowledge and answer it?",
-      "at": "2026-12-20T11:23:10+05:30"
+      "at": "2026-12-21T21:59:44+05:30"
     },
     {
       "kind": "llm_call",
       "n": 1,
-      "history_items": 11,
-      "at": "2026-12-20T11:23:10+05:30"
+      "history_items": 7,
+      "at": "2026-12-21T21:59:44+05:30"
     },
     {
       "kind": "tool_call",
       "n": 1,
       "name": "deadline_calculator",
       "args": {
-        "rule": "rights_ack_2_working_days",
-        "start": "2026-12-20T10:15:00+05:30"
+        "start": "2026-12-21T10:15:00+05:30",
+        "rule": "rights_ack_2_working_days"
       },
-      "at": "2026-12-20T11:23:11+05:30"
+      "at": "2026-12-21T21:59:46+05:30"
     },
     {
       "kind": "tool_result",
@@ -251,75 +239,69 @@
         "data": {
           "rule": "rights_ack_2_working_days",
           "label": "Acknowledge the privacy request (2 working days)",
-          "start": "2026-12-20T10:15:00+05:30",
-          "due": "2026-12-22T10:15:00+05:30",
-          "due_text": "Tue 22 Dec 2026, 10:15 IST",
-          "now": "2026-12-20T11:23:11+05:30",
-          "hours_left": 46.9,
+          "start": "2026-12-21T10:15:00+05:30",
+          "due": "2026-12-23T10:15:00+05:30",
+          "due_text": "Wed 23 Dec 2026, 10:15 IST",
+          "now": "2026-12-21T21:59:46+05:30",
+          "hours_left": 36.3,
           "overdue": false,
           "note": "Working days are Monday to Saturday: Sundays are skipped. Public holidays are not skipped (they count as working days), so check the calendar if one falls in between."
         }
       },
-      "at": "2026-12-20T11:23:11+05:30"
-    },
-    {
-      "kind": "llm_call",
-      "n": 2,
-      "history_items": 13,
-      "at": "2026-12-20T11:23:11+05:30"
+      "at": "2026-12-21T21:59:46+05:30"
     },
     {
       "kind": "tool_call",
-      "n": 2,
+      "n": 1,
       "name": "deadline_calculator",
       "args": {
-        "rule": "rights_target_30_days",
-        "start": "2026-12-20T10:15:00+05:30"
+        "start": "2026-12-21T10:15:00+05:30",
+        "rule": "rights_target_30_days"
       },
-      "at": "2026-12-20T11:23:12+05:30"
+      "at": "2026-12-21T21:59:46+05:30"
     },
     {
       "kind": "tool_result",
-      "n": 2,
+      "n": 1,
       "name": "deadline_calculator",
       "result": {
         "ok": true,
         "data": {
           "rule": "rights_target_30_days",
           "label": "Answer the privacy request",
-          "start": "2026-12-20T10:15:00+05:30",
-          "due": "2027-01-19T10:15:00+05:30",
-          "due_text": "Tue 19 Jan 2027, 10:15 IST",
-          "now": "2026-12-20T11:23:12+05:30",
-          "hours_left": 718.9,
+          "start": "2026-12-21T10:15:00+05:30",
+          "due": "2027-01-20T10:15:00+05:30",
+          "due_text": "Wed 20 Jan 2027, 10:15 IST",
+          "now": "2026-12-21T21:59:46+05:30",
+          "hours_left": 708.3,
           "overdue": false
         }
       },
-      "at": "2026-12-20T11:23:12+05:30"
+      "at": "2026-12-21T21:59:46+05:30"
     },
     {
       "kind": "llm_call",
-      "n": 3,
-      "history_items": 15,
-      "at": "2026-12-20T11:23:12+05:30"
+      "n": 2,
+      "history_items": 9,
+      "at": "2026-12-21T21:59:46+05:30"
     },
     {
       "kind": "answer",
-      "n": 3,
-      "text": "**Next Action:** Acknowledge the patient's request within 2 working days (by Tuesday).\n\n### Privacy Request Deadlines\n* **Acknowledgment (2 working days):** Due **Tue 22 Dec 2026, 10:15 IST** (~46.9 hours left) — *Note: Sundays are skipped.*\n* **Full Answer / Fulfillment (30 days):** Due **Tue 19 Jan 2027, 10:15 IST** (~718.9 hours left).",
+      "n": 2,
+      "text": "For the patient's data access request received at 10:15 today:\n\n* **Acknowledgment (2 working days):**\n  * **Due:** Wed 23 Dec 2026, 10:15 IST\n  * **Time left:** 36.3 hours remaining (Sundays are skipped).\n* **Full Response / Data Copy (30 days):**\n  * **Due:** Wed 20 Jan 2027, 10:15 IST\n  * **Time left:** 708.3 hours remaining.",
       "usage": {
-        "promptTokenCount": 4079,
-        "candidatesTokenCount": 117,
-        "totalTokenCount": 4196,
+        "promptTokenCount": 4170,
+        "candidatesTokenCount": 126,
+        "totalTokenCount": 4296,
         "promptTokensDetails": [
           {
             "modality": "TEXT",
-            "tokenCount": 4079
+            "tokenCount": 4170
           }
         ],
         "serviceTier": "standard"
       },
-      "at": "2026-12-20T11:23:14+05:30"
+      "at": "2026-12-21T21:59:49+05:30"
     }
   ],
   "contents": [
@@ -337,12 +319,12 @@
           "functionCall": {
             "name": "breach_applicability",
             "args": {
-              "personal_data": "unknown",
-              "is_cyber": true
+              "is_cyber": true,
+              "personal_data": "unknown"
             },
-            "id": "call_11510924537031437120"
+            "id": "call_16376367240171684897"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3siSYP6UWVmr1O+nYvZlLfMuJJ3UYlqblVqC22DAk5fGjJylZwR6d3QtoW6jUjVVy4c0rvhsrTpUZw7dYmiuJZNsoZkP6HTiOjVm9ILG2YGlV6eL8sXqYH93Wab2gd7+9OXZa8zrePhFmF/RHt34GO8j72kG2gYQ+RJ/luaMA9Z8zh1Izvl4twQUbHxnl4KKUC2xGu4e44dhlK5DV0="
+          "thoughtSignature": "EqQBCqEBAVjVB3vWbzwcTBGCqP9XwQSM5E0CbArJH69NPvjh/0Fkuv5Uy9UujEfZM16dDEomJ/fMAlTA16icKoD7fbSOqkj+zCmXYvym2XSF7PlZK41GyF+5R1cugczBqgxArScG9RYGMGZw1L9SuRMkHX8wqfM+i8jWVUwP/z+0g44jjKVV4XdwQxXzYp4lojRO3v5x/KI6+cmI7uROdoEo9livwT8="
         }
       ],
       "role": "model"
@@ -352,7 +334,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_11510924537031437120",
+            "id": "call_16376367240171684897",
             "name": "breach_applicability",
             "response": {
               "ok": true,
@@ -418,11 +400,31 @@
             "name": "deadline_calculator",
             "args": {
               "rule": "cert_in_6h",
-              "start": "2026-12-20T09:40:00+05:30"
+              "start": "2026-12-21T09:40:00+05:30"
             },
-            "id": "call_9379149757947350966"
+            "id": "call_224446034852443608"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3v2mBkGikNVNP+L1GnTzeT/6IeFv0iiHyR5XO4JgzqgFWwNRT+9de9k0sf4M6wsmjEvt/EQIetbsakDKVvRReQSIE6IMLUhkf9kKQXgstu3/n00ipfzayRcIgsxekQ45MABjbdDb7sJql+JjuWHQ0GSKMjVXqhuR1/0b84qdoVJ0YQf2u19buCmRW7hriANlDr+ty5ehC/3/S/D/Nk="
+          "thoughtSignature": "EqQBCqEBAVjVB3vi+MM3hFDsQNK9kFNDkaJ2YLQj5hsRog09rO1s6N2gv6YUN03cUbhzWVhWJ48Z/RxglT3lCE8zmmoGjJSMQyuII0jSt3iMnrTlvUfD7YUnPKo6nzA6hTm/utFtUeyAIq3oGNw0Sqm6klqQjSFYtZ1LR5SkC8Abd8z+KR3+EnJYMK1uv9r4QQN7enbnp6DuCKRtfQ7ENKlU16dOADk="
+        },
+        {
+          "functionCall": {
+            "name": "deadline_calculator",
+            "args": {
+              "rule": "board_initial_24h",
+              "start": "2026-12-21T09:40:00+05:30"
+            },
+            "id": "call_224446034852444935"
+          }
+        },
+        {
+          "functionCall": {
+            "name": "deadline_calculator",
+            "args": {
+              "start": "2026-12-21T09:40:00+05:30",
+              "rule": "board_report_72h"
+            },
+            "id": "call_224446034852442166"
+          }
         }
       ],
       "role": "model"
@@ -432,98 +434,56 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_9379149757947350966",
+            "id": "call_224446034852443608",
             "name": "deadline_calculator",
             "response": {
               "ok": true,
               "data": {
                 "rule": "cert_in_6h",
                 "label": "Report to CERT-In (6 hours)",
-                "start": "2026-12-20T09:40:00+05:30",
-                "due": "2026-12-20T15:40:00+05:30",
-                "due_text": "Sun 20 Dec 2026, 15:40 IST",
-                "now": "2026-12-20T11:23:07+05:30",
-                "hours_left": 4.3,
-                "overdue": false
+                "start": "2026-12-21T09:40:00+05:30",
+                "due": "2026-12-21T15:40:00+05:30",
+                "due_text": "Mon 21 Dec 2026, 15:40 IST",
+                "now": "2026-12-21T21:59:39+05:30",
+                "hours_left": -6.3,
+                "overdue": true
               }
             }
           }
-        }
-      ]
-    },
-    {
-      "parts": [
-        {
-          "functionCall": {
-            "name": "deadline_calculator",
-            "args": {
-              "start": "2026-12-20T09:40:00+05:30",
-              "rule": "board_initial_24h"
-            },
-            "id": "call_16934835309025388561"
-          },
-          "thoughtSignature": "EqQBCqEBAVjVB3tiUK/b48jhejQKlC+6XE8MkDcw7M14zt6y8RmCDpaaWoo8TrwGnifG2QEISf6VeG3FRDAQ4ZMFpQ1YI0IhoILaAF6v3L5cA+Gq7RojH06bcKgKthukW2HCNWk5aRdZHBQ6P0V+T7ZHq3/vCK0KMVxs/ztSVKUxstU0CZJCU6K6I9AJX9na7kYa3HMQ6EYZdDCtXV+X1WndLJVpZkI="
-        }
-      ],
-      "role": "model"
-    },
-    {
-      "role": "user",
-      "parts": [
+        },
         {
           "functionResponse": {
-            "id": "call_16934835309025388561",
+            "id": "call_224446034852444935",
             "name": "deadline_calculator",
             "response": {
               "ok": true,
               "data": {
                 "rule": "board_initial_24h",
                 "label": "Tell the Board and affected patients (target 24 hours)",
-                "start": "2026-12-20T09:40:00+05:30",
-                "due": "2026-12-21T09:40:00+05:30",
-                "due_text": "Mon 21 Dec 2026, 09:40 IST",
-                "now": "2026-12-20T11:23:07+05:30",
-                "hours_left": 22.3,
+                "start": "2026-12-21T09:40:00+05:30",
+                "due": "2026-12-22T09:40:00+05:30",
+                "due_text": "Tue 22 Dec 2026, 09:40 IST",
+                "now": "2026-12-21T21:59:39+05:30",
+                "hours_left": 11.7,
                 "overdue": false
               }
             }
           }
-        }
-      ]
-    },
-    {
-      "parts": [
-        {
-          "functionCall": {
-            "name": "deadline_calculator",
-            "args": {
-              "start": "2026-12-20T09:40:00+05:30",
-              "rule": "board_report_72h"
-            },
-            "id": "call_11964085739086381166"
-          },
-          "thoughtSignature": "EqQBCqEBAVjVB3sstgd8uXwWfdPywA2YU+tHjgh9lvORxUYQKus8V1/I8Yrk7g2T8R/+IYVV1rzaiaMQ3pyMGsMup3xoEDAbKfcnyo4KWUWXg/KqoXuf+hGN/CvURtuTizdzitOpmTC4S1YR5RP/vzwSzTHp3Y+7w1UMHgTafcIuYetwRAncCDfGryN75qSgmykwlArIQywoEtV9BUtGyQVg1MWtwn4="
-        }
-      ],
-      "role": "model"
-    },
-    {
-      "role": "user",
-      "parts": [
+        },
         {
           "functionResponse": {
-            "id": "call_11964085739086381166",
+            "id": "call_224446034852442166",
             "name": "deadline_calculator",
             "response": {
               "ok": true,
               "data": {
                 "rule": "board_report_72h",
                 "label": "Detailed report to the Board (72 hours)",
-                "start": "2026-12-20T09:40:00+05:30",
-                "due": "2026-12-23T09:40:00+05:30",
-                "due_text": "Wed 23 Dec 2026, 09:40 IST",
-                "now": "2026-12-20T11:23:08+05:30",
-                "hours_left": 70.3,
+                "start": "2026-12-21T09:40:00+05:30",
+                "due": "2026-12-24T09:40:00+05:30",
+                "due_text": "Thu 24 Dec 2026, 09:40 IST",
+                "now": "2026-12-21T21:59:39+05:30",
+                "hours_left": 59.7,
                 "overdue": false
               }
             }
@@ -534,8 +494,11 @@
     {
       "parts": [
         {
-          "text": "**Next Action:** File the CERT-In report immediately, as it is the tightest deadline (due in 4.3 hours).\n\n### Applicable Clocks & Deadlines\nSince this is a cyber incident with personal data status currently unknown, three separate clocks apply starting from today at 09:40 IST:\n\n| Obligation | Due Time | Time Left |\n| :--- | :--- | :--- |\n| **Report to CERT-In** (Cyber incident) | Sun 20 Dec 2026, 15:40 IST | ~4.3 hours |\n| **Intimate Data Protection Board & Patients** (Target 24 hours) | Mon 21 Dec 2026, 09:40 IST | ~22.3 hours |\n| **Detailed Report to the Board** (72 hours) | Wed 23 Dec 2026, 09:40 IST | ~70.3 hours |",
-          "thoughtSignature": "EqQBCqEBAVjVB3vxmZgZYllYfZY0u5/N+dh/uXQ1ILroiMV253dncHtyGDTbpieAIG47xR8ulytyL2a0JEqQ95zCFdqghxpSxCPO1V+XV5bcrD3PhtWUfzR5yh62NUmozskjheheG2U+u2x1b0KNfPj2tzMztKqjRl0GO2RzV56A9MSUTTSWhsCBqj10KCKcrcw2zRRSX2p1FdvdKjnr6SxuJ7geo7s="
+          "text": "Because this is a ransomware attack and personal data involvement is not"
+        },
+        {
+          "text": " yet ruled out, three compliance clocks apply. \n\n### Action required immediately:\n* **CERT-In Cyber Incident Report (6 hours):** \n  * **Due:** Mon 21 Dec 2026, 15:40 IST\n  * **Status:** Overdue by 6.3 hours (expired at 15:40 today). *Report immediately.*\n* **Initial Notification to Data Protection Board and Affected Patients (24 hours):** \n  * **Due:** Tue 22 Dec 2026, 09:40 IST\n  * **Time left:** 11.7 hours remaining.\n* **Detailed Incident Report to Data Protection Board (72 hours):** \n  * **Due:** Thu 24 Dec 2026, 09:40 IST\n  * **Time left:** 59.7 hours remaining.",
+          "thoughtSignature": "EqQBCqEBAVjVB3upAS5rKlC0+NsoVuBhF0FC+r/kM4SDfVHnt3LCplHcRPe/CmvvzqySqjLE7po44zi/Ys9vHZ353/P5orPnrIeFiQjjE0ow00DEzUJnBZdRk2NILOSX22m/8IVsqfPehZ5tgL0Ij7UdAxCBdumEpb3jTVsCAxmBbJcLsJapTYa4G06w8rp0PcAGzxqKoIjrydf007N3t2WirJmULQo="
         }
       ],
       "role": "model"
@@ -554,12 +517,22 @@
           "functionCall": {
             "name": "deadline_calculator",
             "args": {
-              "rule": "rights_ack_2_working_days",
-              "start": "2026-12-20T10:15:00+05:30"
+              "start": "2026-12-21T10:15:00+05:30",
+              "rule": "rights_ack_2_working_days"
             },
-            "id": "call_5465500015126585459"
+            "id": "call_16536851279547679613"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3sY+//KXavv9wTwkZ0BQrdSLsLX7AfbgG+2CByqUOmuN8FfZh2wLB96SJTLGz0zaVPZ7aZSAeVsGmH/d3fSHvkEl2hoWqL7A8860iRHQl3txe6jQtKQWm0B+jG4b8pIweaGDBnDB7XGLDi8LC46O1rYDzD2WSIu5UNwET/s7Mt4QIFYGqTtV2P17wGqluGbQDbLvLViCpc3gCyMzto="
+          "thoughtSignature": "EqQBCqEBAVjVB3uwcrn5xWEsXo3CoMDZZowQ3oX3DeK2tUxn5x+uiPG57+DOK2zaF04sSuamoNEftJ0tr1TNRibPVU6m0/8zCb5tOOzPEUbryIu7o6vwLNMUjbiX/+k7ouFLe8JRaRqhcOB5xKAaife9MZ+gh90IOM3bVuUxktnDSG5h8o+HvK7CQ7CLIG6RIBxrS5oGGNIxA+VxPxrCG8BpnRP2uqE="
+        },
+        {
+          "functionCall": {
+            "name": "deadline_calculator",
+            "args": {
+              "start": "2026-12-21T10:15:00+05:30",
+              "rule": "rights_target_30_days"
+            },
+            "id": "call_16536851279547679616"
+          }
         }
       ],
       "role": "model"
@@ -569,59 +542,38 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_5465500015126585459",
+            "id": "call_16536851279547679613",
             "name": "deadline_calculator",
             "response": {
               "ok": true,
               "data": {
                 "rule": "rights_ack_2_working_days",
                 "label": "Acknowledge the privacy request (2 working days)",
-                "start": "2026-12-20T10:15:00+05:30",
-                "due": "2026-12-22T10:15:00+05:30",
-                "due_text": "Tue 22 Dec 2026, 10:15 IST",
-                "now": "2026-12-20T11:23:11+05:30",
-                "hours_left": 46.9,
+                "start": "2026-12-21T10:15:00+05:30",
+                "due": "2026-12-23T10:15:00+05:30",
+                "due_text": "Wed 23 Dec 2026, 10:15 IST",
+                "now": "2026-12-21T21:59:46+05:30",
+                "hours_left": 36.3,
                 "overdue": false,
                 "note": "Working days are Monday to Saturday: Sundays are skipped. Public holidays are not skipped (they count as working days), so check the calendar if one falls in between."
               }
             }
           }
-        }
-      ]
-    },
-    {
-      "parts": [
-        {
-          "functionCall": {
-            "name": "deadline_calculator",
-            "args": {
-              "rule": "rights_target_30_days",
-              "start": "2026-12-20T10:15:00+05:30"
-            },
-            "id": "call_6458559815259893292"
-          },
-          "thoughtSignature": "EqQBCqEBAVjVB3vx2tsrTBK7uP2YuTDPlVW4FGqTvSbVIMYuwACOERij9iScuMPgrFor6kFHXByTXVdzCvil814jbHTADsEUbR5mOtnWK/0vgTWOz7Tr8uNkMf3kbNOZ+fFD+7Gv9tWQATO3AAgc4v44AQsZMO56hNBCvMiZJRnNUXyN6T3b4g5muWHY1Wx7kWSfh4Bouihltw7wIN+a+Kq7C9kW1ew="
-        }
-      ],
-      "role": "model"
-    },
-    {
-      "role": "user",
-      "parts": [
+        },
         {
           "functionResponse": {
-            "id": "call_6458559815259893292",
+            "id": "call_16536851279547679616",
             "name": "deadline_calculator",
             "response": {
               "ok": true,
               "data": {
                 "rule": "rights_target_30_days",
                 "label": "Answer the privacy request",
-                "start": "2026-12-20T10:15:00+05:30",
-                "due": "2027-01-19T10:15:00+05:30",
-                "due_text": "Tue 19 Jan 2027, 10:15 IST",
-                "now": "2026-12-20T11:23:12+05:30",
-                "hours_left": 718.9,
+                "start": "2026-12-21T10:15:00+05:30",
+                "due": "2027-01-20T10:15:00+05:30",
+                "due_text": "Wed 20 Jan 2027, 10:15 IST",
+                "now": "2026-12-21T21:59:46+05:30",
+                "hours_left": 708.3,
                 "overdue": false
               }
             }
@@ -632,11 +584,8 @@
     {
       "parts": [
         {
-          "text": "**Next Action:**"
-        },
-        {
-          "text": " Acknowledge the patient's request within 2 working days (by Tuesday).\n\n### Privacy Request Deadlines\n* **Acknowledgment (2 working days):** Due **Tue 22 Dec 2026, 10:15 IST** (~46.9 hours left) — *Note: Sundays are skipped.*\n* **Full Answer / Fulfillment (30 days):** Due **Tue 19 Jan 2027, 10:15 IST** (~718.9 hours left).",
-          "thoughtSignature": "EqQBCqEBAVjVB3tesnmqmRfR7tRriwNqjFiTfMthVjBcK+XxBOwp4n6qEXEqhXzLUnPCbBgx4/QGtTSXQR2u+5+BhIYqOealsJrRwztast6vdF6D1TbBJ5Ghp0GVWnfhu87b3cdSKQCPQcBTiVA+HQQpCYH9DxUBjhpKcu812rB5OydG9QrrjrcdNT7GxVB6hAqSmbne4yNLZ5mR588g27iNvrgCLNU="
+          "text": "For the patient's data access request received at 10:15 today:\n\n* **Acknowledgment (2 working days):**\n  * **Due:** Wed 23 Dec 2026, 10:15 IST\n  * **Time left:** 36.3 hours remaining (Sundays are skipped).\n* **Full Response / Data Copy (30 days):**\n  * **Due:** Wed 20 Jan 2027, 10:15 IST\n  * **Time left:** 708.3 hours remaining.",
+          "thoughtSignature": "EqQBCqEBAVjVB3sG80VhWsXkPzApjHi405xOnu3dLhtaFU6rFDlVyhd6dww51+aBtDaCCc17GGHXJSPzCOC36sWEz5li/nTKZBmCprcrlfp5AvweXp+4mfJglsCYw0HyBOyPR/62t5V5N4ooGsSIidaJO5K6KfZS+ssRKG4dAOCvfdKblO6kTNybOnfrtJA/G964IH809NnndRC4Hx/CjJcYievBgBU="
         }
       ],
       "role": "model"
