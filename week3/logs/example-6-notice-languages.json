@@ -1,0 +1,458 @@
+{
+  "title": "Log: example-6-notice-languages (Privacy notice languages, then a follow-up)",
+  "model": "Gemini: gemini-2.5-flash",
+  "at": "2026-12-21 17:03 IST",
+  "clinic": "http://127.0.0.1:41705 (signed in as the owner)",
+  "tools_used": [
+    "get_notice_status",
+    "get_readiness_gaps"
+  ],
+  "steps": [
+    {
+      "kind": "question",
+      "text": "Is our privacy notice ready in every language we need?",
+      "at": "2026-12-21T17:03:07+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 1,
+      "history_items": 1,
+      "at": "2026-12-21T17:03:07+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 1,
+      "name": "get_notice_status",
+      "args": {
+        "only_problems": false
+      },
+      "at": "2026-12-21T17:03:13+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 1,
+      "name": "get_notice_status",
+      "result": {
+        "ok": true,
+        "data": {
+          "published": {
+            "version": "2026-11",
+            "effective_from": "2026-11-21T17:03:00+05:30"
+          },
+          "languages_checked": 3,
+          "languages_not_ready": 1,
+          "languages": [
+            {
+              "lang": "en",
+              "language": "English",
+              "ready": true,
+              "draft_translation": false,
+              "draft_strings": 0,
+              "purposes_shown_in_english": []
+            },
+            {
+              "lang": "hi",
+              "language": "Hindi",
+              "ready": true,
+              "draft_translation": false,
+              "draft_strings": 0,
+              "purposes_shown_in_english": []
+            },
+            {
+              "lang": "mr",
+              "language": "Marathi",
+              "ready": false,
+              "draft_translation": true,
+              "draft_strings": 14,
+              "purposes_shown_in_english": [
+                "sms_reminders (no_translation)"
+              ]
+            }
+          ]
+        }
+      },
+      "at": "2026-12-21T17:03:13+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 2,
+      "history_items": 3,
+      "at": "2026-12-21T17:03:13+05:30"
+    },
+    {
+      "kind": "answer",
+      "n": 2,
+      "text": "I am checking the privacy notice status across all clinic languages to see which ones are ready.\n\n**Next Action:** \n- Finalize the Marathi translation (complete 14 draft strings and fix the untranslated `sms_reminders` purpose).\n\n### Language Status Summary (Published: v2026-11, effective 21 Nov 2026)\n\n| Language | Status | Issues |\n| :--- | :--- | :--- |\n| **English** (`en`) | **Ready** | None |\n| **Hindi** (`hi`) | **Ready** | None |\n| **Marathi** (`mr`) | **Not Ready** | 14 draft strings and 1 purpose (`sms_reminders`) currently shown in English |",
+      "usage": {
+        "promptTokenCount": 2484,
+        "candidatesTokenCount": 163,
+        "totalTokenCount": 2647,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 2484
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "at": "2026-12-21T17:03:19+05:30"
+    },
+    {
+      "kind": "question",
+      "text": "Who owns fixing that?",
+      "at": "2026-12-21T17:03:19+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 1,
+      "history_items": 5,
+      "at": "2026-12-21T17:03:19+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 1,
+      "name": "get_readiness_gaps",
+      "args": {
+        "only_gaps": false
+      },
+      "at": "2026-12-21T17:03:29+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 1,
+      "name": "get_readiness_gaps",
+      "result": {
+        "ok": true,
+        "data": {
+          "rules_checked": 10,
+          "not_ready": 5,
+          "rules": [
+            {
+              "rule": "rule3",
+              "label": "Rule 3: notice before consent, in the patient’s language",
+              "ready": false,
+              "gaps": [
+                "No notice in Marathi"
+              ],
+              "owner": "Ravi Kumar"
+            },
+            {
+              "rule": "rule6",
+              "label": "Rule 6: reasonable security safeguards",
+              "ready": false,
+              "gaps": [
+                "3 security checklist item(s) not answered",
+                "Lab partner: no security clause"
+              ],
+              "owner": "Dr Meera Rao"
+            },
+            {
+              "rule": "rule7",
+              "label": "Rule 7: breach intimation (CERT-In, Board, patients)",
+              "ready": true,
+              "gaps": [],
+              "owner": "Ravi Kumar"
+            },
+            {
+              "rule": "rule8",
+              "label": "Rule 8: erase when no longer needed; keep logs a year",
+              "ready": false,
+              "gaps": [
+                "2 deletion proposal(s) waiting more than 14 days"
+              ],
+              "owner": "nobody assigned"
+            },
+            {
+              "rule": "rule9",
+              "label": "Rule 9: published privacy contact, in every response",
+              "ready": true,
+              "gaps": [],
+              "owner": "Ravi Kumar"
+            },
+            {
+              "rule": "rule10",
+              "label": "Rule 10: verifiable parental consent for children",
+              "ready": false,
+              "gaps": [
+                "4 child record(s) with a guardian not yet verified"
+              ],
+              "owner": "Ravi Kumar"
+            },
+            {
+              "rule": "rule11",
+              "label": "Rule 11: consent from the lawful guardian of a person with disability",
+              "ready": true,
+              "gaps": [],
+              "owner": "nobody assigned"
+            },
+            {
+              "rule": "rule12",
+              "label": "Rule 12: children’s health-care exemption, and no promotion to children",
+              "ready": true,
+              "gaps": [],
+              "owner": "Dr Meera Rao"
+            },
+            {
+              "rule": "rule13",
+              "label": "Rule 13: Significant Data Fiduciary duties (only if the clinic is notified)",
+              "ready": true,
+              "gaps": [],
+              "owner": "nobody assigned"
+            },
+            {
+              "rule": "rule14",
+              "label": "Rule 14: how to exercise rights, response period, nominee",
+              "ready": false,
+              "gaps": [
+                "How to nominate someone"
+              ],
+              "owner": "Dr Meera Rao"
+            }
+          ]
+        }
+      },
+      "at": "2026-12-21T17:03:29+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 2,
+      "history_items": 7,
+      "at": "2026-12-21T17:03:29+05:30"
+    },
+    {
+      "kind": "answer",
+      "n": 2,
+      "text": "I am checking the readiness gaps and ownership list to see who is responsible for Rule 3 (Privacy Notice).\n\n**Next Action:**\n- **Ravi Kumar** owns Rule 3 (Notice before consent, in the patient's language) and is responsible for getting the Marathi translation finalized.",
+      "usage": {
+        "promptTokenCount": 3192,
+        "candidatesTokenCount": 60,
+        "totalTokenCount": 3252,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 3192
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "at": "2026-12-21T17:03:33+05:30"
+    }
+  ],
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Is our privacy notice ready in every language we need?"
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "functionCall": {
+            "name": "get_notice_status",
+            "args": {
+              "only_problems": false
+            },
+            "id": "call_520136765957312119"
+          },
+          "thoughtSignature": "EqQBCqEBAVjVB3sceDy/zb/SMjRo4V1onUwrlxcpSOlrkt0EUWl3rNH3a8I/4xIhiJJPgSiinx5dE22SJFEmG2jZa1s+jGCUYDXT8JOcPZDjl2QZ4ycdh+DsbI4+UjKieSRrZfELC2aOvvi4kK3tZitut+zG7AmvAMnlRWAC+VoDh4+Fwe0Kva1KU/3YjFlebsTdh/+LBQBNLLYHEyfbhsOBkGmSM5g="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_520136765957312119",
+            "name": "get_notice_status",
+            "response": {
+              "ok": true,
+              "data": {
+                "published": {
+                  "version": "2026-11",
+                  "effective_from": "2026-11-21T17:03:00+05:30"
+                },
+                "languages_checked": 3,
+                "languages_not_ready": 1,
+                "languages": [
+                  {
+                    "lang": "en",
+                    "language": "English",
+                    "ready": true,
+                    "draft_translation": false,
+                    "draft_strings": 0,
+                    "purposes_shown_in_english": []
+                  },
+                  {
+                    "lang": "hi",
+                    "language": "Hindi",
+                    "ready": true,
+                    "draft_translation": false,
+                    "draft_strings": 0,
+                    "purposes_shown_in_english": []
+                  },
+                  {
+                    "lang": "mr",
+                    "language": "Marathi",
+                    "ready": false,
+                    "draft_translation": true,
+                    "draft_strings": 14,
+                    "purposes_shown_in_english": [
+                      "sms_reminders (no_translation)"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am checking the privacy notice status across all clinic languages to see which ones are ready.\n\n**Next Action:** \n- Finalize the Marathi translation (complete 14 draft strings and fix the untranslated `sms_reminders` purpose).\n\n### Language Status Summary (Published: v2026-11, effective 21 Nov 2026)\n\n| Language | Status | Issues |\n| :--- | :--- | :--- |\n| **English** (`en`) | **Ready** | None |\n| **Hindi** (`hi`) | **Ready** | None |\n| **Marathi** (`mr`) | **Not Ready** | 14 draft strings and 1 purpose (`sms_reminders`) currently shown in English |",
+          "thoughtSignature": "EqQBCqEBAVjVB3vU+YqIYdkhod1npWjfT/IVZ+Tn+jFBnOWymeV0NJUT0eB6Vjr9e9MJePZ+0zoxg3PHIoNHzQebX3z2LhHkiTbFPHMvFKntclatsLAg7GgXyjMNQqP6ohs4wNOpZKa6upARP4MutSZ4JzHoHg2CyTIxX/SnfeHsEiA+mz6lYAZa+Y3AvMQYx+hyuIlwEjyc9ujz25qJ8LlCGUfIXFY="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Who owns fixing that?"
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "functionCall": {
+            "name": "get_readiness_gaps",
+            "args": {
+              "only_gaps": false
+            },
+            "id": "call_8805495520217044426"
+          },
+          "thoughtSignature": "EqQBCqEBAVjVB3v5byASy21Lg91bcoQoSvq3QEhY6SyjfxglzaUcFkah+ayW0Z3s0WqLxHFU8bVUDrad40pvwlyzNQZgRxmgeS0KyPF/YTDLok5wvuUVKZ0pfcNDrFrC/9LHQcxdUyGWi88OcCXmnU0XG9EKBLWZDFqZU9JgasBB9YaOAvCLyR7gUXXsSu2ol2ADmpGhRwWwRRMA8+6POeXBJ0mAXU0="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_8805495520217044426",
+            "name": "get_readiness_gaps",
+            "response": {
+              "ok": true,
+              "data": {
+                "rules_checked": 10,
+                "not_ready": 5,
+                "rules": [
+                  {
+                    "rule": "rule3",
+                    "label": "Rule 3: notice before consent, in the patient’s language",
+                    "ready": false,
+                    "gaps": [
+                      "No notice in Marathi"
+                    ],
+                    "owner": "Ravi Kumar"
+                  },
+                  {
+                    "rule": "rule6",
+                    "label": "Rule 6: reasonable security safeguards",
+                    "ready": false,
+                    "gaps": [
+                      "3 security checklist item(s) not answered",
+                      "Lab partner: no security clause"
+                    ],
+                    "owner": "Dr Meera Rao"
+                  },
+                  {
+                    "rule": "rule7",
+                    "label": "Rule 7: breach intimation (CERT-In, Board, patients)",
+                    "ready": true,
+                    "gaps": [],
+                    "owner": "Ravi Kumar"
+                  },
+                  {
+                    "rule": "rule8",
+                    "label": "Rule 8: erase when no longer needed; keep logs a year",
+                    "ready": false,
+                    "gaps": [
+                      "2 deletion proposal(s) waiting more than 14 days"
+                    ],
+                    "owner": "nobody assigned"
+                  },
+                  {
+                    "rule": "rule9",
+                    "label": "Rule 9: published privacy contact, in every response",
+                    "ready": true,
+                    "gaps": [],
+                    "owner": "Ravi Kumar"
+                  },
+                  {
+                    "rule": "rule10",
+                    "label": "Rule 10: verifiable parental consent for children",
+                    "ready": false,
+                    "gaps": [
+                      "4 child record(s) with a guardian not yet verified"
+                    ],
+                    "owner": "Ravi Kumar"
+                  },
+                  {
+                    "rule": "rule11",
+                    "label": "Rule 11: consent from the lawful guardian of a person with disability",
+                    "ready": true,
+                    "gaps": [],
+                    "owner": "nobody assigned"
+                  },
+                  {
+                    "rule": "rule12",
+                    "label": "Rule 12: children’s health-care exemption, and no promotion to children",
+                    "ready": true,
+                    "gaps": [],
+                    "owner": "Dr Meera Rao"
+                  },
+                  {
+                    "rule": "rule13",
+                    "label": "Rule 13: Significant Data Fiduciary duties (only if the clinic is notified)",
+                    "ready": true,
+                    "gaps": [],
+                    "owner": "nobody assigned"
+                  },
+                  {
+                    "rule": "rule14",
+                    "label": "Rule 14: how to exercise rights, response period, nominee",
+                    "ready": false,
+                    "gaps": [
+                      "How to nominate someone"
+                    ],
+                    "owner": "Dr Meera Rao"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am checking the readiness gaps and ownership list to see who is responsible for Rule 3 (Privacy Notice).\n\n**Next Action:**\n- **Ravi Kumar** owns Rule 3 (Notice before consent, in the patient's language) and is responsible for getting the Marathi translation finalized.",
+          "thoughtSignature": "EqQBCqEBAVjVB3tismlcOrUrKgRvcRuU5J1Lu8k3+yKnwJBh7ccK1VNnYBj3qDXBPPW9iJW88y+vUInaqdhm/EW3tWG8sXBpxUxIsjjaiGKM6rXa+RESCO3hIuSpP7zdg3yr4LfQRbRs+5FuChRg95/2QaKM+dY3OaiHYmdjKarOD8H+AIaFbTAXtZ40vfQCu1I3v1NFal/NkPfq6o/3DNBSLkDYEa8="
+        }
+      ],
+      "role": "model"
+    }
+  ]
+}

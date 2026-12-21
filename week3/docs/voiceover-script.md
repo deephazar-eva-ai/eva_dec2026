@@ -100,9 +100,9 @@ Do the steps in [demo-script.md → Before recording](demo-script.md). In short:
 **Do:** let the cards appear one by one. Then pick one call: point at its 🔧 card in the panel, then the `functionCall` in that console response, then the `functionResponse` marked as new in the next request.
 
 **Say:**
-> It checks the security checklist, then the vendors, because Rule 6 covers data processors too. Here's the call in the panel, here it is in the model's response, and here's the result going back to the model in the next request.
+> First it reads the clinic's Rule 6 security checklist: which controls are done, partly done, or not answered yet. Here's the call in the panel, here it is in the model's response, and here's the result going back to the model in the next request.
 >
-> Look at the history count on each request: one, three, five, seven. Every call sends the whole conversation again. The model has no memory between calls except what we send it.
+> Look at the history count on each request: one, three, five. Every call sends the whole conversation again. The model has no memory between calls except what we send it.
 
 **Do:** point at the `dpdp_penalty_lookup` card.
 

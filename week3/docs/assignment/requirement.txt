@@ -1,0 +1,27 @@
+Make a simple Agentic AI Chrome Plugin (or App).
+
+    In the first assignment, you made a simple Chrome Plugin.
+    In the second assignment, you added an LLM to it.
+    In this third assignment, you make it a Chrome Agentic AI Plugin.
+
+Your plugin must handle something an LLM cannot do alone (or would hallucinate), for example:
+
+    Calculations: Calculate the sum of the exponential values of the first 6 Fibonacci numbers.
+    External tool use: Find the top OTT series this week and send them to me on Telegram or email.
+    Continuous monitoring: Track the price of a stock (or the temperature) and update me as soon as it crosses X.
+    Multi-step research: Find news about a stock for the last month and link each news date to the price movement on that date.
+
+To get there you must:
+
+    Call your LLM multiple times in a loop. Each query carries all past interaction: Query 1, LLM response, tool call, tool result, Query 2, LLM response, tool call, tool result, Query 3, LLM response, final result.
+    Show the agent's reasoning chain. Display each tool call and result, not only the final answer.
+    Write at least 3 custom tool functions that fit your use case. Each student should have different tools.
+    Give each tool a clear name, a described schema, and a helpful error message (Part 6).
+    Keep things very simple.
+
+Submit two links on the LMS:
+
+    A YouTube video that shows how your agent works in your plugin.
+    A GitHub repository with your code. Add your LLM logs (copy-paste of the conversation, tool calls and results) to the repository, and a short README that says which of your tools the agent used for each example.
+
+"Chrome Plugin" is a suggestion. If you want to build something more complex, that is fine.

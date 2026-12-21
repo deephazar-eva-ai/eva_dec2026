@@ -1,0 +1,561 @@
+{
+  "title": "Log: example-7-stolen-laptop (Stolen laptop, personal data unknown)",
+  "model": "Gemini: gemini-2.5-flash",
+  "at": "2026-12-21 17:04 IST",
+  "clinic": "http://127.0.0.1:40823 (signed in as the owner)",
+  "tools_used": [
+    "breach_applicability",
+    "deadline_calculator",
+    "deadline_calculator",
+    "deadline_calculator",
+    "dpdp_penalty_lookup"
+  ],
+  "steps": [
+    {
+      "kind": "question",
+      "text": "A staff laptop was stolen this morning at 08:15; we don't know yet whether patient files were on it. What do we do, and by when?",
+      "at": "2026-12-21T17:03:34+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 1,
+      "history_items": 1,
+      "at": "2026-12-21T17:03:34+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 1,
+      "text": "I am going to check which breach notification clocks apply to this stolen laptop incident.",
+      "at": "2026-12-21T17:03:39+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 1,
+      "name": "breach_applicability",
+      "args": {
+        "is_cyber": true,
+        "personal_data": "unknown"
+      },
+      "at": "2026-12-21T17:03:39+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 1,
+      "name": "breach_applicability",
+      "result": {
+        "ok": true,
+        "data": {
+          "applies": [
+            "Report to CERT-In",
+            "Tell the Data Protection Board and each affected patient",
+            "Detailed report to the Board"
+          ],
+          "clocks": [
+            {
+              "clock": "Report to CERT-In",
+              "applies": true,
+              "why": "CERT-In's Directions of 28 April 2022: cyber incidents must be reported within 6 hours of noticing them.",
+              "next": {
+                "tool": "deadline_calculator",
+                "rule": "cert_in_6h"
+              }
+            },
+            {
+              "clock": "Tell the Data Protection Board and each affected patient",
+              "applies": true,
+              "why": "DPDP Rule 7(1): a personal data breach must be intimated to the Board and to each affected patient without delay (the clinic's target is 24 hours). Personal data may be affected: until the clinic knows, treat it as a personal data breach. The clock runs from when the clinic became aware, not from when it is confirmed.",
+              "next": {
+                "tool": "deadline_calculator",
+                "rule": "board_initial_24h"
+              }
+            },
+            {
+              "clock": "Detailed report to the Board",
+              "applies": true,
+              "why": "DPDP Rule 7(2): a detailed report to the Board within 72 hours of becoming aware (what happened, the likely impact, the remedial steps).",
+              "next": {
+                "tool": "deadline_calculator",
+                "rule": "board_report_72h"
+              }
+            }
+          ],
+          "next_calls": [
+            {
+              "tool": "deadline_calculator",
+              "rule": "cert_in_6h"
+            },
+            {
+              "tool": "deadline_calculator",
+              "rule": "board_initial_24h"
+            },
+            {
+              "tool": "deadline_calculator",
+              "rule": "board_report_72h"
+            }
+          ]
+        }
+      },
+      "at": "2026-12-21T17:03:39+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 2,
+      "history_items": 3,
+      "at": "2026-12-21T17:03:39+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 2,
+      "text": "I am going to calculate the exact CERT-In 6-hour reporting deadline.",
+      "at": "2026-12-21T17:03:43+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 2,
+      "name": "deadline_calculator",
+      "args": {
+        "rule": "cert_in_6h",
+        "start": "2026-12-21T08:15:00+05:30"
+      },
+      "at": "2026-12-21T17:03:43+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 2,
+      "name": "deadline_calculator",
+      "result": {
+        "ok": true,
+        "data": {
+          "rule": "cert_in_6h",
+          "label": "Report to CERT-In (6 hours)",
+          "start": "2026-12-21T08:15:00+05:30",
+          "due": "2026-12-21T14:15:00+05:30",
+          "due_text": "Mon 21 Dec 2026, 14:15 IST",
+          "now": "2026-12-21T17:03:43+05:30",
+          "hours_left": -2.8,
+          "overdue": true
+        }
+      },
+      "at": "2026-12-21T17:03:43+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 3,
+      "history_items": 5,
+      "at": "2026-12-21T17:03:43+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 3,
+      "text": "I am going to calculate the 24-hour intimation deadline for the Data Protection Board and affected patients.",
+      "at": "2026-12-21T17:03:48+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 3,
+      "name": "deadline_calculator",
+      "args": {
+        "start": "2026-12-21T08:15:00+05:30",
+        "rule": "board_initial_24h"
+      },
+      "at": "2026-12-21T17:03:48+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 3,
+      "name": "deadline_calculator",
+      "result": {
+        "ok": true,
+        "data": {
+          "rule": "board_initial_24h",
+          "label": "Tell the Board and affected patients (target 24 hours)",
+          "start": "2026-12-21T08:15:00+05:30",
+          "due": "2026-12-22T08:15:00+05:30",
+          "due_text": "Tue 22 Dec 2026, 08:15 IST",
+          "now": "2026-12-21T17:03:48+05:30",
+          "hours_left": 15.2,
+          "overdue": false
+        }
+      },
+      "at": "2026-12-21T17:03:48+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 4,
+      "history_items": 7,
+      "at": "2026-12-21T17:03:48+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 4,
+      "text": "I am going to calculate the 72-hour detailed report deadline for the Data Protection Board.",
+      "at": "2026-12-21T17:03:54+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 4,
+      "name": "deadline_calculator",
+      "args": {
+        "start": "2026-12-21T08:15:00+05:30",
+        "rule": "board_report_72h"
+      },
+      "at": "2026-12-21T17:03:54+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 4,
+      "name": "deadline_calculator",
+      "result": {
+        "ok": true,
+        "data": {
+          "rule": "board_report_72h",
+          "label": "Detailed report to the Board (72 hours)",
+          "start": "2026-12-21T08:15:00+05:30",
+          "due": "2026-12-24T08:15:00+05:30",
+          "due_text": "Thu 24 Dec 2026, 08:15 IST",
+          "now": "2026-12-21T17:03:54+05:30",
+          "hours_left": 63.2,
+          "overdue": false
+        }
+      },
+      "at": "2026-12-21T17:03:54+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 5,
+      "history_items": 9,
+      "at": "2026-12-21T17:03:54+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 5,
+      "text": "I am going to check the maximum penalty for a Rule 7 breach notification failure under the DPDP Act.",
+      "at": "2026-12-21T17:03:56+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 5,
+      "name": "dpdp_penalty_lookup",
+      "args": {
+        "obligation": "breach_notification"
+      },
+      "at": "2026-12-21T17:03:56+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 5,
+      "name": "dpdp_penalty_lookup",
+      "result": {
+        "ok": true,
+        "data": {
+          "obligation": "breach_notification",
+          "schedule_item": 2,
+          "section": "Section 8(6)",
+          "breach": "Failing to tell the Board or the affected Data Principals about a personal data breach",
+          "maximum_penalty": "up to ₹200 crore",
+          "maximum_penalty_rupees": 2000000000,
+          "note": "This is the maximum. The Board sets the amount case by case (section 33(2)): the nature, gravity and duration of the breach, the harm, whether it was repeated, and what the clinic did to limit it.",
+          "source": "Digital Personal Data Protection Act, 2023, the Schedule (section 33)."
+        }
+      },
+      "at": "2026-12-21T17:03:56+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 6,
+      "history_items": 11,
+      "at": "2026-12-21T17:03:56+05:30"
+    },
+    {
+      "kind": "answer",
+      "n": 6,
+      "text": "### **Next Actions (Urgent)**\n\nSince a staff laptop was stolen (a cyber incident), three mandatory clocks started at **08:15 IST today (21 Dec 2026)**:\n\n| Deadline / Clock | Due Time | Status | Action Required |\n| :--- | :--- | :--- | :--- |\n| **CERT-In (6h)** | Mon 21 Dec, 14:15 IST | **OVERDUE** (by ~2.8 hours) | File a cyber incident report with CERT-In immediately. |\n| **DPB & Patients (24h)** | Tue 22 Dec, 08:15 IST | **Due in 15.2 hours** | Notify the Data Protection Board and affected patients (treat as personal data breach until confirmed otherwise). |\n| **Detailed Board Report (72h)** | Thu 24 Dec, 08:15 IST | **Due in 63.2 hours** | Submit full incident details, likely impact, and mitigation steps. |\n\n---\n\n### **What to Do Right Now**\n1. **File CERT-In Report immediately**: The 6-hour window has passed. Submit via the [CERT-In incident reporting portal](https://www.cert-in.org.in/) right away.\n2. **Audit the Laptop**: Remotely lock/wipe the laptop if an MDM (Mobile Device Management) tool is installed; check whether local patient files or unencrypted caches were present.\n3. **Prepare Board & Patient Notices**: Draft notifications for the Data Protection Board and patients to be sent before **08:15 IST tomorrow (22 Dec)**.\n\n*Note: Under Section 8(6) of the DPDP Act and Rule 7, failing to notify breaches can attract penalties of **up to ₹200 crore**.*",
+      "usage": {
+        "promptTokenCount": 3655,
+        "candidatesTokenCount": 404,
+        "totalTokenCount": 4059,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 3655
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "at": "2026-12-21T17:04:04+05:30"
+    }
+  ],
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "A staff laptop was stolen this morning at 08:15; we don't know yet whether patient files were on it. What do we do, and by when?"
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am going to check which breach notification clocks apply to this stolen laptop incident."
+        },
+        {
+          "functionCall": {
+            "name": "breach_applicability",
+            "args": {
+              "is_cyber": true,
+              "personal_data": "unknown"
+            },
+            "id": "call_8400660046680242354"
+          },
+          "thoughtSignature": "EqMBCqABAVjVB3se9b0mF0RTNttaEIEGjQABzIf3DmLcjLFicMFRA4XagiGpZXmFlckaGmbn4IX9fXDKcxU7qyrd2orvmNsyaKI1Bwd0B077D8pgeA9XP/kxF/Yg4/I8JsgqvtOMEwzN8faA6kUtmY/V/SNjhYgNztCKk8L3qDkoU7Q4Ljau31L9VekGbztwFzm6rBAYlYt+/kZ4d1LU4QJBretriA=="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_8400660046680242354",
+            "name": "breach_applicability",
+            "response": {
+              "ok": true,
+              "data": {
+                "applies": [
+                  "Report to CERT-In",
+                  "Tell the Data Protection Board and each affected patient",
+                  "Detailed report to the Board"
+                ],
+                "clocks": [
+                  {
+                    "clock": "Report to CERT-In",
+                    "applies": true,
+                    "why": "CERT-In's Directions of 28 April 2022: cyber incidents must be reported within 6 hours of noticing them.",
+                    "next": {
+                      "tool": "deadline_calculator",
+                      "rule": "cert_in_6h"
+                    }
+                  },
+                  {
+                    "clock": "Tell the Data Protection Board and each affected patient",
+                    "applies": true,
+                    "why": "DPDP Rule 7(1): a personal data breach must be intimated to the Board and to each affected patient without delay (the clinic's target is 24 hours). Personal data may be affected: until the clinic knows, treat it as a personal data breach. The clock runs from when the clinic became aware, not from when it is confirmed.",
+                    "next": {
+                      "tool": "deadline_calculator",
+                      "rule": "board_initial_24h"
+                    }
+                  },
+                  {
+                    "clock": "Detailed report to the Board",
+                    "applies": true,
+                    "why": "DPDP Rule 7(2): a detailed report to the Board within 72 hours of becoming aware (what happened, the likely impact, the remedial steps).",
+                    "next": {
+                      "tool": "deadline_calculator",
+                      "rule": "board_report_72h"
+                    }
+                  }
+                ],
+                "next_calls": [
+                  {
+                    "tool": "deadline_calculator",
+                    "rule": "cert_in_6h"
+                  },
+                  {
+                    "tool": "deadline_calculator",
+                    "rule": "board_initial_24h"
+                  },
+                  {
+                    "tool": "deadline_calculator",
+                    "rule": "board_report_72h"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am going to calculate the exact CERT-In 6-hour reporting deadline."
+        },
+        {
+          "functionCall": {
+            "name": "deadline_calculator",
+            "args": {
+              "rule": "cert_in_6h",
+              "start": "2026-12-21T08:15:00+05:30"
+            },
+            "id": "call_5701400505597175030"
+          },
+          "thoughtSignature": "EqMBCqABAVjVB3u62R45OhG7dqdOh/tR0JoW9woljJCOZPayw4jnzuvD6kQUU9nu8vvpMnHTxIQS9O4HC/yG+p7kz0KaZ/XS9ci+NEOrpaC0NZ+BFWEXcBlpIQ2f62XSBf10H9HwygqgvsMU7nBi2L3qCKlmyoTU43Loq0GtPq/7MSFLJoqsI3itjJ51uxyVr5WazpP3MbQyiAjchggnxrvZsDhpzw=="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_5701400505597175030",
+            "name": "deadline_calculator",
+            "response": {
+              "ok": true,
+              "data": {
+                "rule": "cert_in_6h",
+                "label": "Report to CERT-In (6 hours)",
+                "start": "2026-12-21T08:15:00+05:30",
+                "due": "2026-12-21T14:15:00+05:30",
+                "due_text": "Mon 21 Dec 2026, 14:15 IST",
+                "now": "2026-12-21T17:03:43+05:30",
+                "hours_left": -2.8,
+                "overdue": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am going to calculate the 24-hour intimation deadline for the Data Protection Board and affected patients."
+        },
+        {
+          "functionCall": {
+            "name": "deadline_calculator",
+            "args": {
+              "start": "2026-12-21T08:15:00+05:30",
+              "rule": "board_initial_24h"
+            },
+            "id": "call_12008082757601051865"
+          },
+          "thoughtSignature": "EqMBCqABAVjVB3ud23VyxsE2hi7rH8C0MdHZZMxPo8nIutHdJOt/ykyo0iUikgpgK1D29piK8RCPtoqQnuukHjpav6Dw/S0tDp00m0WZoNkFMiqpUy06tZunVcm+v4u3wZMGIbZwr+Tf19B4aLJLvAsMKz2LJEk4DGiEaKlVNucwnYb9ufzbSoASffOyfqGu78cc80LAhCF5xVT4I+koNDrzn7Wbrg=="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_12008082757601051865",
+            "name": "deadline_calculator",
+            "response": {
+              "ok": true,
+              "data": {
+                "rule": "board_initial_24h",
+                "label": "Tell the Board and affected patients (target 24 hours)",
+                "start": "2026-12-21T08:15:00+05:30",
+                "due": "2026-12-22T08:15:00+05:30",
+                "due_text": "Tue 22 Dec 2026, 08:15 IST",
+                "now": "2026-12-21T17:03:48+05:30",
+                "hours_left": 15.2,
+                "overdue": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am going to calculate the 72-hour detailed report deadline for the Data Protection Board."
+        },
+        {
+          "functionCall": {
+            "name": "deadline_calculator",
+            "args": {
+              "start": "2026-12-21T08:15:00+05:30",
+              "rule": "board_report_72h"
+            },
+            "id": "call_10604525808277717618"
+          },
+          "thoughtSignature": "EqMBCqABAVjVB3v7/7W5em5MGJxX6/PXnUzol63cWeKVLuw0oVlJTw4+OarH2NFpEGoNDB+3q6ciwRJ4Euy//XohKk6sSWbf9RWfZBUTZNtQwVYrAn8mVVzWLDmSJpwtuYbuBxBTMK1vp8PCqXBz+0CnHCYqMI5iNfxD7/OFtzTJWJhNgKdzsq7cDvju/G5LNoJKnlDN4J/smhjg8GtSEdekkTP3wQ=="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_10604525808277717618",
+            "name": "deadline_calculator",
+            "response": {
+              "ok": true,
+              "data": {
+                "rule": "board_report_72h",
+                "label": "Detailed report to the Board (72 hours)",
+                "start": "2026-12-21T08:15:00+05:30",
+                "due": "2026-12-24T08:15:00+05:30",
+                "due_text": "Thu 24 Dec 2026, 08:15 IST",
+                "now": "2026-12-21T17:03:54+05:30",
+                "hours_left": 63.2,
+                "overdue": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am going to check the maximum penalty for a Rule 7 breach notification failure under the DPDP Act."
+        },
+        {
+          "functionCall": {
+            "name": "dpdp_penalty_lookup",
+            "args": {
+              "obligation": "breach_notification"
+            },
+            "id": "call_1541800001911662158"
+          },
+          "thoughtSignature": "EqMBCqABAVjVB3uWixxKi89gLcAfnz3h6uSkzitM2Q+FDIM5UB0Nyl5prieKEOWUaFK9SZ5h16NQsgZ3ML6Yak1/RkP0y21/lUyFd1RdSnNVDR8ir0X2NuQsAl5/CBnjm/eKsVbu3EKByYYeInK1w5QpYY+Tx20asJrAq/hhTmlW+RbGK5C6ckMEUjyX8EK2TiGQX7A+7oQRSR1FMMcfATWNFepFqA=="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1541800001911662158",
+            "name": "dpdp_penalty_lookup",
+            "response": {
+              "ok": true,
+              "data": {
+                "obligation": "breach_notification",
+                "schedule_item": 2,
+                "section": "Section 8(6)",
+                "breach": "Failing to tell the Board or the affected Data Principals about a personal data breach",
+                "maximum_penalty": "up to ₹200 crore",
+                "maximum_penalty_rupees": 2000000000,
+                "note": "This is the maximum. The Board sets the amount case by case (section 33(2)): the nature, gravity and duration of the breach, the harm, whether it was repeated, and what the clinic did to limit it.",
+                "source": "Digital Personal Data Protection Act, 2023, the Schedule (section 33)."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "### **Next Actions (Urgent)**\n\nSince a staff laptop was stolen (a cyber incident), three mandatory clocks started at **08:15 IST today (21 Dec 2026)**:\n\n| Deadline / Clock | Due Time | Status | Action Required |\n| :--- | :--- | :--- | :--- |\n| **CERT-In (6h)** | Mon 21 Dec, 14:15 IST | **OVERDUE** (by ~2.8 hours) | File a cyber incident report with CERT-In immediately. |\n| **DPB & Patients (24h)** | Tue 22 Dec, 08:15 IST | **Due in 15.2 hours** | Notify the Data Protection Board and affected patients (treat as personal data breach until confirmed otherwise). |\n| **Detailed Board Report (72h)** | Thu 24 Dec, 08:15 IST | **Due in 63.2 hours** | Submit full incident details, likely impact, and mitigation steps. |\n\n---\n\n### **What to Do Right Now**\n1. **File CERT-In Report immediately**: The 6-hour window has passed. Submit via the [CERT-In incident reporting portal](https://www.cert-in.org.in/) right away.\n2. **Audit the Laptop**: Remotely lock/wipe the laptop if an MDM (Mobile Device Management) tool is installed; check whether local patient files or unencrypted caches were present.\n3. **Prepare Board & Patient Notices**: Draft notifications for the Data Protection Board and patients to be sent before **08:15 IST tomorrow (22 Dec)**.\n\n*Note: Under Section 8(6) of the DPDP Act and Rule 7, failing to notify breaches can attract penalties of **up to ₹200 crore**.*",
+          "thoughtSignature": "EqMBCqABAVjVB3uO3RM93lLn3poVPQx0g18UX7VJOEnu7LTL2wrwmjfdWUVcsYQxiVvg2g/fyPNFQG+8k06ed0H8lVbbU8R1mlTISOUoGqqw4MWEZfsXbTRf9FIu00F4fZYaVmT++vFEqsZgsIA5NpyA/GbDDCPT+costIaWV1rGiIIf7qEFx7lDMG8kGsCRpkwjpPOP8fa5i4q97iQJo0lsPSezuQ=="
+        }
+      ],
+      "role": "model"
+    }
+  ]
+}
