@@ -37,6 +37,14 @@
       <p class="empty">Ask about the clinic's DPDP compliance. Every LLM call, tool call and tool result appears here; the raw requests and responses appear in the LLM console.</p>
     </main>
 
+    <section class="watch">
+      <span class="watch-label">⏱ Deadline watch: alert when a clock has less than
+        <input id="watch-hours" type="number" step="0.01" min="0.01" value="2" aria-label="Alert line, in hours" /> h left; check every
+        <input id="watch-every" type="number" step="1" min="10" value="30" aria-label="Seconds between checks" /> s</span>
+      <button id="watch-toggle" type="button">Start watch</button>
+      <span id="watch-status" class="hint">Off. Each check reads the clinic's deadlines without calling the LLM; only a crossing asks the agent.</span>
+    </section>
+
     <section class="examples">
       <select id="examples" aria-label="Run an example">
         <option value="">Run an example…</option>

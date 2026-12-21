@@ -1,6 +1,6 @@
 # Week 3: Clinic Compliance Agent, an agentic Chrome extension (Python agent)
 
-A Chrome side panel that answers a small clinic's questions about its compliance with India's data protection law (the DPDP Act and Rules). It is an agent: an LLM (Gemini directly, or any tool-calling model through OpenRouter) is called in a loop, and each call carries the whole conversation so far. In between, it uses **ten custom tools** to read the clinic app, calculate legal deadlines and look up legal facts. The panel shows every LLM call, tool call and tool result. A separate **LLM console** window shows the raw JSON of every request sent to the LLM and every response, live.
+A Chrome side panel that answers a small clinic's questions about its compliance with India's data protection law (the DPDP Act and Rules). It is an agent: an LLM (Gemini directly, or any tool-calling model through OpenRouter) is called in a loop, and each call carries the whole conversation so far. In between, it uses **ten custom tools** to read the clinic app, calculate legal deadlines and look up legal facts. The panel shows every LLM call, tool call and tool result. A separate **LLM console** window shows the raw JSON of every request sent to the LLM and every response, live. A **deadline watch** monitors the clinic's legal clocks continuously and asks the agent what to do as soon as one crosses an alert line.
 
 **The agent is Python.** The loop, the LLM call, the tools, the deadline rules and the logs are all Python 3.11+, using only the standard library. Chrome only runs JavaScript inside an extension, so a thin JavaScript shell draws the panel and passes messages. It talks to the Python agent through Chrome's [native messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging): Chrome starts the Python program when the panel opens and stops it when the panel closes.
 
@@ -9,6 +9,7 @@ A Chrome side panel that answers a small clinic's questions about its compliance
 - It can't see the clinic's data: which Rules are still open, which requests and incidents are due, which vendors lack a contract clause, who is behind on training.
 - It gets deadline arithmetic wrong, even though a missed deadline is a legal problem: "6 hours from 09:40 IST", "2 working days, skipping Sundays", or a deadline counted from 4.5 hours ago.
 - It guesses legal facts, such as which breach clocks apply, or the maximum penalty in the Act.
+- It can't watch anything: it only answers when asked. The deadline watch does the watching in code, and calls the agent only when a clock crosses the line.
 
 The deadline tool uses the clinic app's own rules, and it is tested against the app's golden fixtures (286 cases).
 
@@ -62,6 +63,8 @@ Each example has a readable Markdown log, a JSON log with the exact history sent
 | 9. Error handling: the wrong role | "Which vendors are missing a security clause?" | `get_vendor_status` | 2 | [md](logs/example-9-wrong-role.md) · [json](logs/example-9-wrong-role.json) · [raw LLM trace](logs/example-9-wrong-role.trace.jsonl) |
 <!-- tools-table:end -->
 
+**10. Deadline watch (continuous monitoring)**: not a question but a crossing. The watch checked the demo clinic every 15 seconds with no LLM call; at check 2, INC-2026-0003's CERT-In clock went below the 1.48-hour line, and the agent was asked what to do. Tools the agent used: `list_open_deadlines`, `dpdp_penalty_lookup`; 3 LLM calls. Log: [md](logs/example-10-deadline-watch.md) · [json](logs/example-10-deadline-watch.json) · [raw LLM trace](logs/example-10-deadline-watch.trace.jsonl). Run with `python3 cli/watch.py --demo --threshold next --every 15 --log example-10-deadline-watch`.
+
 What each example is meant to show, and the tools it is expected to use (from [`clinic_agent/examples.py`](clinic_agent/examples.py)):
 
 | # | Shows | Expected tools |
@@ -75,6 +78,19 @@ What each example is meant to show, and the tools it is expected to use (from [`
 | 7 | reasoning under uncertainty: "unknown" means the Board clocks apply | `breach_applicability`, `deadline_calculator` |
 | 8 | the longest chain: six tools | `get_readiness_gaps`, `list_open_deadlines`, `get_security_checklist`, `get_vendor_status`, `get_training_status`, `save_report` |
 | 9 | a second error path: the receptionist gets 403 | `get_vendor_status` |
+
+## Continuous monitoring: the deadline watch
+
+An LLM only answers when it is asked, so it can't watch a deadline. The watch ([`clinic_agent/watch.py`](clinic_agent/watch.py)) does that part in plain code, and brings the agent in only when something happens.
+
+- In the side panel, under the chat: **⏱ Deadline watch: alert when a clock has less than *H* h left; check every *S* s**, then **Start watch**.
+- Each check reads the open privacy requests and incidents with `list_open_deadlines` (so patient names are already removed), and works out the hours left on every running clock: acknowledging and answering each request, and each incident's CERT-In and Board clocks. **No LLM call.** The status line shows the check number, the number of open and overdue clocks, and the next deadline.
+- A clock **crosses** when it was above the line at the last check and is at or below it now. Clocks already below the line when the watch starts are listed once, without an alert, so an old overdue item doesn't fire every time.
+- On a crossing: a Chrome notification, a red badge on the toolbar icon, a 🚨 card in the chain, and the agent is asked *"Deadline watch alert: … What must we do now, and by when?"*. That is an ordinary agent run, with every LLM call and tool call shown, and in the LLM console.
+- The start, each crossing and each failed check go into the exported log as ⏱ steps.
+- The watch runs while the side panel is open (the panel holds the timer, and the Python agent lives as long as the panel). If the agent is busy answering, a check is skipped.
+
+To see a crossing quickly with the demo clinic, set the line just below the "next" hours in the status line (e.g. 1.48 when it shows 1.49 h left): it crosses within a minute or two. `python3 cli/watch.py --threshold next` does that for you, from the command line.
 
 ## The LLM console
 
@@ -147,7 +163,7 @@ The side panel, the CLI and the live tests all read it. A non-empty environment 
 
 ```bash
 cd week3
-python3 -m pip install -r requirements-dev.txt   # pytest
+python3 -m pip install -r requirements-dev.txt   # pytest (or, with uv: uv run -m pytest)
 python3 -m pytest                                # the tests: no network, no key; they never read your .env
 python3 demo_clinic/server.py                    # the demo clinic, fictional data: http://127.0.0.1:8795
 ```
@@ -179,7 +195,7 @@ The real clinic app answers the same API paths, in the same shapes, so the exten
 
 ## Tests
 
-`python3 -m pytest` runs 595 tests in about 30 seconds, with no network and no key (they never read your `.env`):
+`python3 -m pytest` runs 610 tests in about 30 seconds, with no network and no key (they never read your `.env`):
 
 | File | What it checks |
 |---|---|
@@ -194,18 +210,19 @@ The real clinic app answers the same API paths, in the same shapes, so the exten
 | [`test_trace.py`](tests/test_trace.py), [`test_console.py`](tests/test_console.py) | the trace (redaction, history counts, roll-over, following the file); the console host and the terminal console |
 | [`test_messaging.py`](tests/test_messaging.py), [`test_host.py`](tests/test_host.py) | native messaging frames and the 1 MB limit; the real host as a subprocess with a fake panel and a fake LLM server (both providers), including the `.env` key, including the clinic round trip and that nothing but frames reaches stdout |
 | [`test_demo_clinic.py`](tests/test_demo_clinic.py), [`test_install_host.py`](tests/test_install_host.py), [`test_examples.py`](tests/test_examples.py) | the demo clinic's sign-in, roles and data; the installer; the nine examples and `cli/run.py` end to end |
+| [`test_watch.py`](tests/test_watch.py) | the deadline watch: the first check, a crossing alerting once, overdue clocks, errors, no patient detail in an alert, the host's watch messages with no LLM call, `cli/watch.py` |
 | [`test_tool_choice_live.py`](tests/test_tool_choice_live.py) | (`-m live`, uses the key in `.env`) the nine examples against the real LLM: the expected tools are called |
 
 ## Files
 
 | File | What it is |
 |---|---|
-| [`clinic_agent/`](clinic_agent/) | The Python agent: [`host.py`](clinic_agent/host.py) (native messaging), [`agent.py`](clinic_agent/agent.py) (the loop), [`llm.py`](clinic_agent/llm.py) (Gemini and OpenRouter), [`config.py`](clinic_agent/config.py) (`.env`), [`tools/`](clinic_agent/tools/) (the ten tools), [`rules.py`](clinic_agent/rules.py) (deadline rules), [`trace.py`](clinic_agent/trace.py) and [`console.py`](clinic_agent/console.py) (the LLM console), [`logs.py`](clinic_agent/logs.py), [`examples.py`](clinic_agent/examples.py) |
+| [`clinic_agent/`](clinic_agent/) | The Python agent: [`host.py`](clinic_agent/host.py) (native messaging), [`agent.py`](clinic_agent/agent.py) (the loop), [`llm.py`](clinic_agent/llm.py) (Gemini and OpenRouter), [`config.py`](clinic_agent/config.py) (`.env`), [`tools/`](clinic_agent/tools/) (the ten tools), [`rules.py`](clinic_agent/rules.py) (deadline rules), [`trace.py`](clinic_agent/trace.py) and [`console.py`](clinic_agent/console.py) (the LLM console), [`logs.py`](clinic_agent/logs.py), [`examples.py`](clinic_agent/examples.py), [`watch.py`](clinic_agent/watch.py) (the deadline watch) |
 | [`extension/`](extension/) | The JavaScript shell: [`manifest.json`](extension/manifest.json) (side panel, native messaging, host access to localhost only), [`sidepanel.*`](extension/sidepanel.js) (chat, step cards, the clinic-tab requests), [`console.*`](extension/console.js) (the LLM console window) |
 | [`.env.example`](.env.example) | Every setting for `.env`: provider, keys, models |
 | [`host/install_host.py`](host/install_host.py) | Installs the native messaging host for Chrome, Chromium, Brave or Edge |
 | [`demo_clinic/server.py`](demo_clinic/server.py) | A stand-in clinic app with fictional data, a real sign-in cookie and two roles |
-| [`cli/run.py`](cli/run.py), [`cli/tools_table.py`](cli/tools_table.py) | The agent from the command line; the README table from the logs |
+| [`cli/run.py`](cli/run.py), [`cli/watch.py`](cli/watch.py), [`cli/tools_table.py`](cli/tools_table.py) | The agent from the command line; the deadline watch from the command line; the README table from the logs |
 | [`tests/`](tests/) | pytest |
 | [`logs/`](logs/) | The example conversations |
 | [`screenshots/`](screenshots/) | The side panel in Chrome |

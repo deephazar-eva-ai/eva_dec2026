@@ -40,7 +40,7 @@ from clinic_agent.llm import LLMError, make_llm  # noqa: E402
 from clinic_agent.trace import Tracer  # noqa: E402
 
 SHOW = {"question": "🧑", "llm_call": "──", "thought": "💭", "reasoning": "🤖", "tool_call": "🔧",
-        "tool_result": "📦", "answer": "✅", "stopped": "⚠️", "error": "⚠️"}
+        "tool_result": "📦", "answer": "✅", "stopped": "⚠️", "error": "⚠️", "watch": "⏱"}
 
 
 def print_step(s: dict) -> None:

@@ -34,6 +34,13 @@ main { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direct
 .step.answer .gap { height: 6px; }
 .step.answer code, .step.reasoning code { background: #eef1f5; padding: 0 3px; border-radius: 3px; }
 details summary { cursor: pointer; font-size: 12px; color: #4a5462; }
+.watch { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 12px; border-top: 1px solid #dde1e7; font-size: 12px; }
+.watch input { width: 4.5em; font: inherit; padding: 1px 3px; border: 1px solid #c5ccd6; border-radius: 4px; }
+.watch button.on { background: #fff4e0; border-color: #d99a2b; }
+.watch .hint { flex: 1 1 100%; }
+.watch .hint.alert { color: #c8443b; font-weight: 600; }
+.step.watch { border-left-color: #7a5af5; font-size: 12px; }
+.step.watch.alert { border-left-color: #c8443b; background: #fdf3f2; font-size: 13px; }
 .examples { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 12px; }
 .examples { align-items: center; }
 .examples select { font: inherit; font-size: 12px; padding: 3px 4px; border: 1px solid #c5ccd6; border-radius: 6px; background: #eef2f8; }

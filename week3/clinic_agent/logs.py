@@ -41,6 +41,8 @@ def steps_to_markdown(steps: list[dict], meta: dict | None = None) -> str:
         elif k == "tool_result":
             state = "ok" if s["result"].get("ok") else "error"
             out += [f"📦 **Tool result** (`{s['name']}`, {state})", "", _json_block(s["result"]), ""]
+        elif k == "watch":
+            out += [f"⏱ **Deadline watch** (no LLM call): {s['text']}", ""]
         elif k == "answer":
             out += ["### ✅ Final answer", "", s["text"], ""]
         elif k in ("stopped", "error"):

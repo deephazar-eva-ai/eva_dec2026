@@ -5,7 +5,9 @@ Two modes, chosen by the first message:
 
   agent mode    hello {api_key, model, clinic_url} → ask / new_chat / export_log. Runs the agent and
                 sends every step as it happens. A clinic tool sends clinic_get and waits for the
-                panel's clinic_result.
+                panel's clinic_result. watch_start {threshold_hours} / watch_check / watch_stop run
+                the deadline watch (clinic_agent/watch.py): each check answers watch_result, with
+                no LLM call; the panel's timer sends watch_check.
   console mode  hello {mode: "console", from: "start"|"now"} → sends each line of the LLM trace
                 as llm_trace, as it is written; clear_trace empties the trace.
 
@@ -34,6 +36,7 @@ from .logs import write_logs
 from .messaging import Channel
 from .rules import IST
 from .tools import ToolError
+from .watch import DeadlineWatch, summary as watch_summary
 
 log = logging.getLogger("clinic_agent.host")
 
@@ -60,6 +63,7 @@ class Host:
         self.tracer = tracing.Tracer(self.trace_path, _run_name())
         self.contents: list = []
         self.steps: list[dict] = []
+        self.watch: DeadlineWatch | None = None
 
     # ---- the main loop -------------------------------------------------------------------
 
@@ -88,6 +92,8 @@ class Host:
             self.channel.send({"type": "cleared", "run": self.tracer.run})
         elif kind == "export_log":
             self.export_log(msg.get("name"))
+        elif kind in ("watch_start", "watch_check", "watch_stop"):
+            self.watch_message(kind, msg)
         elif kind == "clinic_result":
             log.warning("clinic_result with no request waiting: %s", msg.get("id"))
         else:
@@ -168,6 +174,28 @@ class Host:
                     raise ToolError(str(msg["error"]))
                 return int(msg.get("status") or 0), str(msg.get("body") or "")
             self.pending.append(msg)
+
+    # ---- the deadline watch --------------------------------------------------------------
+
+    def watch_message(self, kind: str, msg: dict) -> None:
+        if kind == "watch_stop":
+            self.watch = None
+            self.channel.send({"type": "watch_stopped"})
+            return
+        if kind == "watch_start":
+            try:
+                self.watch = DeadlineWatch(msg.get("threshold_hours"))
+            except ValueError as e:
+                self.channel.send({"type": "watch_result", "ok": False, "error": str(e), "stopped": True})
+                return
+        if not self.watch:
+            self.channel.send({"type": "watch_result", "ok": False, "error": "The watch isn't running: start it first.", "stopped": True})
+            return
+        r = self.watch.check(ChromeEnv(self.clinic_get, reports_dir=self.reports_dir))
+        if r["check"] == 1 or r["crossed"] or not r["ok"]:
+            # The start, each crossing and each failure go into the log; quiet checks don't.
+            self.steps.append({"kind": "watch", "text": watch_summary(r), "at": datetime.now(IST).isoformat(timespec="seconds")})
+        self.channel.send({"type": "watch_result", **r, "summary": watch_summary(r)})
 
     def export_log(self, name: str | None) -> None:
         if not self.steps:

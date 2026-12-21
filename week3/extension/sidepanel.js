@@ -1,7 +1,8 @@
 // The side panel: Settings, the chat and the reasoning chain. The agent itself is Python
 // (clinic_agent/host.py), reached through Chrome native messaging. This page only:
 //   - sends the question and draws each step the agent reports;
-//   - runs the clinic requests the agent asks for, inside the clinic tab (clinic_get).
+//   - runs the clinic requests the agent asks for, inside the clinic tab (clinic_get);
+//   - runs the deadline watch's timer: each tick sends watch_check, and a crossing asks the agent.
 
 import { openConsole } from './open-console.js';
 
@@ -14,6 +15,7 @@ let port = null;
 let busy = false;
 let queue = []; // the rest of an example's questions
 let examples = [];
+const watch = { on: false, timer: null };
 
 // ---- The connection to the Python agent ------------------------------------------------
 
@@ -24,6 +26,7 @@ function connect() {
     const why = chrome.runtime.lastError?.message ?? 'the agent stopped';
     port = null;
     setStatus('not connected', 'bad');
+    if (watch.on) stopWatch('Stopped: the agent disconnected. Start it again.');
     if (/not found|forbidden/i.test(why)) {
       showProblem(`The Python agent isn't installed for this browser (${why}). In a terminal, in the week3 folder, run:<br><code>python3 host/install_host.py</code><br>then reload this panel.`);
     } else {
@@ -80,6 +83,11 @@ async function onMessage(msg) {
         render({ kind: 'saved', text: msg.why });
       }
       break;
+    case 'watch_result':
+      onWatchResult(msg);
+      break;
+    case 'watch_stopped':
+      break;
     case 'saved':
       render({ kind: 'saved', text: `Log exported: ${msg.paths.join(', ')}` });
       break;
@@ -128,13 +136,15 @@ const LABEL = {
   stopped: '⚠️ Stopped',
   error: '⚠️ Error',
   saved: '💾 Note',
+  watch: '⏱ Deadline watch (no LLM call)',
+  alert: '🚨 Deadline watch alert',
 };
 
 function render(step) {
   const chain = $('chain');
   chain.querySelector('.empty')?.remove();
   const el = document.createElement('div');
-  el.className = `step ${step.kind}`;
+  el.className = step.kind === 'alert' ? 'step watch alert' : `step ${step.kind}`;
   if (step.kind === 'llm_call') {
     el.textContent = `📨 LLM call ${step.n}: sending the whole history (${step.history_items} ${step.history_items === 1 ? 'item' : 'items'})… · see Request #${step.n} in the LLM console`;
   } else {
@@ -265,12 +275,92 @@ $('examples').addEventListener('change', () => {
 
 $('new-chat').addEventListener('click', () => {
   queue = [];
+  chrome.action.setBadgeText({ text: '' });
   send({ type: 'new_chat' });
   $('chain').innerHTML = '<p class="empty">New chat: the history is empty.</p>';
 });
 
 $('export').addEventListener('click', () => send({ type: 'export_log' }));
 $('open-console').addEventListener('click', () => openConsole());
+
+// ---- The deadline watch ----------------------------------------------------------------
+// Continuous monitoring. The Python host does each check (clinic_agent/watch.py) by reading the
+// clinic's open deadlines, with no LLM call. The timer lives here, so the watch runs while this
+// panel is open. When a clock crosses the alert line: a notification, a badge on the toolbar
+// icon, and the agent is asked what to do, as an ordinary run with every step shown.
+
+function startWatch() {
+  const hours = Number($('watch-hours').value);
+  const every = Math.max(10, Math.round(Number($('watch-every').value) || 30));
+  if (!(hours > 0)) {
+    $('watch-status').textContent = 'The alert line must be a number of hours above 0, e.g. 1.5.';
+    return;
+  }
+  watch.on = true;
+  $('watch-toggle').textContent = 'Stop watch';
+  $('watch-toggle').classList.add('on');
+  $('watch-hours').disabled = $('watch-every').disabled = true;
+  $('watch-status').className = 'hint';
+  $('watch-status').textContent = 'Starting: the first check…';
+  send({ type: 'watch_start', threshold_hours: hours });
+  watch.timer = setInterval(watchTick, every * 1000);
+}
+
+function watchTick() {
+  if (!port) return stopWatch('Stopped: the agent disconnected. Start it again.');
+  if (busy) {
+    $('watch-status').textContent = `${$('watch-status').textContent.replace(/ · skipped.*$/, '')} · skipped a check: the agent is busy`;
+    return;
+  }
+  send({ type: 'watch_check' });
+}
+
+function stopWatch(why = 'Off.') {
+  clearInterval(watch.timer);
+  const was = watch.on;
+  watch.on = false;
+  watch.timer = null;
+  $('watch-toggle').textContent = 'Start watch';
+  $('watch-toggle').classList.remove('on');
+  $('watch-hours').disabled = $('watch-every').disabled = false;
+  $('watch-status').className = 'hint';
+  $('watch-status').textContent = why;
+  chrome.action.setBadgeText({ text: '' });
+  if (was && port) port.postMessage({ type: 'watch_stop' });
+}
+
+function onWatchResult(r) {
+  if (!watch.on) return;
+  const status = $('watch-status');
+  if (!r.ok) {
+    status.className = 'hint alert';
+    status.textContent = `Check ${r.check ?? ''} failed: ${r.error}`;
+    if (r.check === 1 || r.stopped) render({ kind: 'watch', text: r.error });
+    if (r.stopped) stopWatch(`Stopped: ${r.error}`);
+    return;
+  }
+  const c = r.next;
+  const next = c ? `next: ${c.item} ${c.clock}, ${c.hours_left.toFixed(2)} h left` : 'no clock still running';
+  status.className = r.crossed.length ? 'hint alert' : 'hint';
+  status.textContent = `On · check ${r.check} at ${r.checked_at.slice(11, 19)} IST · ${r.clocks} open clocks (${r.overdue} overdue) · ${next}`;
+  if (r.check === 1) render({ kind: 'watch', text: r.summary });
+  if (!r.crossed.length) return;
+
+  render({ kind: 'alert', text: r.summary });
+  chrome.action.setBadgeText({ text: String(r.crossed.length) });
+  chrome.action.setBadgeBackgroundColor({ color: '#c8443b' });
+  chrome.notifications.create(`watch-${Date.now()}`, {
+    type: 'basic',
+    iconUrl: 'icons/watch-128.png',
+    title: 'Clinic deadline watch',
+    message: r.crossed.map((x) => `${x.item}: ${x.clock}, ${x.hours_left.toFixed(2)} h left`).join('\n'),
+    priority: 2,
+  });
+  if (busy) queue.push(r.question);
+  else ask(r.question);
+}
+
+$('watch-toggle').addEventListener('click', () => (watch.on ? stopWatch() : startWatch()));
 
 // ---- Settings --------------------------------------------------------------------------
 

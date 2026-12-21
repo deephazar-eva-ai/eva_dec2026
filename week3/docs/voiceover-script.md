@@ -90,7 +90,7 @@ Do the steps in [demo-script.md → Before recording](demo-script.md). In short:
 
 ---
 
-## Scene 4: Several tools, then a legal fact (≈ 60 s)
+## Scene 4: A clinic read, then a legal fact (≈ 80 s)
 
 **Do:** **New chat**, then **5. Rule 6 deep dive**.
 
@@ -101,13 +101,22 @@ Do the steps in [demo-script.md → Before recording](demo-script.md). In short:
 
 **Say:**
 > First it reads the clinic's Rule 6 security checklist: which controls are done, partly done, or not answered yet. Here's the call in the panel, here it is in the model's response, and here's the result going back to the model in the next request.
->
-> Look at the history count on each request: one, three, five. Every call sends the whole conversation again. The model has no memory between calls except what we send it.
 
 **Do:** point at the `dpdp_penalty_lookup` card.
 
 **Say:**
 > For "how serious", it doesn't guess a fine. The instructions say never to state a penalty without looking it up, so it calls `dpdp_penalty_lookup` and quotes the Act's Schedule.
+
+**Do:** in the console, scroll back to **Request #1** and point at its header ("1 history item"). Then **Request #2** ("3 history items (2 new)"), then **Request #3** ("5 history items (2 new)"). In Request #3, open the folded line "3 earlier items, sent again" to show the old turns really are in the request.
+
+**Say:**
+> Now look at what goes to the model each time. Request 1 sends just my question. The model asks for the security checklist.
+>
+> Request 2 sends my question again, plus the model's tool call and the checklist that came back: three items. The model asks for the penalty.
+>
+> Request 3 sends all three again, plus that tool call and its result: five items. Now it has everything, so it answers, and the loop stops.
+>
+> The model never remembers anything between calls. We send it the whole conversation every time.
 
 ---
 
@@ -142,6 +151,26 @@ Do the steps in [demo-script.md → Before recording](demo-script.md). In short:
 
 **Say:**
 > The report is saved on this computer only, in the Downloads folder. It never overwrites an older file, and nothing is sent anywhere except to the model.
+
+---
+
+## Scene 6b: Watching a deadline (≈ 60 s)
+
+**On screen:** the side panel, with the **⏱ Deadline watch** bar under the chat.
+
+**Do:** **New chat**. Set "every" to 15 s. Look at the status line after a first start, or use a value just below the demo's CERT-In clock: if it shows 1.49 h left, type 1.48. Press **Start watch**.
+
+**Say:**
+> The assignment's last idea is continuous monitoring. A language model can't do that: it only answers when asked. So the watching is plain code. Every fifteen seconds it reads the clinic's open requests and incidents, with no LLM call at all. You can see the console stays quiet.
+>
+> The first check lists what's already overdue, once, without an alert. Then it waits for a clock to cross the line: here, the CERT-In report for the lost laptop.
+
+**Do:** wait for the crossing: the notification, the red badge on the toolbar icon, and the 🚨 card.
+
+**Say:**
+> There it is. The CERT-In clock just went below the line. I get a notification, and the agent is asked what to do now. From here it's an ordinary agent run: it reads the incident, looks up the penalty, and gives me the exact due times, all visible in the panel and in the console.
+
+**Do:** when the answer is in, press **Stop watch**.
 
 ---
 
@@ -193,7 +222,7 @@ Do the steps in [demo-script.md → Before recording](demo-script.md). In short:
 **Do:** run `python3 -m pytest` in the terminal.
 
 **Say:**
-> And the tests: 595 of them. The deadline rules are tested against the clinic app's own fixtures. Every tool is tested, including every error. A privacy test checks that no clinic tool ever leaks contact details to the model. And the native messaging host is tested end to end.
+> And the tests: 610 of them. The deadline rules are tested against the clinic app's own fixtures. Every tool is tested, including every error. A privacy test checks that no clinic tool ever leaks contact details to the model. And the native messaging host is tested end to end.
 
 **Do:** wait for the green summary line.
 
