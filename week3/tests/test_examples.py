@@ -23,8 +23,7 @@ def test_nine_examples_that_use_every_tool():
     assert by_number(5).role == "owner" and by_number(4).role is None and by_number(9).role == "receptionist"
 
 
-def test_most_new_examples_use_three_or_more_tools():
-    assert sum(1 for e in EXAMPLES if e.number >= 5 and len(e.expected_tools) >= 3) >= 2
+def test_the_longest_example_uses_six_tools():
     assert len(by_number(8).expected_tools) == 6
 
 

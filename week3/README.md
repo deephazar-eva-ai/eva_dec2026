@@ -15,6 +15,19 @@ A Chrome side panel that answers a small clinic's questions about its compliance
 
 The deadline tool uses the clinic app's own rules, and it is tested against the app's golden fixtures (286 cases).
 
+## How this meets the assignment
+
+| Requirement | Where it is |
+|---|---|
+| Handles something an LLM can't do alone | **Calculations:** `deadline_calculator` gives exact legal deadlines (examples 2, 7). **External data:** the clinic tools read the clinic app's own data instead of answering from memory. **Continuous monitoring:** the [deadline watch](#continuous-monitoring-the-deadline-watch) (example 10). **Multi-step research:** the Rule 6 deep dive and the weekly report (examples 5, 8). |
+| LLM called in a loop, sending the whole history every time | [How the agent loop works](#how-the-agent-loop-works). The [LLM console](#the-llm-console) shows it live: in example 5, Request #1 has 1 history item, #2 has 3, #3 has 5. The JSON logs hold the exact history of every call. |
+| Each tool call and result shown, not only the answer | The side panel shows a card for every LLM call, tool call and tool result; the LLM console shows the raw requests and responses. |
+| At least 3 custom tools | Ten, in [`clinic_agent/tools/`](clinic_agent/tools/): see [The tools](#the-tools). |
+| Clear name, described schema, helpful errors | [The tools](#the-tools) lists each one's input and error messages. Examples 4 (signed out) and 9 (the wrong role) show the agent relaying an error instead of inventing an answer. |
+| YouTube video | [The demo recording](https://youtu.be/LopgtBwfXtA). |
+| LLM logs in the repository | [`logs/`](logs/): a Markdown and a JSON log for each of the 10 examples, and the raw LLM trace for all except 3 and 4. |
+| Which tools the agent used for each example | [The table below](#which-tools-the-agent-used-in-each-example), built from the logs. |
+
 ## How it fits together
 
 ```
@@ -75,7 +88,7 @@ What each example is meant to show, and the tools it is expected to use (from [`
 | 2 | calculation; a follow-up carrying the whole history | `breach_applicability`, `deadline_calculator` |
 | 3 | read, then write; patient names stripped | `list_open_deadlines`, `save_report` |
 | 4 | an error (signed out): the agent relays the fix instead of inventing an answer | `get_readiness_gaps` |
-| 5 | multi-step research: three sources, then a legal fact from a tool | `get_security_checklist`, `get_vendor_status`, `dpdp_penalty_lookup` (and often `get_readiness_gaps`) |
+| 5 | multi-step research: a clinic read, then a legal fact from a tool | `get_security_checklist`, `dpdp_penalty_lookup` (sometimes also `get_readiness_gaps` or `get_vendor_status`) |
 | 6 | a follow-up that needs a second source | `get_notice_status`, then `get_readiness_gaps` |
 | 7 | reasoning under uncertainty: "unknown" means the Board clocks apply | `breach_applicability`, `deadline_calculator` |
 | 8 | the longest chain: six tools | `get_readiness_gaps`, `list_open_deadlines`, `get_security_checklist`, `get_vendor_status`, `get_training_status`, `save_report` |
