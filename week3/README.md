@@ -2,6 +2,8 @@
 
 A Chrome side panel that answers a small clinic's questions about its compliance with India's data protection law (the DPDP Act and Rules). It is an agent: an LLM (Gemini directly, or any tool-calling model through OpenRouter) is called in a loop, and each call carries the whole conversation so far. In between, it uses **ten custom tools** to read the clinic app, calculate legal deadlines and look up legal facts. The panel shows every LLM call, tool call and tool result. A separate **LLM console** window shows the raw JSON of every request sent to the LLM and every response, live. A **deadline watch** monitors the clinic's legal clocks continuously and asks the agent what to do as soon as one crosses an alert line.
 
+**Demo video:** [watch the recording on YouTube](https://youtu.be/LopgtBwfXtA)
+
 **The agent is Python.** The loop, the LLM call, the tools, the deadline rules and the logs are all Python 3.11+, using only the standard library. Chrome only runs JavaScript inside an extension, so a thin JavaScript shell draws the panel and passes messages. It talks to the Python agent through Chrome's [native messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging): Chrome starts the Python program when the panel opens and stops it when the panel closes.
 
 **Why an LLM can't do this alone**
