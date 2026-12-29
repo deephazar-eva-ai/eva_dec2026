@@ -1,0 +1,17 @@
+{
+ "about": "Copied from the clinic app's golden rule fixtures (only the parts the deadline tool uses). Times are UTC; \"invalid\" is an invalid date.",
+ "deadlines": [
+  {"awareAt":"2027-01-20T04:30:00.000Z","want":{"certInDue":"2027-01-20T10:30:00.000Z","boardInitialDue":"2027-01-21T04:30:00.000Z","boardReportDue":"2027-01-23T04:30:00.000Z"}},
+  {"awareAt":"2027-01-22T18:29:59.999Z","want":{"certInDue":"2027-01-23T00:29:59.999Z","boardInitialDue":"2027-01-23T18:29:59.999Z","boardReportDue":"2027-01-25T18:29:59.999Z"}},
+  {"awareAt":"2027-01-22T18:30:00.000Z","want":{"certInDue":"2027-01-23T00:30:00.000Z","boardInitialDue":"2027-01-23T18:30:00.000Z","boardReportDue":"2027-01-25T18:30:00.000Z"}},
+  {"awareAt":"2027-01-23T04:30:00.000Z","want":{"certInDue":"2027-01-23T10:30:00.000Z","boardInitialDue":"2027-01-24T04:30:00.000Z","boardReportDue":"2027-01-26T04:30:00.000Z"}},
+  {"awareAt":"2027-01-23T18:30:00.000Z","want":{"certInDue":"2027-01-24T00:30:00.000Z","boardInitialDue":"2027-01-24T18:30:00.000Z","boardReportDue":"2027-01-26T18:30:00.000Z"}},
+  {"awareAt":"2027-01-24T12:00:00.000Z","want":{"certInDue":"2027-01-24T18:00:00.000Z","boardInitialDue":"2027-01-25T12:00:00.000Z","boardReportDue":"2027-01-27T12:00:00.000Z"}},
+  {"awareAt":"2027-01-24T18:29:59.999Z","want":{"certInDue":"2027-01-25T00:29:59.999Z","boardInitialDue":"2027-01-25T18:29:59.999Z","boardReportDue":"2027-01-27T18:29:59.999Z"}},
+  {"awareAt":"2027-01-24T18:30:00.000Z","want":{"certInDue":"2027-01-25T00:30:00.000Z","boardInitialDue":"2027-01-25T18:30:00.000Z","boardReportDue":"2027-01-27T18:30:00.000Z"}},
+  {"awareAt":"2027-02-26T20:00:00.000Z","want":{"certInDue":"2027-02-27T02:00:00.000Z","boardInitialDue":"2027-02-27T20:00:00.000Z","boardReportDue":"2027-03-01T20:00:00.000Z"}},
+  {"awareAt":"2027-12-31T18:29:59.999Z","want":{"certInDue":"2028-01-01T00:29:59.999Z","boardInitialDue":"2028-01-01T18:29:59.999Z","boardReportDue":"2028-01-03T18:29:59.999Z"}},
+  {"awareAt":"2027-12-31T18:30:00.000Z","want":{"certInDue":"2028-01-01T00:30:00.000Z","boardInitialDue":"2028-01-01T18:30:00.000Z","boardReportDue":"2028-01-03T18:30:00.000Z"}},
+  {"awareAt":"2028-02-28T19:00:00.500Z","want":{"certInDue":"2028-02-29T01:00:00.500Z","boardInitialDue":"2028-02-29T19:00:00.500Z","boardReportDue":"2028-03-02T19:00:00.500Z"}}
+ ]
+}

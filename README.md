@@ -1,5 +1,11 @@
 # eva_dec2026
 
+## Week 4
+
+[week4/README.md](week4/README.md): the Clinic Desk Agent. The week 3 agent is now the client of its own MCP server. It finds the exploited vulnerabilities in a clinic's software (live data), saves update tasks in a local file after asking for approval, and shows everything on an interactive Prefab dashboard. The README lists the tools and says how to run it.
+
+[week4/logs](week4/logs): the example runs with every LLM call, tool call and result. [week4/docs/test-output.txt](week4/docs/test-output.txt): the output of all tests. [week4/docs/demo-script.md](week4/docs/demo-script.md): what to show in the video.
+
 ## Week 3
 
 [week3/README.md](week3/README.md): the Clinic Compliance Agent. It's an agentic Chrome extension with a Python agent behind it, reached through native messaging. Gemini runs in a loop with ten custom tools, the side panel shows every tool call and result, and a separate LLM console window shows every raw request to Gemini and every response, live. The README also says which tools the agent used in each example.

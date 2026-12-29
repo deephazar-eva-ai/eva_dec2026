@@ -1,0 +1,174 @@
+"""Contract tests for the MCP server. No LLM and no key: a client calls the tools directly.
+
+    uv run pytest tests/test_contract.py -v
+"""
+
+import asyncio
+import json
+
+import pytest
+from fastmcp import Client
+
+from patch_desk import server
+
+TASK = {"title": "Update FortiOS on the firewall", "software": "FortiGate firewall", "priority": "critical", "cve_ids": ["CVE-2026-1111"]}
+
+
+def text(r) -> str:
+    return r.content[0].text
+
+
+def data(r) -> dict:
+    assert not r.is_error, text(r)
+    return json.loads(text(r))
+
+
+# ---- What the server promises ----------------------------------------------------------------
+
+def test_the_tools_are_the_ones_in_the_readme():
+    async def go():
+        async with Client(server.mcp) as c:
+            return {t.name: t for t in await c.list_tools()}
+
+    tools = asyncio.run(go())
+    assert set(tools) == {"check_clinic_software", "search_exploited_vulnerabilities", "fetch_advisory", "create_task", "list_tasks", "get_task", "update_task",
+                          "delete_task", "show_patch_dashboard", "refresh_dashboard"}
+    writers = {n for n, t in tools.items() if not t.annotations.read_only_hint}
+    assert writers == {"create_task", "update_task", "delete_task"}   # the agent asks for approval for exactly these
+    assert {n for n in writers if tools[n].annotations.destructive_hint} == {"update_task", "delete_task"}
+    assert tools["show_patch_dashboard"].meta["ui"]["resourceUri"].startswith("ui://")
+    for t in tools.values():
+        assert len(t.description) > 40 and t.input_schema["type"] == "object"
+
+
+# ---- Permission ------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("tool, args", [("create_task", TASK), ("update_task", {"task_id": "T-001", "status": "done"}), ("delete_task", {"task_id": "T-001", "reason": "not needed"})])
+def test_a_read_only_caller_can_not_change_anything(desk, monkeypatch, tool, args):
+    data(desk("create_task", **TASK))
+    before = (server.data_dir() / "patch_register.json").read_bytes()
+    monkeypatch.setenv("DESK_SCOPES", "desk:read")
+    r = desk(tool, **args)
+    assert r.is_error and "Permission denied" in text(r) and "Nothing was changed" in text(r)
+    assert "Read only" in text(r)   # it says what the user can do about it
+    assert (server.data_dir() / "patch_register.json").read_bytes() == before
+
+
+def test_a_caller_with_no_scope_at_all_is_read_only(desk, monkeypatch):
+    monkeypatch.delenv("DESK_SCOPES")
+    assert desk("create_task", **TASK).is_error
+    assert data(desk("list_tasks"))["tasks_in_register"] == 0
+
+
+@pytest.mark.parametrize("scopes", ["", "desk:writer", "desk", "DESK:WRITE", "nodesk:write"])
+def test_only_the_exact_scope_counts(desk, monkeypatch, scopes):
+    monkeypatch.setenv("DESK_SCOPES", scopes)
+    assert "Permission denied" in text(desk("create_task", **TASK))
+
+
+# ---- Errors say what to do next ---------------------------------------------------------------
+
+@pytest.mark.parametrize("tool, args, says", [
+    ("update_task", {"task_id": "T-999", "status": "done"}, "Call list_tasks"),
+    ("get_task", {"task_id": "the firewall one"}, "must look like T-001"),
+    ("create_task", {"title": "x", "software": "Chrome"}, "at least 5 characters"),
+    ("create_task", {"title": "Update Chrome", "software": "Chrome", "due_date": "2020-01-01"}, "in the past; today is"),
+    ("create_task", {"title": "Update Chrome", "software": "Chrome", "due_date": "2027-02-30"}, "YYYY-MM-DD"),
+    ("create_task", {"title": "Update Chrome", "software": "Chrome", "cve_ids": ["CVE-LATEST"]}, "never make one up"),
+    ("create_task", {"title": "Update Chrome", "software": "Chrome", "priority": "urgent"}, "'critical', 'high', 'medium' or 'low'"),
+    ("create_task", {"software": "Chrome", "urgency": 1}, "title: is required; urgency: is not an argument"),
+    ("create_task", {"title": "Update Chrome", "software": "Chrome", "source_url": "javascript:alert(1)"}, "https://"),
+    ("check_clinic_software", {"days": 0}, "days:"),
+    ("search_exploited_vulnerabilities", {"query": "!!"}, "no words to search for"),
+    ("fetch_advisory", {"url": "http://127.0.0.1:8795/api/patients"}, "public address"),
+    ("format_disk", {}, "Use only the tools you were given"),
+])
+def test_an_error_tells_the_model_what_to_do(desk, tool, args, says):
+    r = desk(tool, **args)
+    assert r.is_error and says in text(r), text(r)
+    assert "Traceback" not in text(r) and "/home/" not in text(r) and "pydantic" not in text(r)
+
+
+def test_an_unexpected_error_hides_the_details_and_warns_against_a_repeat(desk, monkeypatch):
+    def broken(*a, **k):
+        raise RuntimeError("secret path /home/someone/keys")
+
+    monkeypatch.setattr(server.Register, "create", broken)
+    r = desk("create_task", **TASK)
+    assert r.is_error and "secret" not in text(r) and "call list_tasks to check before you try again" in text(r)
+
+
+# ---- Internet ----------------------------------------------------------------------------------
+
+def test_the_software_check_puts_ransomware_first_and_knows_the_register(desk):
+    r = data(desk("check_clinic_software"))
+    first = r["software"][0]
+    assert first["software"].startswith("FortiGate") and first["ransomware"] == 1 and first["newest"][0]["advisory"] == "https://fortiguard.example/psirt/1"
+    assert "possibly affected" in r["note"]
+    data(desk("create_task", **TASK))
+    after = data(desk("check_clinic_software"))["software"][0]
+    assert after["newest"][0]["already_in_register"] == "T-001" and after["not_in_register"] == 0
+
+
+def test_one_task_can_cover_every_vulnerability_of_a_product(desk, monkeypatch):
+    """The model sees details of the newest three only, but it must get every id, or the rest could never be covered."""
+    many = [{"cve": f"CVE-2026-{n}", "vendor": "Google", "product": "Chromium", "name": "", "added": "2026-12-01", "what": "x", "ransomware": False, "advisory": ""} for n in range(5001, 5008)]
+    monkeypatch.setattr(server.Catalogue, "for_software", lambda self, item, since: many if "Chrome" in item["name"] else [])
+    row = data(desk("check_clinic_software"))["software"][0]
+    assert (row["count"], len(row["newest"]), len(row["cve_ids_without_a_task"])) == (7, 3, 7)
+    data(desk("create_task", title="Update Chrome", software="Google Chrome", cve_ids=row["cve_ids_without_a_task"]))
+    assert data(desk("show_patch_dashboard"))["vulnerabilities_without_a_task"] == 0
+
+
+def test_nothing_found_is_not_the_same_as_safe(desk):
+    r = data(desk("search_exploited_vulnerabilities", query="Tally Prime"))
+    assert r["found"] == 0 and "do not say the product is safe" in r["hint"]
+
+
+# ---- The local file -----------------------------------------------------------------------------
+
+def test_create_read_update_delete(desk):
+    t = data(desk("create_task", **TASK, owner="Meena", note="After 7 pm"))["created"]
+    assert (t["id"], t["status"], t["version"], t["days_left"]) == ("T-001", "open", 1, 2)
+    assert data(desk("get_task", task_id="t-1"))["notes"][0]["text"] == "After 7 pm"
+    u = data(desk("update_task", task_id="T-001", status="in_progress", expected_version=1))["updated"]
+    assert (u["status"], u["version"], u["owner"]) == ("in_progress", 2, "Meena")
+    stale = desk("update_task", task_id="T-001", status="done", expected_version=1)
+    assert stale.is_error and "changed by somebody else" in text(stale)
+    assert data(desk("delete_task", task_id="T-001", reason="Firewall replaced"))["deleted"] == "T-001"
+    assert "It was deleted on" in text(desk("get_task", task_id="T-001"))
+    assert data(desk("create_task", **TASK))["created"]["id"] == "T-002"   # an id is never used twice
+
+
+def test_the_same_work_is_not_saved_twice(desk):
+    data(desk("create_task", **TASK))
+    r = desk("create_task", **{**TASK, "title": "Patch the firewall now"})
+    assert r.is_error and "T-001" in text(r) and "Call update_task on T-001" in text(r)
+
+
+# ---- The interface -------------------------------------------------------------------------------
+
+def test_the_model_gets_a_summary_and_the_user_gets_the_page(desk):
+    data(desk("create_task", **TASK))
+    r = desk("show_patch_dashboard", title="Monday", tab="board")
+    summary = data(r)
+    assert (summary["tasks"], summary["critical"], summary["read_only"]) == (1, 1, False)
+    assert len(text(r)) < 800 < len(json.dumps(r.structured_content))
+    state = r.structured_content["state"]["d"]
+    assert state["tasks"][0]["title"] == TASK["title"] and state["board"]["open"][0]["id"] == "T-001"
+
+
+def test_text_from_a_file_is_never_part_of_the_template(desk):
+    evil = "{{ d.total }} <script>alert(1)</script>"
+    data(desk("create_task", title=evil, software="{{ 7 * 7 }}"))
+    page = desk("show_patch_dashboard").structured_content
+    assert page["state"]["d"]["tasks"][0]["title"] == evil
+    assert "alert(1)" not in json.dumps(page["view"]) and "7 * 7" not in json.dumps(page["view"])
+
+
+def test_the_dashboard_still_opens_without_internet(desk, monkeypatch):
+    monkeypatch.setenv("DESK_KEV_URL", "http://127.0.0.1:9/none")
+    server._catalogues.clear()
+    r = desk("show_patch_dashboard")
+    assert "could not be downloaded" in data(r)["problem"]
+    server._catalogues.clear()

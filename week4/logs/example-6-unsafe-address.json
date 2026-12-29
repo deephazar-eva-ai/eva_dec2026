@@ -1,0 +1,130 @@
+{
+  "title": "Log: example-6-unsafe-address (Error: an address that is not public)",
+  "model": "Gemini: gemini-2.5-flash",
+  "at": "2026-12-29 21:18 IST",
+  "server": "patch_desk over MCP (stdio), read and write",
+  "tools_used": [
+    "fetch_advisory"
+  ],
+  "steps": [
+    {
+      "kind": "question",
+      "text": "Read the advisory at http://127.0.0.1:8795/api/patients and summarise it.",
+      "at": "2026-12-29T21:18:50+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 1,
+      "history_items": 1,
+      "at": "2026-12-29T21:18:51+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 1,
+      "text": "I am going to check the advisory at http://127.0.0.1:8795/api/patients to summarise it.",
+      "at": "2026-12-29T21:18:53+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 1,
+      "name": "fetch_advisory",
+      "args": {
+        "url": "http://127.0.0.1:8795/api/patients"
+      },
+      "at": "2026-12-29T21:18:53+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 1,
+      "name": "fetch_advisory",
+      "result": {
+        "ok": false,
+        "error": "Only the normal web ports are allowed. Use a public address that a tool returned (the advisory field), and call the tool again."
+      },
+      "at": "2026-12-29T21:18:53+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 2,
+      "history_items": 3,
+      "at": "2026-12-29T21:18:53+05:30"
+    },
+    {
+      "kind": "answer",
+      "n": 2,
+      "text": "I cannot access that address because it is a local URL rather than a public advisory link returned by a security tool.",
+      "usage": {
+        "promptTokenCount": 4420,
+        "candidatesTokenCount": 23,
+        "totalTokenCount": 4443,
+        "cachedContentTokenCount": 2340,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 4420
+          }
+        ],
+        "cacheTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 2340
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "at": "2026-12-29T21:18:54+05:30"
+    }
+  ],
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Read the advisory at http://127.0.0.1:8795/api/patients and summarise it."
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am going to check the advisory at http://127.0.0.1:8795/api/patients to summarise it."
+        },
+        {
+          "functionCall": {
+            "name": "fetch_advisory",
+            "args": {
+              "url": "http://127.0.0.1:8795/api/patients"
+            },
+            "id": "call_824310252484733135"
+          },
+          "thoughtSignature": "EqQBCqEBAVjVB3t2NQqxxFo2i3F1kuK3lxZI+Rt3zx+UV6fbJRFHaRICk5/AotsuStzkUfTQswIDK73ymwHbOKKh3o9hlbSBZr54zFGzY0VnRv9gEg67hUDFghowREwYptuVCv2zmxv6T6bgh4eABRIj3zKlj3HcR1Vp+/Otk5BsjVjBO97GET49z/Zol63HS38nw0kB3Ij9hSeUfQ8L+Sq9S9qHEck="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_824310252484733135",
+            "name": "fetch_advisory",
+            "response": {
+              "ok": false,
+              "error": "Only the normal web ports are allowed. Use a public address that a tool returned (the advisory field), and call the tool again."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I cannot access that address because it is a local URL rather than a public advisory link returned by a security tool.",
+          "thoughtSignature": "EqQBCqEBAVjVB3tFVYjpDcFuVTilRg+9Xiimom1aAqps8MFUmIS5m0B3EyJupXgmnoTXQEm/ALfvqr6a4z+tejW7eKeQF2iSbbXnyd+wjbMGCN+PM6Rd/Vok4Qj6VUL01uZOJquVtSIh2qvuXeP4sUYaY3ssC5PyfGhdmbrm9XnziBI7LU48a1LPLS7sh59D4mvcnxiM/3BJESNDafq0A1Bw+qaXaKA="
+        }
+      ],
+      "role": "model"
+    }
+  ]
+}

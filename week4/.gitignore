@@ -1,0 +1,13 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.mp4
+# Written by host/install_host.py: it holds this computer's paths.
+host/clinic_desk_host
+# Your own API keys (copy .env.example to .env).
+.env
+.env.*
+!.env.example
+# Your own data: the register, the software list and the downloaded catalogue. Only the example is in the repository.
+data/*
+!data/clinic_software.example.json

@@ -1,0 +1,684 @@
+{
+  "title": "Log: example-5-life-of-a-task (Create, read, update, delete)",
+  "model": "Gemini: gemini-2.5-flash",
+  "at": "2026-12-29 21:16 IST",
+  "server": "patch_desk over MCP (stdio), read and write",
+  "tools_used": [
+    "create_task",
+    "update_task",
+    "get_task",
+    "delete_task",
+    "list_tasks"
+  ],
+  "steps": [
+    {
+      "kind": "question",
+      "text": "Create a low priority task: replace the old Wi-Fi router in the waiting room. The owner is Ravi.",
+      "at": "2026-12-29T21:15:02+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 1,
+      "history_items": 1,
+      "at": "2026-12-29T21:15:03+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 1,
+      "text": "I am going to create a low priority task in the patch register to replace the old waiting room Wi-rio router, assigning it to Ravi.",
+      "at": "2026-12-29T21:15:34+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 1,
+      "name": "create_task",
+      "args": {
+        "note": "Replace the old Wi-Fi router in the waiting room",
+        "due_date": "2027-03-29",
+        "title": "Replace the old Wi-Fi router in the waiting room",
+        "priority": "low",
+        "software": "Wi-Fi router (waiting room)",
+        "owner": "Ravi"
+      },
+      "at": "2026-12-29T21:15:34+05:30"
+    },
+    {
+      "kind": "approval",
+      "ok": true,
+      "text": "Approved: create_task",
+      "at": "2026-12-29T21:15:34+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 1,
+      "name": "create_task",
+      "result": {
+        "ok": true,
+        "data": {
+          "created": {
+            "id": "T-001",
+            "title": "Replace the old Wi-Fi router in the waiting room",
+            "software": "Wi-Fi router (waiting room)",
+            "cves": [],
+            "priority": "low",
+            "status": "open",
+            "owner": "Ravi",
+            "due_date": "2027-03-29",
+            "source_url": "",
+            "notes": [
+              {
+                "at": "2026-12-29T21:15:35+05:30",
+                "text": "Replace the old Wi-Fi router in the waiting room"
+              }
+            ],
+            "version": 1,
+            "created_at": "2026-12-29T21:15:35+05:30",
+            "updated_at": "2026-12-29T21:15:35+05:30",
+            "days_left": 90,
+            "overdue": false
+          }
+        }
+      },
+      "at": "2026-12-29T21:15:35+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 2,
+      "history_items": 3,
+      "at": "2026-12-29T21:15:35+05:30"
+    },
+    {
+      "kind": "answer",
+      "n": 2,
+      "text": "**Task Created (T-001)**\n- **Title:** Replace the old Wi-Fi router in the waiting room\n- **Software:** Wi-Fi router (waiting room)\n- **Priority:** Low\n- **Owner:** Ravi\n- **Due Date:** 29 Mar 2027\n- **Status:** Open",
+      "usage": {
+        "promptTokenCount": 4647,
+        "candidatesTokenCount": 72,
+        "totalTokenCount": 4719,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 4647
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "at": "2026-12-29T21:15:37+05:30"
+    },
+    {
+      "kind": "question",
+      "text": "Set that task to in progress and note that the new router was ordered. Then read it back to me.",
+      "at": "2026-12-29T21:15:37+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 1,
+      "history_items": 5,
+      "at": "2026-12-29T21:15:37+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 1,
+      "text": "I am going to update task T-001 to set its status to in progress and add a note that the new router has been ordered.",
+      "at": "2026-12-29T21:15:44+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 1,
+      "name": "update_task",
+      "args": {
+        "task_id": "T-001",
+        "note": "New router ordered",
+        "status": "in_progress"
+      },
+      "at": "2026-12-29T21:15:44+05:30"
+    },
+    {
+      "kind": "approval",
+      "ok": true,
+      "text": "Approved: update_task on T-001: Replace the old Wi-Fi router in the waiting room (low, open, owner Ravi, due 2027-03-29)",
+      "at": "2026-12-29T21:15:44+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 1,
+      "name": "update_task",
+      "result": {
+        "ok": true,
+        "data": {
+          "updated": {
+            "id": "T-001",
+            "title": "Replace the old Wi-Fi router in the waiting room",
+            "software": "Wi-Fi router (waiting room)",
+            "cves": [],
+            "priority": "low",
+            "status": "in_progress",
+            "owner": "Ravi",
+            "due_date": "2027-03-29",
+            "source_url": "",
+            "notes": [
+              {
+                "at": "2026-12-29T21:15:35+05:30",
+                "text": "Replace the old Wi-Fi router in the waiting room"
+              },
+              {
+                "at": "2026-12-29T21:15:44+05:30",
+                "text": "New router ordered"
+              }
+            ],
+            "version": 2,
+            "created_at": "2026-12-29T21:15:35+05:30",
+            "updated_at": "2026-12-29T21:15:44+05:30",
+            "days_left": 90,
+            "overdue": false
+          }
+        }
+      },
+      "at": "2026-12-29T21:15:44+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 2,
+      "history_items": 7,
+      "at": "2026-12-29T21:15:44+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 2,
+      "text": "I am going to read task T-001 in full to confirm the changes.",
+      "at": "2026-12-29T21:15:49+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 2,
+      "name": "get_task",
+      "args": {
+        "task_id": "T-001"
+      },
+      "at": "2026-12-29T21:15:49+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 2,
+      "name": "get_task",
+      "result": {
+        "ok": true,
+        "data": {
+          "id": "T-001",
+          "title": "Replace the old Wi-Fi router in the waiting room",
+          "software": "Wi-Fi router (waiting room)",
+          "cves": [],
+          "priority": "low",
+          "status": "in_progress",
+          "owner": "Ravi",
+          "due_date": "2027-03-29",
+          "source_url": "",
+          "notes": [
+            {
+              "at": "2026-12-29T21:15:35+05:30",
+              "text": "Replace the old Wi-Fi router in the waiting room"
+            },
+            {
+              "at": "2026-12-29T21:15:44+05:30",
+              "text": "New router ordered"
+            }
+          ],
+          "version": 2,
+          "created_at": "2026-12-29T21:15:35+05:30",
+          "updated_at": "2026-12-29T21:15:44+05:30",
+          "days_left": 90,
+          "overdue": false
+        }
+      },
+      "at": "2026-12-29T21:15:49+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 3,
+      "history_items": 9,
+      "at": "2026-12-29T21:15:49+05:30"
+    },
+    {
+      "kind": "answer",
+      "n": 3,
+      "text": "**Task T-001 Details:**\n- **Title:** Replace the old Wi-Fi router in the waiting room\n- **Software:** Wi-Fi router (waiting room)\n- **Status:** In progress\n- **Priority:** Low\n- **Owner:** Ravi\n- **Due Date:** 29 Mar 2027\n- **Notes:** \n  - Replace the old Wi-Fi router in the waiting room\n  - New router ordered",
+      "usage": {
+        "promptTokenCount": 5391,
+        "candidatesTokenCount": 98,
+        "totalTokenCount": 5489,
+        "cachedContentTokenCount": 3086,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 5391
+          }
+        ],
+        "cacheTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 3086
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "at": "2026-12-29T21:15:56+05:30"
+    },
+    {
+      "kind": "question",
+      "text": "We are not doing it after all: delete that task, the clinic is moving. Then list what is left.",
+      "at": "2026-12-29T21:15:56+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 1,
+      "history_items": 11,
+      "at": "2026-12-29T21:15:56+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 1,
+      "text": "I am going to delete task T-001 from the patch register because the clinic is moving.",
+      "at": "2026-12-29T21:16:03+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 1,
+      "name": "delete_task",
+      "args": {
+        "reason": "Clinic is moving",
+        "task_id": "T-001"
+      },
+      "at": "2026-12-29T21:16:03+05:30"
+    },
+    {
+      "kind": "approval",
+      "ok": true,
+      "text": "Approved: delete_task on T-001: Replace the old Wi-Fi router in the waiting room (low, in progress, owner Ravi, due 2027-03-29)",
+      "at": "2026-12-29T21:16:03+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 1,
+      "name": "delete_task",
+      "result": {
+        "ok": true,
+        "data": {
+          "deleted": "T-001",
+          "title": "Replace the old Wi-Fi router in the waiting room",
+          "note": "The history keeps the reason."
+        }
+      },
+      "at": "2026-12-29T21:16:03+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 2,
+      "history_items": 13,
+      "at": "2026-12-29T21:16:03+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 2,
+      "text": "I am going to list all remaining tasks in the patch register.",
+      "at": "2026-12-29T21:16:08+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 2,
+      "name": "list_tasks",
+      "args": {
+        "status": "not_done"
+      },
+      "at": "2026-12-29T21:16:08+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 2,
+      "name": "list_tasks",
+      "result": {
+        "ok": true,
+        "data": {
+          "tasks_in_register": 0,
+          "found": 0,
+          "tasks": [],
+          "hint": "The register is empty. Nothing has been saved yet."
+        }
+      },
+      "at": "2026-12-29T21:16:08+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 3,
+      "history_items": 15,
+      "at": "2026-12-29T21:16:08+05:30"
+    },
+    {
+      "kind": "answer",
+      "n": 3,
+      "text": "Task T-001 has been deleted. The patch register is now empty with no remaining open tasks.",
+      "usage": {
+        "promptTokenCount": 5692,
+        "candidatesTokenCount": 22,
+        "totalTokenCount": 5714,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 5692
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "at": "2026-12-29T21:16:40+05:30"
+    }
+  ],
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Create a low priority task: replace the old Wi-Fi router in the waiting room. The owner is Ravi."
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am going to create a low priority task in the patch register to replace the old waiting room Wi-rio router, assigning it to Ravi."
+        },
+        {
+          "functionCall": {
+            "name": "create_task",
+            "args": {
+              "note": "Replace the old Wi-Fi router in the waiting room",
+              "due_date": "2027-03-29",
+              "title": "Replace the old Wi-Fi router in the waiting room",
+              "priority": "low",
+              "software": "Wi-Fi router (waiting room)",
+              "owner": "Ravi"
+            },
+            "id": "call_4664879896574933119"
+          },
+          "thoughtSignature": "EqQBCqEBAVjVB3sFumrgrCzbe4xkgkK17Ek69KehsgwbM0GA4Ab6CnztJdOa8Q1Wm/eHqzzZEGiZ/O2qD5WHjAmqQ+TRwJyquj/BG0bJoTTTXpWK69oTaaC7bilrUU/B0uTHTCyDsH3AS/7Q9Okhv3YfOqplNo7Tr39IpXH1rlNTLuk+s2bvl6DiWAK5fNlo/smsNlDuQHuJADiuZHybOZIUAHY888A="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_4664879896574933119",
+            "name": "create_task",
+            "response": {
+              "ok": true,
+              "data": {
+                "created": {
+                  "id": "T-001",
+                  "title": "Replace the old Wi-Fi router in the waiting room",
+                  "software": "Wi-Fi router (waiting room)",
+                  "cves": [],
+                  "priority": "low",
+                  "status": "open",
+                  "owner": "Ravi",
+                  "due_date": "2027-03-29",
+                  "source_url": "",
+                  "notes": [
+                    {
+                      "at": "2026-12-29T21:15:35+05:30",
+                      "text": "Replace the old Wi-Fi router in the waiting room"
+                    }
+                  ],
+                  "version": 1,
+                  "created_at": "2026-12-29T21:15:35+05:30",
+                  "updated_at": "2026-12-29T21:15:35+05:30",
+                  "days_left": 90,
+                  "overdue": false
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "**Task Created (T-001)**\n- **Title:** Replace the old Wi-Fi router in the waiting room\n- **Software:** Wi-Fi router (waiting room)\n- **Priority:** Low\n- **Owner:** Ravi\n- **Due Date:** 29 Mar 2027\n- **Status:** Open",
+          "thoughtSignature": "EqQBCqEBAVjVB3tAhPa28HUaj156YCwPZ4woLOBdGQHh27EkF9G/6DZ4u6FPwHkIpoGSDLrhLquwheuQvcyTQ9PwW3JOKMv5QUg1GKbOQqLysj9w4E5+DxCev6QnXFMNmo9asQSU7P0HGS+zllDcBeM54RY0zJpSzthp0R60d2z3Gc2CLIOP63409fbolOtMak/EyZNt7MoV6rc2SPG5enrnuqQBapg="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Set that task to in progress and note that the new router was ordered. Then read it back to me."
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am going to update task T-001 to set its status to in progress and add a note that the new router has been ordered."
+        },
+        {
+          "functionCall": {
+            "name": "update_task",
+            "args": {
+              "task_id": "T-001",
+              "note": "New router ordered",
+              "status": "in_progress"
+            },
+            "id": "call_6015813229810690866"
+          },
+          "thoughtSignature": "EqQBCqEBAVjVB3txIHIguVNquZQkxlDYSoR8SvyxDgqozrJVA/mq4jGbzgZ4Tgu6oRtkj7vlpcqdu8qO3ZILFiddv4frRwZtXzqlBg8YS6MWGzA/Fh//rmF4rr3jtDYTyFvFOeHXwnp11n4mSqJYX9nOLLUzasgAAXiY+owisZTKSqmA6RGMdWMkZhEOJiHBWgmcugzUJkZICZGavEvbvMCS3st4U5E="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_6015813229810690866",
+            "name": "update_task",
+            "response": {
+              "ok": true,
+              "data": {
+                "updated": {
+                  "id": "T-001",
+                  "title": "Replace the old Wi-Fi router in the waiting room",
+                  "software": "Wi-Fi router (waiting room)",
+                  "cves": [],
+                  "priority": "low",
+                  "status": "in_progress",
+                  "owner": "Ravi",
+                  "due_date": "2027-03-29",
+                  "source_url": "",
+                  "notes": [
+                    {
+                      "at": "2026-12-29T21:15:35+05:30",
+                      "text": "Replace the old Wi-Fi router in the waiting room"
+                    },
+                    {
+                      "at": "2026-12-29T21:15:44+05:30",
+                      "text": "New router ordered"
+                    }
+                  ],
+                  "version": 2,
+                  "created_at": "2026-12-29T21:15:35+05:30",
+                  "updated_at": "2026-12-29T21:15:44+05:30",
+                  "days_left": 90,
+                  "overdue": false
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am going to read task T-001 in full to confirm the changes."
+        },
+        {
+          "functionCall": {
+            "name": "get_task",
+            "args": {
+              "task_id": "T-001"
+            },
+            "id": "call_7807114920054128616"
+          },
+          "thoughtSignature": "EqQBCqEBAVjVB3tA7AIii9zD7yJbzODSqd7Mlyj+4Iacq2PH+wVbuHtim4iuuhHU+k/ueZj2xwBDxqCdMvkP0LQzAYFkxcNVB3DZs2MVD7jInb9BOw2zaSsl4Op80HslMTIeXQCTXuFOZmz3dPw+zhLAcyJ32Iv+bb8l8yHtpA3ucSDzKYfNRKARAcpGZMnxrOREubVVaUn6atjL2iSr3xt3IzbQPqQ="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_7807114920054128616",
+            "name": "get_task",
+            "response": {
+              "ok": true,
+              "data": {
+                "id": "T-001",
+                "title": "Replace the old Wi-Fi router in the waiting room",
+                "software": "Wi-Fi router (waiting room)",
+                "cves": [],
+                "priority": "low",
+                "status": "in_progress",
+                "owner": "Ravi",
+                "due_date": "2027-03-29",
+                "source_url": "",
+                "notes": [
+                  {
+                    "at": "2026-12-29T21:15:35+05:30",
+                    "text": "Replace the old Wi-Fi router in the waiting room"
+                  },
+                  {
+                    "at": "2026-12-29T21:15:44+05:30",
+                    "text": "New router ordered"
+                  }
+                ],
+                "version": 2,
+                "created_at": "2026-12-29T21:15:35+05:30",
+                "updated_at": "2026-12-29T21:15:44+05:30",
+                "days_left": 90,
+                "overdue": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "**Task T-001 Details:**\n- **Title:** Replace the old Wi-Fi router in the waiting room\n- **Software:** Wi-Fi router (waiting room)\n- **Status:** In progress\n- **Priority:** Low\n- **Owner:** Ravi\n- **Due Date:** 29 Mar 2027\n- **Notes:** \n  - Replace the old Wi-Fi router in the waiting room\n  - New router ordered",
+          "thoughtSignature": "EqQBCqEBAVjVB3s3YpXN4mylfMMsvSDlxcg1mUkc1+wa22MipGMgcFtycly8cSzz7EEG2zewLDbhlJx74KEzJQUhbHm7YpzWxTaYomljJA2wAmjTDO/Wp3P9BH+iBHvvBFzFkCtFXrY88bSN3E5Iuf5zgD5MdT2sXzwRE1NC1JMhnZ5lnTZUUpWzLEm/Zv5qq0oUquaw0kYRS+r9w9xquY+qRgWtCn4="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "We are not doing it after all: delete that task, the clinic is moving. Then list what is left."
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am going to delete task T-001 from the patch register because the clinic is moving."
+        },
+        {
+          "functionCall": {
+            "name": "delete_task",
+            "args": {
+              "reason": "Clinic is moving",
+              "task_id": "T-001"
+            },
+            "id": "call_10962330457199421289"
+          },
+          "thoughtSignature": "EqMBCqABAVjVB3vYay/hh0ctI75CubIJYq18F8qUDUJx/z0BE1kaBcODqAgVDLVgMGZvcp/xOGKuLA8nywCeJluYH9/Ubi6QSpiEPP1wzp3HwsLej/+1FyywiaXsL4+4CUcmCA9kTqp4aYS9riKuDqmK5yrcD0wQ9kkIPFMNeTpmCExse20628rn9RPOS1VRkeznQoEThTtYEzCPYBKW520EZFCNiw=="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_10962330457199421289",
+            "name": "delete_task",
+            "response": {
+              "ok": true,
+              "data": {
+                "deleted": "T-001",
+                "title": "Replace the old Wi-Fi router in the waiting room",
+                "note": "The history keeps the reason."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am going to list all remaining tasks in the patch register."
+        },
+        {
+          "functionCall": {
+            "name": "list_tasks",
+            "args": {
+              "status": "not_done"
+            },
+            "id": "call_9369945354123264373"
+          },
+          "thoughtSignature": "EqMBCqABAVjVB3tVap6/p6tVjP9Shqe8b2eMROP4swNzzcElFZpuWFtpdL8lgckG4kc9nkC1/1o2lkoj1IfTSkhV8ElX9/yUc8Xx0duEAK7lqxeheKhHqxgg1MM0PvpOuBHas8J2uusYEqh70DCdG2eH8hEeGahHfwJD4uB9EYFquVnxQzzYYE9BFikdvLEJcOogtSWQFGl6BD0EvOfq6jf2d51W7Q=="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_9369945354123264373",
+            "name": "list_tasks",
+            "response": {
+              "ok": true,
+              "data": {
+                "tasks_in_register": 0,
+                "found": 0,
+                "tasks": [],
+                "hint": "The register is empty. Nothing has been saved yet."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "Task T-001 has been deleted. The patch register is now empty with no remaining open tasks.",
+          "thoughtSignature": "EqMBCqABAVjVB3utOq/8gzkUqiZEIOgb1hieVu0/7jy4DcbrQlzhRoAo2VQ8NDkGxfaewvpN8fvmR6+MrQNgZ3Aaq8S3C/ToAkcB8HCm8zQKfzfehw4WLUnjZla7v2XHKI1kDxNeSoUCKvmXIlzAGYrgwsuhowtHXQSvZRCn+9fg+Lk8ZbMtBddqduzmXjqT7PGk3ux/qj2/jGyjACKtTHvjnAEaDg=="
+        }
+      ],
+      "role": "model"
+    }
+  ]
+}

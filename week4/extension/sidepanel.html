@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Clinic Desk Agent</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Clinic Desk Agent <span id="status" class="status">connecting…</span></h1>
+      <div class="bar">
+        <button id="new-chat" type="button">New chat</button>
+        <button id="dashboard" type="button" title="Open the patch dashboard in a tab (no LLM call)">📊 Dashboard</button>
+        <button id="export" type="button">Export log</button>
+        <button id="open-console" type="button" title="The raw LLM requests and responses, live, in their own window">🖥 LLM console</button>
+        <button id="settings-toggle" type="button">Settings</button>
+      </div>
+      <label class="switch" title="The MCP server is started without desk:write, so it refuses every change"><input id="read-only" type="checkbox" /> Read only: the agent and the dashboard can't change anything</label>
+    </header>
+
+    <form id="settings" hidden>
+      <label>LLM provider
+        <select id="provider">
+          <option value="">As in week4/.env (LLM_PROVIDER)</option>
+          <option value="gemini">Gemini</option>
+          <option value="openrouter">OpenRouter</option>
+        </select>
+      </label>
+      <label>API key <input id="api-key" type="password" autocomplete="off" placeholder="leave empty to use the key in week4/.env" /></label>
+      <label>Model <input id="model" placeholder="leave empty for the model in week4/.env" /></label>
+      <label>Clinic app address <input id="clinic-url" placeholder="http://127.0.0.1:8795" /></label>
+      <p class="hint" id="key-hint">Keys normally live in week4/.env (GEMINI_API_KEY, OPENROUTER_API_KEY), which is never committed. A key typed here stays in this browser (chrome.storage.local) and wins over .env. The clinic app must be open and signed in, in a tab at this address.</p>
+      <button type="submit">Save</button>
+    </form>
+
+    <div id="host-problem" class="problem" hidden></div>
+
+    <main id="chain" aria-live="polite">
+      <p class="empty">Ask about the clinic's software, its patch register or its DPDP compliance. The agent asks you before it changes something. Every LLM call, tool call and tool result appears here; the raw requests and responses appear in the LLM console.</p>
+    </main>
+
+    <details class="watch-box"><summary>⏱ Deadline watch (week 3)</summary>
+    <section class="watch">
+      <span class="watch-label">Alert when a clock has less than
+        <input id="watch-hours" type="number" step="0.01" min="0.01" value="2" aria-label="Alert line, in hours" /> h left; check every
+        <input id="watch-every" type="number" step="1" min="10" value="30" aria-label="Seconds between checks" /> s</span>
+      <button id="watch-toggle" type="button">Start watch</button>
+      <span id="watch-status" class="hint">Off. Each check reads the clinic's deadlines without calling the LLM; only a crossing asks the agent.</span>
+    </section></details>
+
+    <section class="examples">
+      <select id="examples" aria-label="Run an example">
+        <option value="">Run an example…</option>
+      </select>
+      <span id="example-hint" class="hint"></span>
+    </section>
+
+    <form id="ask">
+      <textarea id="question" rows="3" placeholder="Ask a question…" required></textarea>
+      <button id="send" type="submit">Ask</button>
+      <button id="stop" type="button" hidden>Stop</button>
+    </form>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

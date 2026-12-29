@@ -1,0 +1,14 @@
+[project]
+name = "clinic-patch-desk"
+version = "1.0.0"
+description = "Week 4: an MCP server (internet, a local file, a Prefab dashboard) connected to the week 3 Chrome agent"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastmcp[apps]>=4.2,<5",
+    "mcp>=2.4,<3",
+    "prefab-ui>=0.22,<0.23",
+]
+
+[dependency-groups]
+dev = ["pytest>=9"]

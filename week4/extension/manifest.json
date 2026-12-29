@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Clinic Desk Agent",
+  "version": "1.0.0",
+  "description": "Week 4: the clinic agent with its own MCP server. It finds exploited vulnerabilities in the clinic's software, tracks the fixes, and shows a live dashboard.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxQkdddTe1gK/n+Sk/NGznyfliRc91wN390RByLaMQ3IWYrtLBvxSSQV99h56wxBha2RuRq7LxQgv0EGRu88cfED7+2iCGHKUyigpd6sKxjy/tc1Vypub8RYSxtrK3OJBxnfrgNZsGXR/BmtjUp8DeNkIiQEe3Q74LeqaCfg6h2zgPe86dELtogUcLpfFepHjNGc7pJklPsgkgwfvQm7kpIEShDE8GNUu/t9lwHKKqVQrH9uUWb48UJj1v24P0/NMO7L8xideW0kr/srFsUycRukqEKTOj7By7DoEDzw2kpfYMTtFT5g8q7AeO60lWSB/DLVadLhjaR+K9nV9kzHcRwIDAQAB",
+  "action": {
+    "default_title": "Open the Clinic Desk Agent"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "scripting",
+    "nativeMessaging",
+    "contextMenus",
+    "notifications"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ]
+}
