@@ -1,12 +1,12 @@
 {
-  "about": "The software and devices of the demo clinic (fictional). vendor and products use CISA's names: CISA files Chrome under Google Chromium.",
+  "about": "A starting list of common clinic software. Remove what the clinic doesn't have, and fill in where it is and who looks after it (owner). vendor and products use CISA's names: CISA files Chrome under Google Chromium.",
   "software": [
-    { "name": "Google Chrome", "vendor": "Google", "products": ["Chromium", "Chrome"], "where": "all 6 computers", "owner": "Ravi Kumar" },
-    { "name": "Microsoft Windows", "vendor": "Microsoft", "products": ["Windows"], "where": "4 desk computers", "owner": "Ravi Kumar" },
-    { "name": "Microsoft Office", "vendor": "Microsoft", "products": ["Office", "Word", "Excel", "Outlook"], "where": "front desk and accounts", "owner": "Lata Joshi" },
-    { "name": "Adobe Acrobat Reader", "vendor": "Adobe", "products": ["Acrobat"], "where": "front desk", "owner": "Lata Joshi" },
-    { "name": "FortiGate firewall", "vendor": "Fortinet", "products": ["FortiOS", "Multiple Products"], "where": "server room", "owner": "Ravi Kumar" },
-    { "name": "iPhones and iPads", "vendor": "Apple", "products": ["iOS", "iPadOS", "Multiple Products", "WebKit"], "where": "the doctors' phones, waiting-room tablet", "owner": "Dr Meera Rao" },
-    { "name": "WhatsApp Business", "vendor": "Meta Platforms", "products": ["WhatsApp"], "where": "front desk phone", "owner": "Priya Nair" }
+    { "name": "Google Chrome", "vendor": "Google", "products": ["Chromium", "Chrome"], "where": "computers", "owner": "" },
+    { "name": "Microsoft Windows", "vendor": "Microsoft", "products": ["Windows"], "where": "computers", "owner": "" },
+    { "name": "Microsoft Office", "vendor": "Microsoft", "products": ["Office", "Word", "Excel", "Outlook"], "where": "computers", "owner": "" },
+    { "name": "Adobe Acrobat Reader", "vendor": "Adobe", "products": ["Acrobat"], "where": "computers", "owner": "" },
+    { "name": "FortiGate firewall", "vendor": "Fortinet", "products": ["FortiOS", "Multiple Products"], "where": "the clinic's network", "owner": "" },
+    { "name": "iPhones and iPads", "vendor": "Apple", "products": ["iOS", "iPadOS", "Multiple Products", "WebKit"], "where": "phones and tablets", "owner": "" },
+    { "name": "WhatsApp Business", "vendor": "Meta Platforms", "products": ["WhatsApp"], "where": "phones", "owner": "" }
   ]
 }

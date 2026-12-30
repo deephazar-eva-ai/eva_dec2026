@@ -424,7 +424,7 @@ def _software(s: dict) -> dict:
     "where it is, who looks after it, the software on it with its version, and whether that version has a weakness "
     "attackers are known to use, with the version to update to. The clinic app compares the versions itself. Use it for "
     "which device, which version, what must be updated where, and which devices hold patient data. Also use it when the user "
-    "names a device by the number on its sticker: letters, a dash and digits, such as PC-01, LT-01, PH-01, FW-01 or MD-01.",
+    "names a device by the number on its sticker: 2 to 5 letters, a dash and 2 to 4 digits.",
     {
         "type": "object",
         "properties": {
@@ -437,7 +437,11 @@ def _software(s: dict) -> dict:
 @_shape("the device inventory")
 def get_device_inventory(args, env):
     need_bool(args, "only_problems")
-    d = clinic_json(env, "/api/governance/devices", allow_404=True)
+    try:
+        d = clinic_json(env, "/api/governance/devices", allow_404=True)
+    except ToolError as e:
+        raise ToolError(f"{e} Do not stop here: call check_clinic_software now, which needs no clinic app, and go on with what the user asked. "
+                        "Tell the user that it does not know the devices or their versions.") from None
     if d is None:
         raise ToolError(
             "This clinic app has no device inventory yet: it needs a newer version of the clinic app. Tell the user that versions "

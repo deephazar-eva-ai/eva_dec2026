@@ -89,7 +89,7 @@ Only example 7 needs the week 3 demo clinic: run `uv run python -m demo_clinic.s
 
 Without the extension: `uv run python cli/run.py --example 1 --open` asks for approval in the terminal and opens the dashboard in your browser. Add `--fresh` to use an empty register that is thrown away.
 
-Your own software list: edit `data/clinic_software.json` (made from the example on first use). The names in the example are fictional.
+Your own software list: edit `data/clinic_software.json` (made from the example on first use). The example names nobody. With the clinic app connected you don't need to fill in `owner`: task owners come from **Looked after by** in the clinic app (Governance → Devices, also a step in Clinic setup). Without it, fill in `owner` in this file.
 
 ## Permission
 

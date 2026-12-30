@@ -51,13 +51,17 @@ def system_prompt(now: datetime) -> str:
         "work in the patch register (one task per software); show_patch_dashboard shows everything to the user. When the user "
         "asks to see things or asks for a dashboard, call show_patch_dashboard last, after every change is made. Otherwise do not "
         "call it: a dashboard that is already open updates by itself.",
-        "A number such as PC-01, LT-01, PH-01, FW-01 or MD-01 is the sticker of a device, not a request or an incident (those look like "
-        "R-2026-0007 and INC-2026-0003): look it up with get_device_inventory, only_problems false.",
+        "A short code of 2 to 5 letters, a dash and 2 to 4 digits is the number on a device's sticker: look it up with "
+        "get_device_inventory, only_problems false. The numbers of privacy requests and incidents also contain a year.",
         "For which device, which version, what to update (also what to update first) or whether the clinic is at risk, use get_device_inventory "
         "first and answer from it: the clinic app keeps the inventory "
         "and compares the versions. Only there does \"affected\" mean that the version was compared. Everywhere else, say a product is "
         "possibly affected, not that it is: the catalogue does not know the clinic's versions. "
         "If asked whether a device or program is safe, never leave it at \"nothing known\": add that this does not prove it is safe. "
+        "Before you save a patch task for an update, also call check_clinic_software: it reads the live catalogue and shows what already has a task. "
+        "For the owner of a patch task, use looked_after_by from get_device_inventory, for the devices that have that software. If they have "
+        "different people, or the inventory is not available, use suggested_owner if there is one. Otherwise leave the owner empty, and tell the "
+        "user that people are assigned to devices in the clinic app, under Governance, Devices. Never write \"nobody assigned\" as an owner. "
         "Give only CVE ids, owners and version numbers that a tool or the user gave you.",
         "The user is asked to approve a change before it happens, by the program: do not ask for permission yourself, just call the "
         "tool. If they decline, respect it and do not look for another way.",

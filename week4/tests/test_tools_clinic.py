@@ -1,6 +1,7 @@
 """The seven clinic tools with a fake clinic: results, filters, and every error message."""
 
 import copy
+import json
 import re
 
 import pytest
@@ -132,7 +133,9 @@ def test_no_clinic_tab_is_passed_on(name):
         raise ToolError("The clinic app isn't open. Ask the user to open http://127.0.0.1:8795 in a browser tab and sign in.")
 
     r = run_tool(name, D.CALLS[name][0], FakeEnv(clinic_get=down))
-    assert r == {"ok": False, "error": "The clinic app isn't open. Ask the user to open http://127.0.0.1:8795 in a browser tab and sign in."}
+    assert r["ok"] is False and r["error"].startswith("The clinic app isn't open. Ask the user to open http://127.0.0.1:8795 in a browser tab and sign in.")
+    # Only the inventory has something to fall back on.
+    assert ("check_clinic_software" in r["error"]) == (name == "get_device_inventory")
 
 
 @pytest.mark.parametrize("name", sorted(D.CALLS))
@@ -231,11 +234,27 @@ def test_inventory_says_when_a_program_is_only_checked_roughly():
 def test_the_llm_is_told_what_a_sticker_number_is():
     from clinic_agent.agent import system_prompt
     from clinic_agent.tools import TOOLS
-    assert "PH-01" in next(t for t in TOOLS if t["name"] == "get_device_inventory")["description"]
-    assert "sticker of a device" in system_prompt(FakeEnv().now())
+    description = next(t for t in TOOLS if t["name"] == "get_device_inventory")["description"]
+    prompt = system_prompt(FakeEnv().now())
+    for text in (description, prompt):
+        assert "2 to 5 letters, a dash and 2 to 4 digits" in text   # the clinic app's rule for a sticker
+    # Any clinic's stickers must work: no particular device is named to the LLM.
+    assert not re.search(r"\b[A-Z]{2,5}-[0-9]{2,4}\b", prompt + json.dumps(TOOLS))
+
+
+def test_the_starter_software_list_names_no_person():
+    from pathlib import Path
+    items = json.loads((Path(__file__).parent.parent / "data" / "clinic_software.example.json").read_text())["software"]
+    assert items and all(i["owner"] == "" for i in items)
 
 
 def test_the_older_software_list_does_not_ask_to_be_used_first():
     from patch_desk.server import check_clinic_software
     text = getattr(check_clinic_software, "fn", check_clinic_software).__doc__
     assert "Use this first" not in text and "use get_device_inventory first" in text
+
+
+@pytest.mark.parametrize("status", [401, 403, 500])
+def test_without_the_clinic_app_the_agent_is_sent_to_the_software_list(status):
+    r = run("get_device_inventory", {"only_problems": True}, {DEV: (status, "{}")})
+    assert r["ok"] is False and "check_clinic_software now" in r["error"]

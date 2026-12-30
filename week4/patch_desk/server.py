@@ -172,6 +172,9 @@ def threats(days: int) -> list[dict]:
 
 MAYBE = "The catalogue does not say which versions the clinic has: \"possibly affected until updated\", not \"affected\"."
 
+OWNERS = ("This list does not say who looks after everything, nor which versions there are. If you have not called get_device_inventory yet and have that tool, "
+          "call it before create_task: it knows the most urgent devices, and who looks after them (looked_after_by). If it is not available, go on without an owner.")
+
 
 @mcp.tool(annotations=READS_WEB)
 def check_clinic_software(days: Annotated[int, Field(ge=1, le=3650, description="How many days back to look")] = 90) -> dict:
@@ -180,7 +183,8 @@ def check_clinic_software(days: Annotated[int, Field(ge=1, le=3650, description=
     and whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For "are we at risk?" or "what must we update?",
     use get_device_inventory first, if there is such a tool: it knows the devices and their versions."""
     rows = threats(days)
-    return {"days": days, "software_checked": len(rows), "with_exploited_vulnerabilities": sum(r["count"] > 0 for r in rows), "note": MAYBE,
+    owners = {} if all(r["suggested_owner"] for r in rows) else {"before_create_task": OWNERS}
+    return {"days": days, **owners, "software_checked": len(rows), "with_exploited_vulnerabilities": sum(r["count"] > 0 for r in rows), "note": MAYBE,
             "software": rows, "source": catalogue().source()}
 
 
@@ -216,7 +220,7 @@ def create_task(
     title: Annotated[str, Field(description="What must be done, such as 'Update FortiOS on the clinic firewall' (5 to 120 characters)")],
     software: Annotated[str, Field(description="The software or device, as check_clinic_software names it")],
     priority: Annotated[Priority, Field(description="critical: ransomware or fix within 2 days; high: a week; medium: a month; low: 3 months")] = "medium",
-    owner: Annotated[str, Field(description="Who will do it: the suggested_owner, or a name the user gave. Leave empty if unknown.")] = "",
+    owner: Annotated[str, Field(description="Who will do it: the person who looks after the device in the clinic app's inventory, the suggested_owner, or a name the user gave. Leave empty if unknown.")] = "",
     due_date: DueDate = None,
     cve_ids: CveIds = None,
     source_url: Annotated[str, Field(description="Where the information came from, such as the advisory")] = "",
