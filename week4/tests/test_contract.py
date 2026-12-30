@@ -110,6 +110,13 @@ def test_the_software_check_puts_ransomware_first_and_knows_the_register(desk):
     assert after["newest"][0]["already_in_register"] == "T-001" and after["not_in_register"] == 0
 
 
+def test_the_software_check_says_where_owners_come_from(desk, monkeypatch):
+    assert "get_device_inventory" in data(desk("check_clinic_software"))["before_create_task"]   # the starter list names nobody
+    items = [{**i, "owner": "Someone"} for i in server.software()]
+    monkeypatch.setattr(server, "software", lambda: items)
+    assert "before_create_task" not in data(desk("check_clinic_software"))
+
+
 def test_one_task_can_cover_every_vulnerability_of_a_product(desk, monkeypatch):
     """The model sees details of the newest three only, but it must get every id, or the rest could never be covered."""
     many = [{"cve": f"CVE-2026-{n}", "vendor": "Google", "product": "Chromium", "name": "", "added": "2026-12-01", "what": "x", "ransomware": False, "advisory": ""} for n in range(5001, 5008)]
