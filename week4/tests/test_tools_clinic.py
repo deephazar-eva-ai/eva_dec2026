@@ -214,3 +214,28 @@ def test_inventory_says_what_it_does_not_know(body, says):
 def test_inventory_in_an_older_clinic_app_points_to_the_software_list():
     r = run("get_device_inventory", {"only_problems": True}, {DEV: (404, "404 page not found")})
     assert r["ok"] is False and "check_clinic_software" in r["error"]
+
+
+def test_inventory_never_lets_nothing_known_read_as_safe():
+    pc = run("get_device_inventory", {"only_problems": False}, {DEV: D.DEVICES})["data"]["devices"][3]
+    assert pc["device"] == "PC-01" and "does not prove the device is safe" in pc["what_to_do"]
+    assert "check" not in pc["software"][0]   # in the app's product list: compared by version
+
+
+def test_inventory_says_when_a_program_is_only_checked_roughly():
+    body = {**D.DEVICES, "devices": [D._device("MD-01", "Ultrasound computer", "medical", "none", [D._program("Scan Viewer", "4.2")])]}
+    d = run("get_device_inventory", {"only_problems": False}, {DEV: body})["data"]
+    assert d["devices"][0]["software"][0]["check"].startswith("rough")
+
+
+def test_the_llm_is_told_what_a_sticker_number_is():
+    from clinic_agent.agent import system_prompt
+    from clinic_agent.tools import TOOLS
+    assert "PH-01" in next(t for t in TOOLS if t["name"] == "get_device_inventory")["description"]
+    assert "sticker of a device" in system_prompt(FakeEnv().now())
+
+
+def test_the_older_software_list_does_not_ask_to_be_used_first():
+    from patch_desk.server import check_clinic_software
+    text = getattr(check_clinic_software, "fn", check_clinic_software).__doc__
+    assert "Use this first" not in text and "use get_device_inventory first" in text

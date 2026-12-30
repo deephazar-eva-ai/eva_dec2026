@@ -175,9 +175,10 @@ MAYBE = "The catalogue does not say which versions the clinic has: \"possibly af
 
 @mcp.tool(annotations=READS_WEB)
 def check_clinic_software(days: Annotated[int, Field(ge=1, le=3650, description="How many days back to look")] = 90) -> dict:
-    """Check all the software and devices this clinic uses against the live CISA catalogue of vulnerabilities that attackers are exploiting.
+    """Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.
     Returns one entry per software, most urgent first, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)
-    and whether the register already covers it. Use this first for "are we at risk?" or "what must we update?"."""
+    and whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For "are we at risk?" or "what must we update?",
+    use get_device_inventory first, if there is such a tool: it knows the devices and their versions."""
     rows = threats(days)
     return {"days": days, "software_checked": len(rows), "with_exploited_vulnerabilities": sum(r["count"] > 0 for r in rows), "note": MAYBE,
             "software": rows, "source": catalogue().source()}

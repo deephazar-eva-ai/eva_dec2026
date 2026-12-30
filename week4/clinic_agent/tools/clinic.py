@@ -394,7 +394,7 @@ ATTENTION = {
     "check_version": "find out the version: it is unknown or could not be compared",
     "unsupported": "no longer supported by its maker",
     "not_checked": "not checked",
-    "none": "no exploited weakness known for these versions",
+    "none": "no exploited weakness is known for these versions. That does not prove the device is safe: say so",
 }
 MAX_CVES = 5       # per program and state; the count is always given
 MAX_DEVICES = 60
@@ -406,6 +406,8 @@ def _software(s: dict) -> dict:
     for f in s["findings"]:
         found[f["state"]].append(f)
     out = {"name": s["name"], "version": s["version"] or "not known"}
+    if s["product"] is None:
+        out["check"] = "rough: this program is not in the clinic app's product list, so its version could not be compared. Say so"
     if s.get("updateTo"):
         out["update_to_at_least"] = s["updateTo"]
     if s.get("supportEnded"):
@@ -421,7 +423,8 @@ def _software(s: dict) -> dict:
     "Reads the clinic's inventory of devices from the clinic app: each computer, phone, firewall, printer and so on, "
     "where it is, who looks after it, the software on it with its version, and whether that version has a weakness "
     "attackers are known to use, with the version to update to. The clinic app compares the versions itself. Use it for "
-    "which device, which version, what must be updated where, and which devices hold patient data.",
+    "which device, which version, what must be updated where, and which devices hold patient data. Also use it when the user "
+    "names a device by the number on its sticker: letters, a dash and digits, such as PC-01, LT-01, PH-01, FW-01 or MD-01.",
     {
         "type": "object",
         "properties": {

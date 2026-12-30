@@ -106,11 +106,11 @@ def _program(name, version, findings=(), **more):
 
 DEVICES = {
     "devices": [
-        _device("PC-01", "Front desk computer", "desktop", "none", [_program("Google Chrome", "143.0.1", [_finding("CVE-2026-0009", "accepted")])]),
+        _device("PC-01", "Front desk computer", "desktop", "none", [_program("Google Chrome", "143.0.1", product="chrome", findings=[_finding("CVE-2026-0009", "accepted")])]),
         _device("FW-01", "Firewall", "firewall", "update_now", [
             _program("Fortinet FortiGate (FortiOS)", "7.4.3", [_finding(f"CVE-2026-000{n}", ransomware=n == 7) for n in range(1, 8)], updateTo="7.4.8")],
             internetFacing=True, vendor={"id": "v-secret-1", "name": "Net Co"}, owner=None),
-        _device("PH-01", "Priya's own iPhone", "phone", "check_version", [_program("iOS", None, [_finding("CVE-2026-0020", "possibly_affected")])],
+        _device("PH-01", "Priya's own iPhone", "phone", "check_version", [_program("iOS", None, [_finding("CVE-2026-0020", "possibly_affected")], product="ios")],
                 ownership="staff_personal"),
         _device("PC-02", "Old laptop", "laptop", "none", [], status="lost"),
         _device("PC-03", "Broken laptop", "laptop", "not_checked", [], status="retired"),
