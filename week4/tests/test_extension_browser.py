@@ -28,7 +28,7 @@ def panel(tmp_path, host_env):
     try:
         assert c.send("Extensions.loadUnpacked", {"path": str(ROOT / "extension")})["id"] == ext
         page = c.open(f"chrome-extension://{ext}/sidepanel.html")
-        page.says("18 tools", timeout=30)
+        page.says("19 tools", timeout=30)
         yield page
     finally:
         c.close()
@@ -101,7 +101,7 @@ def test_decline_with_a_reason_then_read_only_then_stop(panel, fake_gemini):
     panel.says("Permission denied")
 
     panel.js("document.querySelector('#read-only').click()")
-    panel.wait("!document.querySelector('#status').innerText.includes('read only') && document.querySelector('#status').innerText.includes('18 tools')", timeout=30)
+    panel.wait("!document.querySelector('#status').innerText.includes('read only') && document.querySelector('#status').innerText.includes('19 tools')", timeout=30)
     fake_gemini.call("create_task", NEW)
     ask(panel, "Again")
     panel.says("The agent wants to save a new task", timeout=30)

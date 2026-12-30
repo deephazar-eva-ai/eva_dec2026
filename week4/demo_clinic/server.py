@@ -198,7 +198,40 @@ def build(started: datetime) -> dict:
             for sid, name, role, acked in staff
         ],
     }
-    return {"readiness": readiness, "cases": cases, "incidents": incidents, "security": security, "vendors": vendors,
+    def device(tag, name, kind, location, who, attention, programs, *, ownership="clinic", patient=True, internet=False):
+        return {
+            "id": secrets.token_hex(8), "assetTag": tag, "name": name, "kind": kind, "ownership": ownership, "maker": None, "model": None,
+            "serialNo": f"SN-DEMO-{tag}", "location": location, "owner": who, "vendor": None, "holdsPatientData": patient, "internetFacing": internet,
+            "status": "in_use", "confirmedAt": iso(ago(20 * DAY)), "confirmDue": False, "attention": attention, "software": programs,
+        }
+
+    def program(code, name, vendor, version, *findings, update_to=None):
+        return {
+            "id": secrets.token_hex(8), "product": code, "name": name, "vendor": vendor, "version": version,
+            "versionSeenAt": iso(ago(20 * DAY)) if version else None, "source": "manual", "updateTo": update_to,
+            "supportEnds": None, "supportEnded": False,
+            "findings": [
+                {"id": secrets.token_hex(8), "cve": cve, "state": state, "fixedIn": update_to, "ransomware": ransomware, "added": added, "what": what,
+                 "firstSeenAt": iso(ago(5 * DAY)), "acceptedReason": None, "acceptedUntil": None}
+                for cve, state, ransomware, added, what in findings
+            ],
+        }
+
+    # The CVEs are real; the devices are not. The real clinic app compares versions; the demo only repeats an answer.
+    devices = {
+        "devices": [
+            device("FW-01", "Firewall", "firewall", "Server room", contact, "update_now", [
+                program("fortios", "Fortinet FortiGate (FortiOS)", "Fortinet", "7.0.13",
+                        ("CVE-2024-21762", "affected", True, "2024-02-09", "Fortinet FortiOS out-of-bound write"), update_to="7.0.14")],
+                patient=False, internet=True),
+            device("PC-01", "Front desk computer", "desktop", "Front desk", contact, "none", [program("chrome", "Google Chrome", "Google", "143.0.7499.170")]),
+            device("PC-02", "Accounts computer", "desktop", "Accounts", contact, "check_version", [
+                program("winrar", "WinRAR", "RARLAB", None, ("CVE-2025-8088", "possibly_affected", False, "2025-08-12", "RARLAB WinRAR path traversal"))]),
+            device("PH-01", "Dr Rao's own iPhone", "phone", "With its owner", owner, "not_checked", [], ownership="staff_personal"),
+        ],
+        "lists": {"fetchedAt": iso(ago(3 * HOUR)), "old": False},
+    }
+    return {"devices": devices, "readiness": readiness, "cases": cases, "incidents": incidents, "security": security, "vendors": vendors,
             "notice_current": notice_current, "notice_readiness": notice_readiness, "training": training}
 
 
@@ -277,7 +310,7 @@ def make_server(port: int = 8795, host: str = "127.0.0.1", *, quiet: bool = Fals
 {who}
 <p>Read-only API used by the agent: <code>/api/governance/readiness</code>, <code>/api/rights-cases?status=open</code>,
 <code>/api/incidents</code>, <code>/api/governance/security</code>, <code>/api/governance/vendors</code>,
-<code>/api/privacy/notices/current</code>, <code>/api/privacy/notices/readiness</code>, <code>/api/governance/training</code>.</p>"""
+<code>/api/privacy/notices/current</code>, <code>/api/privacy/notices/readiness</code>, <code>/api/governance/training</code>, <code>/api/governance/devices</code>.</p>"""
 
         def do_GET(self):
             url = urlsplit(self.path)
@@ -315,6 +348,8 @@ def make_server(port: int = 8795, host: str = "127.0.0.1", *, quiet: bool = Fals
                 return self._send(200, data["notice_current"])
             if p == "/api/privacy/notices/readiness":
                 return self._send(200, data["notice_readiness"])
+            if p == "/api/governance/devices":
+                return self._send(200, data["devices"])
             if p == "/api/governance/training":
                 return self._send(200, data["training"])
             return self._send(404, {"error": "Not found."})

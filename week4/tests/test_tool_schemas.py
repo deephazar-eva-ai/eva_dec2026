@@ -12,8 +12,8 @@ NAMES = [t["name"] for t in TOOLS]
 ALLOWED_KEYS = {"type", "description", "enum", "properties", "required", "items", "format", "nullable", "minimum", "maximum"}
 
 
-def test_nine_clinic_tools_with_unique_names():
-    assert len(TOOLS) == 9   # save_report gave way to the patch register
+def test_ten_clinic_tools_with_unique_names():
+    assert len(TOOLS) == 10   # save_report gave way to the patch register
     assert len(set(NAMES)) == len(NAMES)
 
 
@@ -46,4 +46,4 @@ def test_declarations_serialise_as_gemini_function_declarations():
 
 def test_the_clinic_tools_are_known():
     assert CLINIC_TOOLS == {"get_readiness_gaps", "list_open_deadlines", "get_security_checklist", "get_vendor_status",
-                            "get_notice_status", "get_training_status"}
+                            "get_notice_status", "get_training_status", "get_device_inventory"}

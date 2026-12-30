@@ -5,7 +5,7 @@
 1. `cd week4 && uv sync && uv run python host/install_host.py`
 2. Load `week4/extension` in `chrome://extensions`, and pin it.
 3. Start with an empty register: move `data/patch_register.json` somewhere else if it exists.
-4. Open the side panel. It should say "connected … 18 tools". **Read only** is off.
+4. Open the side panel. It should say "connected … 19 tools". **Read only** is off.
 5. Close Settings, `.env` and anything else that shows a key.
 6. Run example 1 once as a rehearsal, then empty the register again.
 

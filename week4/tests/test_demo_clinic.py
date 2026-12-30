@@ -12,7 +12,8 @@ from clinic_agent.tools import CLINIC_TOOLS, run_tool
 from clinic_data import CALLS
 
 PATHS = ["/api/governance/readiness", "/api/rights-cases?status=open", "/api/incidents", "/api/governance/security",
-         "/api/governance/vendors", "/api/privacy/notices/current?lang=en", "/api/privacy/notices/readiness", "/api/governance/training"]
+         "/api/governance/vendors", "/api/privacy/notices/current?lang=en", "/api/privacy/notices/readiness", "/api/governance/training",
+         "/api/governance/devices"]
 
 
 def get(url, cookie=""):
@@ -68,7 +69,7 @@ def test_every_clinic_tool_works_against_it_and_leaks_nothing(demo_clinic, tmp_p
     assert r["ok"], r
     text = json.dumps(r, ensure_ascii=False)
     # The demo clinic's fictional patients, and the contact details it keeps for vendors and checklists.
-    for secret in ["Asha", "Kiran Sample", "Neel Testwala", "Farah", "+91", "patientId", "Sunil", "Nisha", "textbridge.example"]:
+    for secret in ["Asha", "Kiran Sample", "Neel Testwala", "Farah", "+91", "patientId", "Sunil", "Nisha", "textbridge.example", "SN-DEMO", "own iPhone"]:
         assert secret not in text, (name, secret)
 
 

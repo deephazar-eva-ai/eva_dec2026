@@ -49,6 +49,8 @@ More pictures: [threats](screenshots/threats.png), [board](screenshots/board.png
 
 The nine clinic tools of week 3 are still there, so one question can use both ([example 7](logs/example-7-rule-6.md)). `save_report` was removed: the register does that job.
 
+One was added since: `get_device_inventory` reads the clinic app's inventory of devices and software: which device has which version, and what must be updated where. The inventory is kept, and the versions are compared, in the clinic app (`dataprotection-onprem`); this agent only reads the result. [How it works](docs/softwarevulnerability/README.md).
+
 ## How it fits together
 
 ```
@@ -80,7 +82,7 @@ uv run python host/install_host.py       # lets Chrome start the Python agent
 If week 4 has no `.env`, the one of week 3 is used. Then, in Chrome:
 
 1. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select `week4/extension`.
-2. Click the extension's icon. The panel should say "connected … 18 tools".
+2. Click the extension's icon. The panel should say "connected … 19 tools".
 3. Choose example 1 under **Run an example…**, or type your own question.
 
 Only example 7 needs the week 3 demo clinic: run `uv run python -m demo_clinic.server`, open http://127.0.0.1:8795 and sign in as the owner.
@@ -126,7 +128,8 @@ No test needs an LLM, a key or the internet. The browser tests need Chrome: they
 
 ## Limits
 
-- The catalogue does not say which versions the clinic has, so a product is "possibly affected until updated". A product that is not in it is not proven safe.
+- `check_clinic_software` works from a list without versions, so a product is "possibly affected until updated". A product that is not in it is not proven safe.
+- `get_device_inventory` needs a clinic app with the device inventory, and is as good as what staff entered there. Its answer goes to the LLM: device numbers, names and places, staff names, versions and CVE ids; never serial numbers or what staff call their own phones.
 - Many vendor pages need JavaScript and can't be read by `fetch_advisory`. It then points to the NVD page of the same CVE.
 - The lock between programs needs Linux or macOS. The installer does not cover Windows.
 - The dashboard works while the side panel is open. When the panel is closed, the page says so.
