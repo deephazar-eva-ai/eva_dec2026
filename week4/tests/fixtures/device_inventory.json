@@ -1,0 +1,577 @@
+{
+ "about": "One made-up inventory, as GET /api/governance/devices gives it, and what get_device_inventory answers with only_problems false. MARK is in every field that must never come out. Made by go test ./internal/mcpserver -update.",
+ "inventory": {
+  "devices": [
+   {
+    "id": "MARK-device",
+    "assetTag": "FW-01",
+    "name": "Clinic firewall",
+    "kind": "firewall",
+    "ownership": "clinic",
+    "maker": "MARK maker",
+    "model": "MARK model",
+    "serialNo": "MARK serial",
+    "location": "Server room",
+    "owner": {
+     "id": "MARK-staff",
+     "name": "Asha Rao"
+    },
+    "vendor": {
+     "id": "MARK-vendor",
+     "name": "NetCare"
+    },
+    "holdsPatientData": false,
+    "internetFacing": true,
+    "status": "in_use",
+    "confirmedAt": "2026-12-20T04:30:00.000Z",
+    "confirmDue": false,
+    "attention": "update_now",
+    "software": [
+     {
+      "id": "MARK-software",
+      "product": "fortios",
+      "name": "FortiOS",
+      "vendor": "MARK maker",
+      "version": "7.4.7",
+      "versionSeenAt": null,
+      "source": "manual",
+      "updateTo": "7.4.10",
+      "supportEnds": null,
+      "supportEnded": false,
+      "findings": [
+       {
+        "id": "MARK-finding-0",
+        "cve": "CVE-2026-1000",
+        "state": "affected",
+        "fixedIn": "7.4.10",
+        "ransomware": true,
+        "added": "2026-12-01",
+        "what": "MARK what",
+        "firstSeenAt": "2026-12-02T04:30:00.000Z",
+        "acceptedReason": null,
+        "acceptedUntil": null
+       },
+       {
+        "id": "MARK-finding-1",
+        "cve": "CVE-2026-1001",
+        "state": "affected",
+        "fixedIn": "7.4.10",
+        "ransomware": false,
+        "added": "2026-12-01",
+        "what": "MARK what",
+        "firstSeenAt": "2026-12-02T04:30:00.000Z",
+        "acceptedReason": null,
+        "acceptedUntil": null
+       },
+       {
+        "id": "MARK-finding-2",
+        "cve": "CVE-2026-1002",
+        "state": "affected",
+        "fixedIn": "7.4.10",
+        "ransomware": false,
+        "added": "2026-12-01",
+        "what": "MARK what",
+        "firstSeenAt": "2026-12-02T04:30:00.000Z",
+        "acceptedReason": null,
+        "acceptedUntil": null
+       },
+       {
+        "id": "MARK-finding-3",
+        "cve": "CVE-2026-1003",
+        "state": "affected",
+        "fixedIn": "7.4.10",
+        "ransomware": false,
+        "added": "2026-12-01",
+        "what": "MARK what",
+        "firstSeenAt": "2026-12-02T04:30:00.000Z",
+        "acceptedReason": null,
+        "acceptedUntil": null
+       },
+       {
+        "id": "MARK-finding-4",
+        "cve": "CVE-2026-1004",
+        "state": "affected",
+        "fixedIn": "7.4.10",
+        "ransomware": false,
+        "added": "2026-12-01",
+        "what": "MARK what",
+        "firstSeenAt": "2026-12-02T04:30:00.000Z",
+        "acceptedReason": null,
+        "acceptedUntil": null
+       },
+       {
+        "id": "MARK-finding-5",
+        "cve": "CVE-2026-1005",
+        "state": "affected",
+        "fixedIn": "7.4.10",
+        "ransomware": false,
+        "added": "2026-12-01",
+        "what": "MARK what",
+        "firstSeenAt": "2026-12-02T04:30:00.000Z",
+        "acceptedReason": null,
+        "acceptedUntil": null
+       },
+       {
+        "id": "MARK-finding-9",
+        "cve": "CVE-2026-2000",
+        "state": "accepted",
+        "fixedIn": null,
+        "ransomware": false,
+        "added": "2026-12-01",
+        "what": "MARK what",
+        "firstSeenAt": "2026-12-02T04:30:00.000Z",
+        "acceptedReason": "MARK reason",
+        "acceptedUntil": "2027-03-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "MARK-device",
+    "assetTag": "PC-01",
+    "name": "Reception computer",
+    "kind": "desktop",
+    "ownership": "clinic",
+    "maker": "MARK maker",
+    "model": "MARK model",
+    "serialNo": "MARK serial",
+    "location": "Front desk",
+    "owner": null,
+    "vendor": null,
+    "holdsPatientData": true,
+    "internetFacing": false,
+    "status": "in_use",
+    "confirmedAt": "2026-12-20T04:30:00.000Z",
+    "confirmDue": false,
+    "attention": "check_version",
+    "software": [
+     {
+      "id": "MARK-software",
+      "product": "windows_10",
+      "name": "Windows 10",
+      "vendor": "MARK maker",
+      "version": null,
+      "versionSeenAt": null,
+      "source": "manual",
+      "updateTo": null,
+      "supportEnds": "2025-10-14",
+      "supportEnded": true,
+      "findings": [
+       {
+        "id": "MARK-finding-1",
+        "cve": "CVE-2026-3000",
+        "state": "possibly_affected",
+        "fixedIn": null,
+        "ransomware": false,
+        "added": "2026-12-01",
+        "what": "MARK what",
+        "firstSeenAt": "2026-12-02T04:30:00.000Z",
+        "acceptedReason": null,
+        "acceptedUntil": null
+       }
+      ]
+     },
+     {
+      "id": "MARK-software",
+      "product": null,
+      "name": "Tally",
+      "vendor": "MARK maker",
+      "version": "6.1",
+      "versionSeenAt": null,
+      "source": "manual",
+      "updateTo": null,
+      "supportEnds": null,
+      "supportEnded": false,
+      "findings": []
+     }
+    ]
+   },
+   {
+    "id": "MARK-device",
+    "assetTag": "PH-01",
+    "name": "MARK's phone",
+    "kind": "phone",
+    "ownership": "staff_personal",
+    "maker": "MARK maker",
+    "model": "MARK model",
+    "serialNo": "MARK serial",
+    "location": "With MARK",
+    "owner": {
+     "id": "MARK-staff",
+     "name": "MARK person"
+    },
+    "vendor": null,
+    "holdsPatientData": true,
+    "internetFacing": false,
+    "status": "in_use",
+    "confirmedAt": "2026-12-20T04:30:00.000Z",
+    "confirmDue": false,
+    "attention": "not_checked",
+    "software": []
+   },
+   {
+    "id": "MARK-device",
+    "assetTag": "LT-01",
+    "name": "Spare laptop",
+    "kind": "laptop",
+    "ownership": "clinic",
+    "maker": "MARK maker",
+    "model": "MARK model",
+    "serialNo": "MARK serial",
+    "location": "Front desk",
+    "owner": null,
+    "vendor": null,
+    "holdsPatientData": false,
+    "internetFacing": false,
+    "status": "lost",
+    "confirmedAt": "2026-12-20T04:30:00.000Z",
+    "confirmDue": false,
+    "attention": "none",
+    "software": [
+     {
+      "id": "MARK-software",
+      "product": "chrome",
+      "name": "Google Chrome",
+      "vendor": "MARK maker",
+      "version": "157.0.8103.60",
+      "versionSeenAt": null,
+      "source": "manual",
+      "updateTo": null,
+      "supportEnds": null,
+      "supportEnded": false,
+      "findings": []
+     }
+    ]
+   },
+   {
+    "id": "MARK-device",
+    "assetTag": "PR-01",
+    "name": "Printer",
+    "kind": "printer",
+    "ownership": "clinic",
+    "maker": "MARK maker",
+    "model": "MARK model",
+    "serialNo": "MARK serial",
+    "location": "Front desk",
+    "owner": null,
+    "vendor": null,
+    "holdsPatientData": false,
+    "internetFacing": false,
+    "status": "in_use",
+    "confirmedAt": "2026-12-20T04:30:00.000Z",
+    "confirmDue": false,
+    "attention": "none",
+    "software": [
+     {
+      "id": "MARK-software",
+      "product": "hp",
+      "name": "Printer firmware",
+      "vendor": "MARK maker",
+      "version": "2.1",
+      "versionSeenAt": null,
+      "source": "manual",
+      "updateTo": null,
+      "supportEnds": null,
+      "supportEnded": false,
+      "findings": []
+     }
+    ]
+   },
+   {
+    "id": "MARK-device",
+    "assetTag": "PC-09",
+    "name": "MARK old computer",
+    "kind": "desktop",
+    "ownership": "clinic",
+    "maker": "MARK maker",
+    "model": "MARK model",
+    "serialNo": "MARK serial",
+    "location": "Front desk",
+    "owner": null,
+    "vendor": null,
+    "holdsPatientData": false,
+    "internetFacing": false,
+    "status": "retired",
+    "confirmedAt": "2026-12-20T04:30:00.000Z",
+    "confirmDue": false,
+    "attention": "none",
+    "software": []
+   }
+  ],
+  "lists": {
+   "fetchedAt": "2026-12-30T04:30:00.000Z",
+   "old": true
+  }
+ },
+ "answer_with_names": {
+  "devices_checked": 5,
+  "counts": {
+   "check_version": 1,
+   "none": 2,
+   "not_checked": 1,
+   "update_now": 1
+  },
+  "vulnerability_lists_of": "2026-12-30T10:00:00+05:30",
+  "devices": [
+   {
+    "device": "LT-01",
+    "name": "Spare laptop",
+    "kind": "laptop",
+    "location": "Front desk",
+    "looked_after_by": "nobody assigned",
+    "holds_patient_data": false,
+    "reached_from_internet": false,
+    "status": "lost",
+    "what_to_do": "no exploited weakness is known for these versions. That does not prove the device is safe: say so",
+    "last_confirmed": "2026-12-20T10:00:00+05:30",
+    "must_be_confirmed_again": false,
+    "software": [
+     {
+      "name": "Google Chrome",
+      "version": "157.0.8103.60"
+     }
+    ]
+   },
+   {
+    "device": "FW-01",
+    "name": "Clinic firewall",
+    "kind": "firewall",
+    "location": "Server room",
+    "looked_after_by": "Asha Rao",
+    "maintained_by_vendor": "NetCare",
+    "holds_patient_data": false,
+    "reached_from_internet": true,
+    "status": "in_use",
+    "what_to_do": "update now: a weakness in this version is used for ransomware, and the device holds patient data or is reached from the internet",
+    "last_confirmed": "2026-12-20T10:00:00+05:30",
+    "must_be_confirmed_again": false,
+    "software": [
+     {
+      "name": "FortiOS",
+      "version": "7.4.7",
+      "update_to_at_least": "7.4.10",
+      "affected": {
+       "count": 6,
+       "cves": [
+        "CVE-2026-1000",
+        "CVE-2026-1001",
+        "CVE-2026-1002",
+        "CVE-2026-1003",
+        "CVE-2026-1004"
+       ],
+       "used_for_ransomware": true
+      },
+      "accepted": {
+       "count": 1,
+       "cves": [
+        "CVE-2026-2000"
+       ],
+       "used_for_ransomware": false
+      }
+     }
+    ]
+   },
+   {
+    "device": "PC-01",
+    "name": "Reception computer",
+    "kind": "desktop",
+    "location": "Front desk",
+    "looked_after_by": "nobody assigned",
+    "holds_patient_data": true,
+    "reached_from_internet": false,
+    "status": "in_use",
+    "what_to_do": "find out the version: it is unknown or could not be compared",
+    "last_confirmed": "2026-12-20T10:00:00+05:30",
+    "must_be_confirmed_again": false,
+    "software": [
+     {
+      "name": "Windows 10",
+      "version": "not known",
+      "support_ended_on": "2025-10-14",
+      "how_to_get_updates": "The free security updates have ended. This needs either the maker's paid extended updates or a move to Windows 11 (or a new computer, if this one cannot run it). Say both choices whenever you tell the user to update this program",
+      "possibly_affected": {
+       "count": 1,
+       "cves": [
+        "CVE-2026-3000"
+       ],
+       "used_for_ransomware": false
+      }
+     },
+     {
+      "name": "Tally",
+      "version": "6.1",
+      "check": "rough: this program is not in the clinic app's product list, so its version could not be compared. Say so"
+     }
+    ]
+   },
+   {
+    "device": "PH-01",
+    "name": "personal device of a staff member",
+    "kind": "phone",
+    "holds_patient_data": true,
+    "reached_from_internet": false,
+    "status": "in_use",
+    "what_to_do": "not checked",
+    "last_confirmed": "2026-12-20T10:00:00+05:30",
+    "must_be_confirmed_again": false,
+    "software": []
+   },
+   {
+    "device": "PR-01",
+    "name": "Printer",
+    "kind": "printer",
+    "location": "Front desk",
+    "looked_after_by": "nobody assigned",
+    "holds_patient_data": false,
+    "reached_from_internet": false,
+    "status": "in_use",
+    "what_to_do": "no exploited weakness is known for these versions. That does not prove the device is safe: say so",
+    "last_confirmed": "2026-12-20T10:00:00+05:30",
+    "must_be_confirmed_again": false,
+    "software": [
+     {
+      "name": "Printer firmware",
+      "version": "2.1"
+     }
+    ]
+   }
+  ],
+  "notes": [
+   "The public lists in the clinic app are old: newer weaknesses may be missing. Say so."
+  ]
+ },
+ "answer_without_names": {
+  "devices_checked": 5,
+  "counts": {
+   "check_version": 1,
+   "none": 2,
+   "not_checked": 1,
+   "update_now": 1
+  },
+  "vulnerability_lists_of": "2026-12-30T10:00:00+05:30",
+  "devices": [
+   {
+    "device": "LT-01",
+    "name": "Spare laptop",
+    "kind": "laptop",
+    "location": "Front desk",
+    "holds_patient_data": false,
+    "reached_from_internet": false,
+    "status": "lost",
+    "what_to_do": "no exploited weakness is known for these versions. That does not prove the device is safe: say so",
+    "last_confirmed": "2026-12-20T10:00:00+05:30",
+    "must_be_confirmed_again": false,
+    "software": [
+     {
+      "name": "Google Chrome",
+      "version": "157.0.8103.60"
+     }
+    ]
+   },
+   {
+    "device": "FW-01",
+    "name": "Clinic firewall",
+    "kind": "firewall",
+    "location": "Server room",
+    "holds_patient_data": false,
+    "reached_from_internet": true,
+    "status": "in_use",
+    "what_to_do": "update now: a weakness in this version is used for ransomware, and the device holds patient data or is reached from the internet",
+    "last_confirmed": "2026-12-20T10:00:00+05:30",
+    "must_be_confirmed_again": false,
+    "software": [
+     {
+      "name": "FortiOS",
+      "version": "7.4.7",
+      "update_to_at_least": "7.4.10",
+      "affected": {
+       "count": 6,
+       "cves": [
+        "CVE-2026-1000",
+        "CVE-2026-1001",
+        "CVE-2026-1002",
+        "CVE-2026-1003",
+        "CVE-2026-1004"
+       ],
+       "used_for_ransomware": true
+      },
+      "accepted": {
+       "count": 1,
+       "cves": [
+        "CVE-2026-2000"
+       ],
+       "used_for_ransomware": false
+      }
+     }
+    ]
+   },
+   {
+    "device": "PC-01",
+    "name": "Reception computer",
+    "kind": "desktop",
+    "location": "Front desk",
+    "holds_patient_data": true,
+    "reached_from_internet": false,
+    "status": "in_use",
+    "what_to_do": "find out the version: it is unknown or could not be compared",
+    "last_confirmed": "2026-12-20T10:00:00+05:30",
+    "must_be_confirmed_again": false,
+    "software": [
+     {
+      "name": "Windows 10",
+      "version": "not known",
+      "support_ended_on": "2025-10-14",
+      "how_to_get_updates": "The free security updates have ended. This needs either the maker's paid extended updates or a move to Windows 11 (or a new computer, if this one cannot run it). Say both choices whenever you tell the user to update this program",
+      "possibly_affected": {
+       "count": 1,
+       "cves": [
+        "CVE-2026-3000"
+       ],
+       "used_for_ransomware": false
+      }
+     },
+     {
+      "name": "Tally",
+      "version": "6.1",
+      "check": "rough: this program is not in the clinic app's product list, so its version could not be compared. Say so"
+     }
+    ]
+   },
+   {
+    "device": "PH-01",
+    "name": "personal device of a staff member",
+    "kind": "phone",
+    "holds_patient_data": true,
+    "reached_from_internet": false,
+    "status": "in_use",
+    "what_to_do": "not checked",
+    "last_confirmed": "2026-12-20T10:00:00+05:30",
+    "must_be_confirmed_again": false,
+    "software": []
+   },
+   {
+    "device": "PR-01",
+    "name": "Printer",
+    "kind": "printer",
+    "location": "Front desk",
+    "holds_patient_data": false,
+    "reached_from_internet": false,
+    "status": "in_use",
+    "what_to_do": "no exploited weakness is known for these versions. That does not prove the device is safe: say so",
+    "last_confirmed": "2026-12-20T10:00:00+05:30",
+    "must_be_confirmed_again": false,
+    "software": [
+     {
+      "name": "Printer firmware",
+      "version": "2.1"
+     }
+    ]
+   }
+  ],
+  "notes": [
+   "The public lists in the clinic app are old: newer weaknesses may be missing. Say so.",
+   "Who looks after each device, and which vendor maintains it, is not shared with this program. The clinic app shows it, under Governance, Devices."
+  ]
+ }
+}

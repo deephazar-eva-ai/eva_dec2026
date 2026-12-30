@@ -3,6 +3,7 @@
 import copy
 import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -277,3 +278,16 @@ def test_the_older_software_list_does_not_ask_to_be_used_first():
 def test_without_the_clinic_app_the_agent_is_sent_to_the_software_list(status):
     r = run("get_device_inventory", {"only_problems": True}, {DEV: (status, "{}")})
     assert r["ok"] is False and "check_clinic_software now" in r["error"]
+
+
+def test_inventory_and_the_clinic_apps_own_mcp_tool_answer_alike():
+    """tests/fixtures/device_inventory.json is a copy of the clinic app's example for /mcp. The two filters
+    differ only on a staff member's own phone: this tool still shows where it is and who looks after it."""
+    example = json.loads((Path(__file__).parent / "fixtures" / "device_inventory.json").read_text())
+    ours = run("get_device_inventory", {"only_problems": False}, {DEV: example["inventory"]})["data"]
+    for d in ours["devices"]:
+        if d["name"] == "personal device of a staff member":
+            del d["location"], d["looked_after_by"]
+        if d["maintained_by_vendor"] is None:   # the clinic app leaves out what it doesn't know
+            del d["maintained_by_vendor"]
+    assert ours == example["answer_with_names"]
