@@ -1,0 +1,267 @@
+{
+ "about": "Made-up answers of GET /api/governance/security and /api/governance/readiness, and what the MCP tools answer with only_open and only_gaps false. MARK is in fields that must never come out. Made by go test ./internal/mcpserver -run Example -update.",
+ "security": [
+  {
+   "control": "unique_logins",
+   "label": "Own logins",
+   "status": "done",
+   "evidenceRef": "MARK evidence",
+   "reviewedAt": "2026-01-01T00:00:00.000Z",
+   "nextReview": "2027-05-01",
+   "overdue": false
+  },
+  {
+   "control": "updates",
+   "label": "Automatic updates",
+   "status": "done",
+   "evidenceRef": "MARK evidence",
+   "reviewedAt": "2026-01-01T00:00:00.000Z",
+   "nextReview": "2026-07-01",
+   "overdue": true
+  },
+  {
+   "control": "antivirus",
+   "label": "Antivirus",
+   "status": "not_done",
+   "evidenceRef": "MARK evidence",
+   "reviewedAt": "2026-01-01T00:00:00.000Z",
+   "nextReview": "2027-05-01",
+   "overdue": false
+  },
+  {
+   "control": "device_encryption",
+   "label": "Laptops encrypted",
+   "status": "partial",
+   "evidenceRef": "MARK evidence",
+   "reviewedAt": "2026-01-01T00:00:00.000Z",
+   "nextReview": "2027-05-01",
+   "overdue": false
+  },
+  {
+   "control": "remote_wipe",
+   "label": "Remote wipe",
+   "status": null,
+   "evidenceRef": null,
+   "reviewedAt": null,
+   "nextReview": null,
+   "overdue": false
+  },
+  {
+   "control": "visitors",
+   "label": "Visitor register",
+   "status": "not_applicable",
+   "evidenceRef": "MARK evidence",
+   "reviewedAt": "2026-01-01T00:00:00.000Z",
+   "nextReview": "2027-05-01",
+   "overdue": false
+  }
+ ],
+ "security_answer": {
+  "controls_checked": 6,
+  "counts": {
+   "done": 2,
+   "not_answered": 1,
+   "not_applicable": 1,
+   "not_done": 1,
+   "partial": 1
+  },
+  "review_overdue": 1,
+  "controls": [
+   {
+    "control": "unique_logins",
+    "label": "Own logins",
+    "status": "done",
+    "next_review": "2027-05-01",
+    "review_overdue": false
+   },
+   {
+    "control": "updates",
+    "label": "Automatic updates",
+    "status": "done",
+    "next_review": "2026-07-01",
+    "review_overdue": true
+   },
+   {
+    "control": "antivirus",
+    "label": "Antivirus",
+    "status": "not_done",
+    "next_review": "2027-05-01",
+    "review_overdue": false
+   },
+   {
+    "control": "device_encryption",
+    "label": "Laptops encrypted",
+    "status": "partial",
+    "next_review": "2027-05-01",
+    "review_overdue": false
+   },
+   {
+    "control": "remote_wipe",
+    "label": "Remote wipe",
+    "status": "not answered",
+    "next_review": null,
+    "review_overdue": false
+   },
+   {
+    "control": "visitors",
+    "label": "Visitor register",
+    "status": "not_applicable",
+    "next_review": "2027-05-01",
+    "review_overdue": false
+   }
+  ]
+ },
+ "readiness": [
+  {
+   "rule": "rule3",
+   "label": "Rule 3: notice",
+   "owner": {
+    "id": "MARK-staff",
+    "name": "Asha Rao"
+   },
+   "ready": true,
+   "gaps": []
+  },
+  {
+   "rule": "rule6",
+   "label": "Rule 6: security",
+   "owner": {
+    "id": "MARK-staff",
+    "name": "Asha Rao"
+   },
+   "ready": false,
+   "gaps": [
+    "2 security control(s) not in place"
+   ]
+  },
+  {
+   "rule": "rule7",
+   "label": "Rule 7: breaches",
+   "owner": {
+    "id": "MARK-staff",
+    "name": "Asha Rao"
+   },
+   "ready": false,
+   "gaps": [
+    "Nobody has completed the privacy contact or incident-response training"
+   ]
+  },
+  {
+   "rule": "rule10",
+   "label": "Rule 10: children",
+   "owner": {
+    "id": "MARK-staff",
+    "name": "Asha Rao"
+   },
+   "ready": false,
+   "gaps": [
+    "3 child record(s) with a guardian not yet verified"
+   ]
+  },
+  {
+   "rule": "rule13",
+   "label": "Rule 13: significant data fiduciaries",
+   "owner": null,
+   "ready": false,
+   "gaps": [
+    "No owner assigned"
+   ]
+  }
+ ],
+ "readiness_answer_with_names": {
+  "rules_checked": 5,
+  "not_ready": 4,
+  "rules": [
+   {
+    "rule": "rule3",
+    "label": "Rule 3: notice",
+    "ready": true,
+    "gaps": [],
+    "owner": "Asha Rao"
+   },
+   {
+    "rule": "rule6",
+    "label": "Rule 6: security",
+    "ready": false,
+    "gaps": [
+     "2 security control(s) not in place"
+    ],
+    "owner": "Asha Rao"
+   },
+   {
+    "rule": "rule7",
+    "label": "Rule 7: breaches",
+    "ready": false,
+    "gaps": [
+     "Nobody has completed the privacy contact or incident-response training"
+    ],
+    "owner": "Asha Rao"
+   },
+   {
+    "rule": "rule10",
+    "label": "Rule 10: children",
+    "ready": false,
+    "gaps": [
+     "Some child record(s) with a guardian not yet verified"
+    ],
+    "owner": "Asha Rao"
+   },
+   {
+    "rule": "rule13",
+    "label": "Rule 13: significant data fiduciaries",
+    "ready": false,
+    "gaps": [
+     "No owner assigned"
+    ],
+    "owner": "nobody assigned"
+   }
+  ]
+ },
+ "readiness_answer_without_names": {
+  "rules_checked": 5,
+  "not_ready": 4,
+  "rules": [
+   {
+    "rule": "rule3",
+    "label": "Rule 3: notice",
+    "ready": true,
+    "gaps": []
+   },
+   {
+    "rule": "rule6",
+    "label": "Rule 6: security",
+    "ready": false,
+    "gaps": [
+     "2 security control(s) not in place"
+    ]
+   },
+   {
+    "rule": "rule7",
+    "label": "Rule 7: breaches",
+    "ready": false,
+    "gaps": [
+     "Nobody has completed the privacy contact or incident-response training"
+    ]
+   },
+   {
+    "rule": "rule10",
+    "label": "Rule 10: children",
+    "ready": false,
+    "gaps": [
+     "Some child record(s) with a guardian not yet verified"
+    ]
+   },
+   {
+    "rule": "rule13",
+    "label": "Rule 13: significant data fiduciaries",
+    "ready": false,
+    "gaps": [
+     "No owner assigned"
+    ]
+   }
+  ],
+  "notes": [
+   "Who owns each Rule, and which vendors the gaps are about, is not shared with this program. The clinic app shows it, under Governance."
+  ]
+ }
+}

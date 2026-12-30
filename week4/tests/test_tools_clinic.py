@@ -291,3 +291,16 @@ def test_inventory_and_the_clinic_apps_own_mcp_tool_answer_alike():
         if d["maintained_by_vendor"] is None:   # the clinic app leaves out what it doesn't know
             del d["maintained_by_vendor"]
     assert ours == example["answer_with_names"]
+
+
+def test_governance_tools_and_the_clinic_apps_own_mcp_tools_answer_alike():
+    """tests/fixtures/governance.json is a copy of the clinic app's example for /mcp. The answers differ only in
+    that /mcp gives no counts of patients' records."""
+    example = json.loads((Path(__file__).parent / "fixtures" / "governance.json").read_text())
+    ours = run("get_security_checklist", {"only_open": False}, {"/api/governance/security": example["security"]})["data"]
+    assert ours == example["security_answer"]
+    ours = run("get_readiness_gaps", {"only_gaps": False}, {"/api/governance/readiness": example["readiness"]})["data"]
+    for r in ours["rules"]:
+        if r["rule"] in ("rule8", "rule10", "rule11"):
+            r["gaps"] = [re.sub(r"^\d+ ", "Some ", g) for g in r["gaps"]]
+    assert ours == example["readiness_answer_with_names"]
