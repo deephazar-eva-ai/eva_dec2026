@@ -1,4 +1,4 @@
-"""The six clinic tools with a fake clinic: results, filters, and every error message."""
+"""The seven clinic tools with a fake clinic: results, filters, and every error message."""
 
 import copy
 import re
@@ -168,9 +168,49 @@ def test_a_list_where_an_object_is_expected_or_the_reverse(name):
     ("get_vendor_status", {}, "only_problems must be true or false"),
     ("get_notice_status", {"only_problems": None}, "only_problems must be true or false"),
     ("get_training_status", {}, "only_overdue must be true or false"),
+    ("get_device_inventory", {}, "only_problems must be true or false"),
 ])
 def test_bad_arguments_are_explained_before_any_request(name, args, message):
     env = FakeEnv()
     r = run_tool(name, args, env)
     assert r["ok"] is False and message in r["error"]
     assert env.requested == []
+
+
+# ---- the device inventory ------------------------------------------------------------------
+
+DEV = "/api/governance/devices"
+
+
+def test_inventory_most_urgent_first_without_retired_devices():
+    d = run("get_device_inventory", {"only_problems": False}, {DEV: D.DEVICES})["data"]
+    assert [x["device"] for x in d["devices"]] == ["PC-02", "FW-01", "PH-01", "PC-01"]   # the lost one comes first
+    assert d["devices_checked"] == 4 and d["counts"] == {"update_now": 1, "check_version": 1, "none": 2}
+    assert "notes" not in d
+    fw = d["devices"][1]
+    assert fw["looked_after_by"] == "nobody assigned" and fw["maintained_by_vendor"] == "Net Co"
+    assert fw["software"][0]["update_to_at_least"] == "7.4.8"
+    # Five CVEs are named, all are counted, and ransomware is not lost with the ones left out.
+    assert fw["software"][0]["affected"] == {"count": 7, "cves": [f"CVE-2026-000{n}" for n in range(1, 6)], "used_for_ransomware": True}
+    assert d["devices"][2]["software"][0]["version"] == "not known"
+    assert d["devices"][2]["name"] == "personal device of a staff member"
+
+
+def test_inventory_only_problems_leaves_out_what_is_fine():
+    d = run("get_device_inventory", {"only_problems": True}, {DEV: D.DEVICES})["data"]
+    assert [x["device"] for x in d["devices"]] == ["PC-02", "FW-01", "PH-01"]
+    assert d["devices_checked"] == 4
+
+
+@pytest.mark.parametrize("body, says", [
+    ({"devices": [], "lists": {"fetchedAt": "2026-12-19T01:00:00Z", "old": False}}, "inventory is empty"),
+    ({**D.DEVICES, "lists": {"fetchedAt": None, "old": True}}, "no version has been checked"),
+    ({**D.DEVICES, "lists": {"fetchedAt": "2026-12-01T01:00:00Z", "old": True}}, "lists in the clinic app are old"),
+])
+def test_inventory_says_what_it_does_not_know(body, says):
+    assert says in " ".join(run("get_device_inventory", {"only_problems": True}, {DEV: body})["data"]["notes"])
+
+
+def test_inventory_in_an_older_clinic_app_points_to_the_software_list():
+    r = run("get_device_inventory", {"only_problems": True}, {DEV: (404, "404 page not found")})
+    assert r["ok"] is False and "check_clinic_software" in r["error"]

@@ -142,7 +142,7 @@ def test_a_server_that_crashed(box):
 
 def test_a_server_that_can_not_start_leaves_the_clinic_tools(tmp_path):
     tools = AgentTools(McpToolbox(module="patch_desk.nothing", data_dir=tmp_path), Person())
-    assert len(tools.declarations()) == 9 and "did not start" in tools.problem
+    assert len(tools.declarations()) == 10 and "did not start" in tools.problem
     assert "did not start" in tools.run("list_tasks", {}, None)["error"]
 
 
@@ -157,7 +157,7 @@ def test_a_slow_server_is_given_up(tmp_path):
 def test_the_pages_own_tool_is_hidden_from_the_llm(box):
     tools = AgentTools(box, Person())
     names = [d["name"] for d in tools.declarations()]
-    assert len(names) == 18 and "refresh_dashboard" not in names
+    assert len(names) == 19 and "refresh_dashboard" not in names
     assert "There is no tool" in tools.run("refresh_dashboard", {}, None)["error"]
     with pytest.raises(ServerDown):
         box.call("no_such_tool")

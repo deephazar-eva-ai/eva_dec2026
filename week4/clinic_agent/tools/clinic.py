@@ -1,8 +1,8 @@
-"""The six tools that read the clinic app. GET requests only.
+"""The seven tools that read the clinic app. GET requests only.
 
 Each returns only what a compliance question needs. Patient names, patient ids, internal ids,
 contact details and free-text evidence references are dropped before anything reaches the LLM.
-Staff names appear only as the person responsible (readiness owners, training), as in the
+Staff names appear only as the person responsible (readiness owners, training, devices), as in the
 clinic app itself.
 """
 
@@ -383,3 +383,102 @@ def get_training_status(args, env):
             continue
         out.append({**s, "overdue_modules": overdue, "responsibilities_acknowledged": acked})
     return ok({"staff_checked": len(staff), "by_role": by_role, "staff": out})
+
+
+# ---- 7. Devices and software -------------------------------------------------------------
+
+# The clinic app decides these by comparing each version with the public lists; nothing is worked out here.
+ATTENTION = {
+    "update_now": "update now: a weakness in this version is used for ransomware, and the device holds patient data or is reached from the internet",
+    "update": "update: attackers use a weakness in this version",
+    "check_version": "find out the version: it is unknown or could not be compared",
+    "unsupported": "no longer supported by its maker",
+    "not_checked": "not checked",
+    "none": "no exploited weakness known for these versions",
+}
+MAX_CVES = 5       # per program and state; the count is always given
+MAX_DEVICES = 60
+
+
+def _software(s: dict) -> dict:
+    """One program: its version, what to do, and which CVEs. The CVEs that surely affect it come first."""
+    found: dict[str, list] = {"affected": [], "possibly_affected": [], "accepted": []}
+    for f in s["findings"]:
+        found[f["state"]].append(f)
+    out = {"name": s["name"], "version": s["version"] or "not known"}
+    if s.get("updateTo"):
+        out["update_to_at_least"] = s["updateTo"]
+    if s.get("supportEnded"):
+        out["support_ended_on"] = s["supportEnds"]
+    for state, fs in found.items():
+        if fs:
+            out[state] = {"count": len(fs), "cves": [f["cve"] for f in fs[:MAX_CVES]], "used_for_ransomware": any(f["ransomware"] for f in fs)}
+    return out
+
+
+@tool(
+    "get_device_inventory",
+    "Reads the clinic's inventory of devices from the clinic app: each computer, phone, firewall, printer and so on, "
+    "where it is, who looks after it, the software on it with its version, and whether that version has a weakness "
+    "attackers are known to use, with the version to update to. The clinic app compares the versions itself. Use it for "
+    "which device, which version, what must be updated where, and which devices hold patient data.",
+    {
+        "type": "object",
+        "properties": {
+            "only_problems": {"type": "boolean", "description": "true: return only devices that need something (an update, a version, a check, or lost). false: return every device in use, spare or lost."},
+        },
+        "required": ["only_problems"],
+    },
+    clinic=True,
+)
+@_shape("the device inventory")
+def get_device_inventory(args, env):
+    need_bool(args, "only_problems")
+    d = clinic_json(env, "/api/governance/devices", allow_404=True)
+    if d is None:
+        raise ToolError(
+            "This clinic app has no device inventory yet: it needs a newer version of the clinic app. Tell the user that versions "
+            "and devices are not known, and use check_clinic_software, which works from the clinic's software list instead."
+        )
+    lists = d["lists"]
+    current = [x for x in _list(d["devices"], "the device inventory") if x["status"] != "retired"]
+    order = list(ATTENTION)
+    current.sort(key=lambda x: (x["status"] != "lost", order.index(x["attention"]), x["assetTag"]))
+    shown = [x for x in current if not args["only_problems"] or x["attention"] != "none" or x["confirmDue"] or x["status"] == "lost"]
+    counts = {a: n for a in order if (n := sum(1 for x in current if x["attention"] == a))}
+    data: dict = {
+        "devices_checked": len(current),
+        "counts": counts,
+        "vulnerability_lists_of": _ist_or_none(lists["fetchedAt"]),
+        "devices": [
+            {
+                "device": x["assetTag"],
+                # What staff call their own phone is often their name. No serial number and no internal id either.
+                "name": "personal device of a staff member" if x["ownership"] == "staff_personal" else x["name"],
+                "kind": x["kind"],
+                "location": x["location"],
+                "looked_after_by": (x.get("owner") or {}).get("name") or "nobody assigned",
+                "maintained_by_vendor": (x.get("vendor") or {}).get("name"),
+                "holds_patient_data": x["holdsPatientData"],
+                "reached_from_internet": x["internetFacing"],
+                "status": x["status"],
+                "what_to_do": ATTENTION[x["attention"]],
+                "last_confirmed": _ist_or_none(x["confirmedAt"]),
+                "must_be_confirmed_again": x["confirmDue"],
+                "software": [_software(s) for s in x["software"]],
+            }
+            for x in shown[:MAX_DEVICES]
+        ],
+    }
+    notes = []
+    if not current:
+        notes.append("The inventory is empty: nobody has added a device yet. That does not mean the clinic is safe. Devices are added in the clinic app, under Governance, Devices.")
+    if not lists["fetchedAt"]:
+        notes.append("The clinic app has not downloaded the public lists yet, so no version has been checked.")
+    elif lists["old"]:
+        notes.append("The public lists in the clinic app are old: newer weaknesses may be missing. Say so.")
+    if len(shown) > MAX_DEVICES:
+        notes.append(f"Only the {MAX_DEVICES} most urgent of {len(shown)} devices are listed.")
+    if notes:
+        data["notes"] = notes
+    return ok(data)

@@ -3,7 +3,8 @@ must never come out of a tool."""
 
 # Anything here appearing in a tool's result is a leak.
 SENTINELS = ["Asha Demo-Patil", "p-secret-1", "c-secret-1", "i-secret-1", "+91 98765 43210", "asha@example.com",
-             "SENTINEL-NOTE", "v-secret-1", "DPA-SECRET-REF", "t-secret-1", "staff-secret-1"]
+             "SENTINEL-NOTE", "v-secret-1", "DPA-SECRET-REF", "t-secret-1", "staff-secret-1",
+             "d-secret-1", "sw-secret-1", "f-secret-1", "SERIAL-SECRET", "Priya's own iPhone"]
 
 READINESS = [
     {"rule": "rule3", "label": "Rule 3", "ready": False, "gaps": ["No notice in Marathi"], "owner": {"id": "staff-secret-1", "name": "Ravi"}},
@@ -84,6 +85,39 @@ TRAINING = {
     ],
 }
 
+
+def _finding(cve, state="affected", ransomware=False):
+    return {"id": "f-secret-1", "cve": cve, "state": state, "fixedIn": "7.4.8", "ransomware": ransomware, "added": "2026-12-01", "what": "A weakness",
+            "firstSeenAt": "2026-12-02T00:00:00Z", "acceptedReason": "SENTINEL-NOTE" if state == "accepted" else None,
+            "acceptedUntil": "2027-01-31" if state == "accepted" else None}
+
+
+def _device(tag, name, kind, attention, software, **more):
+    return {"id": "d-secret-1", "assetTag": tag, "name": name, "kind": kind, "ownership": "clinic", "maker": None, "model": None,
+            "serialNo": "SERIAL-SECRET", "location": "Front desk", "owner": {"id": "staff-secret-1", "name": "Ravi"}, "vendor": None,
+            "holdsPatientData": True, "internetFacing": False, "status": "in_use", "confirmedAt": "2026-12-10T05:00:00Z", "confirmDue": False,
+            "attention": attention, "software": software, **more}
+
+
+def _program(name, version, findings=(), **more):
+    return {"id": "sw-secret-1", "product": None, "name": name, "vendor": "Maker", "version": version, "versionSeenAt": None, "source": "manual",
+            "updateTo": None, "supportEnds": None, "supportEnded": False, "findings": list(findings), **more}
+
+
+DEVICES = {
+    "devices": [
+        _device("PC-01", "Front desk computer", "desktop", "none", [_program("Google Chrome", "143.0.1", [_finding("CVE-2026-0009", "accepted")])]),
+        _device("FW-01", "Firewall", "firewall", "update_now", [
+            _program("Fortinet FortiGate (FortiOS)", "7.4.3", [_finding(f"CVE-2026-000{n}", ransomware=n == 7) for n in range(1, 8)], updateTo="7.4.8")],
+            internetFacing=True, vendor={"id": "v-secret-1", "name": "Net Co"}, owner=None),
+        _device("PH-01", "Priya's own iPhone", "phone", "check_version", [_program("iOS", None, [_finding("CVE-2026-0020", "possibly_affected")])],
+                ownership="staff_personal"),
+        _device("PC-02", "Old laptop", "laptop", "none", [], status="lost"),
+        _device("PC-03", "Broken laptop", "laptop", "not_checked", [], status="retired"),
+    ],
+    "lists": {"fetchedAt": "2026-12-19T01:00:00Z", "old": False},
+}
+
 # Each clinic tool: the arguments to call it with, and the paths it reads.
 CALLS = {
     "get_readiness_gaps": ({"only_gaps": False}, {"/api/governance/readiness": READINESS}),
@@ -92,4 +126,5 @@ CALLS = {
     "get_vendor_status": ({"only_problems": False}, {"/api/governance/vendors": VENDORS}),
     "get_notice_status": ({"only_problems": False}, {"/api/privacy/notices/current?lang=en": NOTICE_CURRENT, "/api/privacy/notices/readiness": NOTICE_READINESS}),
     "get_training_status": ({"only_overdue": False}, {"/api/governance/training": TRAINING}),
+    "get_device_inventory": ({"only_problems": False}, {"/api/governance/devices": DEVICES}),
 }

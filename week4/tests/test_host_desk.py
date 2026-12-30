@@ -24,7 +24,7 @@ def hello(h, **k):
 
 
 def test_the_panel_is_asked_and_the_dashboard_is_opened(host, fake_gemini):
-    assert (hello(host)["tools"], host.p.poll()) == (18, None)
+    assert (hello(host)["tools"], host.p.poll()) == (19, None)
     fake_gemini.call("create_task", NEW)
     fake_gemini.call("show_patch_dashboard", {})
     fake_gemini.text("Done.")
