@@ -231,6 +231,25 @@ def test_inventory_says_when_a_program_is_only_checked_roughly():
     assert d["devices"][0]["software"][0]["check"].startswith("rough")
 
 
+@pytest.mark.parametrize("name, move_to", [
+    ("Windows 10 22H2", "Windows 11"),
+    ("Windows 11 23H2", "a newer version that is still supported"),
+])
+def test_inventory_says_what_an_update_takes_after_support_has_ended(name, move_to):
+    program = D._program(name, "10.0.1", product="windows", updateTo="10.0.2", supportEnds="2025-10-14", supportEnded=True)
+    body = {**D.DEVICES, "devices": [D._device("PC-09", "Accounts computer", "desktop", "update", [program])]}
+    s = run("get_device_inventory", {"only_problems": True}, {DEV: body})["data"]["devices"][0]["software"][0]
+    assert s["update_to_at_least"] == "10.0.2" and s["support_ended_on"] == "2025-10-14"
+    assert "paid extended updates" in s["how_to_get_updates"] and f"a move to {move_to}" in s["how_to_get_updates"]
+
+
+def test_inventory_speaks_of_paid_updates_only_after_support_has_ended():
+    program = D._program("Windows 11 25H2", "10.0.1", product="windows", updateTo="10.0.2", supportEnds="2027-10-12")
+    body = {**D.DEVICES, "devices": [D._device("PC-09", "Accounts computer", "desktop", "update", [program])]}
+    s = run("get_device_inventory", {"only_problems": True}, {DEV: body})["data"]["devices"][0]["software"][0]
+    assert "how_to_get_updates" not in s and "support_ended_on" not in s
+
+
 def test_the_llm_is_told_what_a_sticker_number_is():
     from clinic_agent.agent import system_prompt
     from clinic_agent.tools import TOOLS
