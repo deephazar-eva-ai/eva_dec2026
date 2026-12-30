@@ -51,9 +51,13 @@ def system_prompt(now: datetime) -> str:
         "work in the patch register (one task per software); show_patch_dashboard shows everything to the user. When the user "
         "asks to see things or asks for a dashboard, call show_patch_dashboard last, after every change is made. Otherwise do not "
         "call it: a dashboard that is already open updates by itself.",
-        "For which device, which version or what to update where, use get_device_inventory first: the clinic app keeps the inventory "
+        "A number such as PC-01, LT-01, PH-01, FW-01 or MD-01 is the sticker of a device, not a request or an incident (those look like "
+        "R-2026-0007 and INC-2026-0003): look it up with get_device_inventory, only_problems false.",
+        "For which device, which version, what to update (also what to update first) or whether the clinic is at risk, use get_device_inventory "
+        "first and answer from it: the clinic app keeps the inventory "
         "and compares the versions. Only there does \"affected\" mean that the version was compared. Everywhere else, say a product is "
-        "possibly affected, not that it is: the catalogue does not know the clinic's versions. No known weakness never means safe. "
+        "possibly affected, not that it is: the catalogue does not know the clinic's versions. "
+        "If asked whether a device or program is safe, never leave it at \"nothing known\": add that this does not prove it is safe. "
         "Give only CVE ids, owners and version numbers that a tool or the user gave you.",
         "The user is asked to approve a change before it happens, by the program: do not ask for permission yourself, just call the "
         "tool. If they decline, respect it and do not look for another way.",
