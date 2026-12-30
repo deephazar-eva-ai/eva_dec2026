@@ -400,6 +400,13 @@ MAX_CVES = 5       # per program and state; the count is always given
 MAX_DEVICES = 60
 
 
+def _after_support(name: str) -> str:
+    """What an update takes once the free ones have ended. Windows 10 has no newer version of its own to move to."""
+    newer = "Windows 11 (or a new computer, if this one cannot run it)" if name.startswith("Windows 10") else "a newer version that is still supported"
+    return (f"The free security updates have ended. This needs either the maker's paid extended updates or a move to {newer}. "
+            "Say both choices whenever you tell the user to update this program")
+
+
 def _software(s: dict) -> dict:
     """One program: its version, what to do, and which CVEs. The CVEs that surely affect it come first."""
     found: dict[str, list] = {"affected": [], "possibly_affected": [], "accepted": []}
@@ -412,6 +419,7 @@ def _software(s: dict) -> dict:
         out["update_to_at_least"] = s["updateTo"]
     if s.get("supportEnded"):
         out["support_ended_on"] = s["supportEnds"]
+        out["how_to_get_updates"] = _after_support(s["name"])
     for state, fs in found.items():
         if fs:
             out[state] = {"count": len(fs), "cves": [f["cve"] for f in fs[:MAX_CVES]], "used_for_ransomware": any(f["ransomware"] for f in fs)}
