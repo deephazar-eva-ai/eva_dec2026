@@ -24,6 +24,7 @@ from mcp.shared.exceptions import MCPError
 
 from . import tools as local
 from .addresses import Addresses
+from .facts import Facts
 from .rules import with_weekdays
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -272,15 +273,19 @@ class AgentTools:
         self._allow_new = False
         self.problem = ""
         self.addresses = Addresses()   # the web addresses this conversation may use
+        self.facts = Facts()           # what the clinic app said in this conversation
+        self._inventory_read = False
 
     def new_question(self, question: str) -> None:
         """"Allow all" lasts for one question. The addresses in it may be opened until the next chat."""
-        self.changed = self.page_shown = self._allow_new = False
+        self.changed = self.page_shown = self._allow_new = self._inventory_read = False
         self.addresses.from_user(question)
+        self.facts.from_user(question)
 
     def new_chat(self) -> None:
         """The conversation starts again from nothing."""
         self.addresses.clear()
+        self.facts.clear()
 
     def own_tools(self) -> list[dict]:
         """The tools in this process."""
@@ -335,7 +340,53 @@ class AgentTools:
 
     def run(self, name: str, args: dict | None, env) -> dict:
         """Never raises, except when the user stops the run or closes the panel."""
-        return with_weekdays(self._run(name, args, env))
+        out = self._run(name, args, env)
+        if out["ok"]:
+            self.facts.from_result(name, out["data"])
+            if name == "check_clinic_software":
+                out = self._most_urgent(out)
+        return with_weekdays(out)
+
+    def _read_inventory(self) -> None:
+        """Once for each question, and only over MCP: the tab may be closed or signed out, and then nothing is known."""
+        if self._inventory_read or not self.clinic:
+            return
+        self._inventory_read = True
+        if self._from_clinic("get_device_inventory"):
+            r = self.clinic.ask("get_device_inventory", {"only_problems": False})
+            if r["ok"]:
+                self.facts.from_result("get_device_inventory", r["data"])
+
+    def _most_urgent(self, out: dict) -> dict:
+        """The catalogue does not know the clinic's versions, so its order is not the clinic's. What the inventory is sure of goes on top."""
+        self._read_inventory()
+        rows = self.facts.update_first()
+        if not rows or not isinstance(out["data"], dict):
+            return out
+        try:
+            found = to_agent(self.mcp.call("list_tasks", {"status": "not_done"}))
+            tasks = found["data"]["tasks"] if found["ok"] else []
+        except ServerDown:
+            tasks = []
+        first = []
+        for r in rows:
+            saved = next((t["id"] for t in tasks if set(t["cves"]) & set(r["cves"])), None)
+            first.append({"software": r["software"], "devices": r["where"], "version_now": r["versions"], "update_to_at_least": r["to"], "cve_ids": r["cves"], "used_for_ransomware": r["ransomware"],
+                          **({"looked_after_by": r["owner"]} if r["owner"] != "Nobody" else {}), **({"already_in_register": saved} if saved else {})})
+        first.sort(key=lambda r: "already_in_register" in r)
+        return local.ok({"most_urgent": first[:5], "most_urgent_means": "The clinic app compared the versions: these devices have a weakness that attackers use. Each of these comes before "
+                         "everything in `software`, which is only possibly affected. The most urgent tasks start with those here that are not in the register.", **out["data"]})
+
+    def _owner(self, args: dict) -> tuple[dict, str]:
+        """(the arguments to use, what to tell the LLM). A new task gets an owner whom the user named, or who looks after what it is about."""
+        person = args.get("owner")
+        if not isinstance(person, str) or not person.strip() or self.facts.may_own(person, args):
+            return args, ""
+        self._read_inventory()
+        if self.facts.may_own(person, args):
+            return args, ""
+        return {**args, "owner": ""}, (f"{person.strip()[:60]} was left out as the owner: no tool says that they look after this, and the user did not name them. Say that this task has no owner yet. "
+                                       "The user can name one, or assign the device in the clinic app, under Governance, Devices.")
 
     def _run(self, name: str, args: dict | None, env) -> dict:
         if any(t["name"] == name for t in self.own_tools()):
@@ -356,6 +407,9 @@ class AgentTools:
                 args, refused = self.addresses.check(name, args)
                 if refused:
                     return local.fail(refused)
+            no_owner = ""
+            if name == "create_task" and not self.mcp.read_only:
+                args, no_owner = self._owner(args)
             # Read only: ask the server anyway, it refuses. Asking the person about it would be pointless.
             if not self.mcp.is_read(name) and not self.mcp.read_only:
                 refusal, version = self._ask_person(name, args)
@@ -369,6 +423,8 @@ class AgentTools:
         out = to_agent(result)
         if out["ok"]:
             self.addresses.from_result(name, out["data"])
+            if no_owner:
+                out = local.ok({**out["data"], "owner_left_empty": no_owner})
         if out["ok"] and not self.mcp.is_read(name):
             self.changed = True
         if out["ok"] and self.mcp.page_uri(name) and self.on_page:
