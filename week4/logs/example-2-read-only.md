@@ -1,7 +1,7 @@
 # Log: example-2-read-only (Permission: refused for a read-only caller)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 12:52 IST  
+Run at: 2026-12-31 16:52 IST  
 MCP server: patch_desk over MCP (stdio), read only; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-2-read-only.trace.jsonl](example-2-read-only.trace.jsonl)
 
@@ -15,7 +15,26 @@ Create a task to update Google Chrome on all PCs, high priority.
 
 ```json
 {
-  "query": "check_clinic_software search_exploited_vulnerabilities get_device_inventory create_task show_patch_dashboard"
+  "queries": "check_clinic_software get_device_inventory create_task"
+}
+```
+
+📦 **Tool result** (`search_tools`, error)
+
+```json
+{
+  "ok": false,
+  "error": "query must be a few words, or the names of tools."
+}
+```
+
+### LLM call 2 (sent the whole history: 3 items)
+
+🔧 **Tool call:** `search_tools`
+
+```json
+{
+  "query": "check_clinic_software get_device_inventory create_task"
 }
 ```
 
@@ -41,50 +60,6 @@ Create a task to update Google Chrome on all PCs, high priority.
               "type": "integer"
             }
           }
-        }
-      },
-      {
-        "name": "search_exploited_vulnerabilities",
-        "description": "Search the live CISA catalogue of vulnerabilities that attackers are exploiting, for any product, vendor or CVE id. Newest first.\nA product that is not found has no KNOWN EXPLOITED vulnerability; that does not prove it is safe.",
-        "input_schema": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "query": {
-              "description": "A product, a vendor or a CVE id, such as 'FortiOS' or 'CVE-2024-3400'",
-              "maxLength": 100,
-              "minLength": 2,
-              "type": "string"
-            },
-            "days": {
-              "anyOf": [
-                {
-                  "maximum": 3650,
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "description": "Only those added in the last N days. Leave empty for all years."
-            },
-            "ransomware_only": {
-              "default": false,
-              "description": "true: only those known to be used for ransomware",
-              "type": "boolean"
-            },
-            "limit": {
-              "default": 5,
-              "maximum": 20,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          "required": [
-            "query"
-          ]
         }
       },
       {
@@ -118,7 +93,7 @@ Create a task to update Google Chrome on all PCs, high priority.
                 }
               ],
               "default": null,
-              "description": "critical: ransomware or fix within 2 days; high: a week; medium: a month; low: 3 months. Leave empty to let the CVE ids decide: critical if one is used for ransomware, high if attackers use one, otherwise medium."
+              "description": "Days to fix: critical 2, high 7, medium 30, low 90. Leave empty to let the CVE ids decide: critical if one is used for ransomware, high if attackers use one, otherwise medium."
             },
             "owner": {
               "default": "",
@@ -170,35 +145,6 @@ Create a task to update Google Chrome on all PCs, high priority.
         }
       },
       {
-        "name": "show_patch_dashboard",
-        "description": "Show the user an interactive dashboard of the patch register and the live threats to the clinic's software. The user can change tasks on it.\nCall this after you have saved the tasks, so the dashboard includes them. You get a short summary; the user sees the full page.",
-        "input_schema": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "title": {
-              "default": "Clinic patch desk",
-              "description": "A short title for the page",
-              "maxLength": 80,
-              "type": "string"
-            },
-            "tab": {
-              "default": "overview",
-              "description": "Which part to open first. clinic: what the clinic app says to do first, and the devices that need an update",
-              "enum": [
-                "overview",
-                "clinic",
-                "board",
-                "tasks",
-                "threats",
-                "history"
-              ],
-              "type": "string"
-            }
-          }
-        }
-      },
-      {
         "name": "get_device_inventory",
         "description": "Reads the clinic's inventory of devices from the clinic app: each computer, phone, firewall, printer and so on, where it is, who looks after it, the software on it with its version, and whether that version has a weakness attackers are known to use, with the version to update to. The clinic app compares the versions itself. Use it for which device, which version, what must be updated where, and which devices hold patient data. Also use it when the user names a device by the number on its sticker: 2 to 5 letters, a dash and 2 to 4 digits.",
         "input_schema": {
@@ -219,12 +165,132 @@ Create a task to update Google Chrome on all PCs, high priority.
 }
 ```
 
-### LLM call 2 (sent the whole history: 3 items)
+### LLM call 3 (sent the whole history: 5 items)
+
+🔧 **Tool call:** `get_device_inventory`
+
+```json
+{
+  "only_problems": false
+}
+```
+
+📦 **Tool result** (`get_device_inventory`, ok)
+
+```json
+{
+  "ok": true,
+  "data": {
+    "devices_checked": 4,
+    "counts": {
+      "update_now": 1,
+      "check_version": 1,
+      "not_checked": 1,
+      "none": 1
+    },
+    "vulnerability_lists_of": "2026-12-31T13:51:00+05:30",
+    "devices": [
+      {
+        "device": "FW-01",
+        "name": "Firewall",
+        "kind": "firewall",
+        "location": "Server room",
+        "looked_after_by": "Ravi Kumar",
+        "maintained_by_vendor": null,
+        "holds_patient_data": false,
+        "reached_from_internet": true,
+        "status": "in_use",
+        "what_to_do": "update now: a weakness in this version is used for ransomware, and the device holds patient data or is reached from the internet",
+        "last_confirmed": "2026-12-11T16:51:00+05:30",
+        "must_be_confirmed_again": false,
+        "software": [
+          {
+            "name": "Fortinet FortiGate (FortiOS)",
+            "version": "7.0.13",
+            "update_to_at_least": "7.0.14",
+            "affected": {
+              "count": 1,
+              "cves": [
+                "CVE-2024-21762"
+              ],
+              "used_for_ransomware": true
+            }
+          }
+        ]
+      },
+      {
+        "device": "PC-02",
+        "name": "Accounts computer",
+        "kind": "desktop",
+        "location": "Accounts",
+        "looked_after_by": "Ravi Kumar",
+        "maintained_by_vendor": null,
+        "holds_patient_data": true,
+        "reached_from_internet": false,
+        "status": "in_use",
+        "what_to_do": "find out the version: it is unknown or could not be compared",
+        "last_confirmed": "2026-12-11T16:51:00+05:30",
+        "must_be_confirmed_again": false,
+        "software": [
+          {
+            "name": "WinRAR",
+            "version": "not known",
+            "possibly_affected": {
+              "count": 1,
+              "cves": [
+                "CVE-2025-8088"
+              ],
+              "used_for_ransomware": false
+            }
+          }
+        ]
+      },
+      {
+        "device": "PH-01",
+        "name": "personal device of a staff member",
+        "kind": "phone",
+        "maintained_by_vendor": null,
+        "holds_patient_data": true,
+        "reached_from_internet": false,
+        "status": "in_use",
+        "what_to_do": "not checked",
+        "last_confirmed": "2026-12-11T16:51:00+05:30",
+        "must_be_confirmed_again": false,
+        "software": []
+      },
+      {
+        "device": "PC-01",
+        "name": "Front desk computer",
+        "kind": "desktop",
+        "location": "Front desk",
+        "looked_after_by": "Ravi Kumar",
+        "maintained_by_vendor": null,
+        "holds_patient_data": true,
+        "reached_from_internet": false,
+        "status": "in_use",
+        "what_to_do": "no exploited weakness is known for these versions. That does not prove the device is safe: say so",
+        "last_confirmed": "2026-12-11T16:51:00+05:30",
+        "must_be_confirmed_again": false,
+        "software": [
+          {
+            "name": "Google Chrome",
+            "version": "143.0.7499.170"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### LLM call 4 (sent the whole history: 7 items)
 
 🔧 **Tool call:** `check_clinic_software`
 
 ```json
-{}
+{
+  "days": 90
+}
 ```
 
 📦 **Tool result** (`check_clinic_software`, ok)
@@ -433,144 +499,25 @@ Create a task to update Google Chrome on all PCs, high priority.
     ],
     "source": {
       "catalogue": "CISA Known Exploited Vulnerabilities",
-      "downloaded_at": "2026-12-31T07:22+00:00"
+      "downloaded_at": "2026-12-31T11:21+00:00"
     }
   }
 }
 ```
 
-### LLM call 3 (sent the whole history: 5 items)
-
-🔧 **Tool call:** `get_device_inventory`
-
-```json
-{
-  "only_problems": false
-}
-```
-
-📦 **Tool result** (`get_device_inventory`, ok)
-
-```json
-{
-  "ok": true,
-  "data": {
-    "devices_checked": 4,
-    "counts": {
-      "update_now": 1,
-      "check_version": 1,
-      "not_checked": 1,
-      "none": 1
-    },
-    "vulnerability_lists_of": "2026-12-31T09:52:00+05:30",
-    "devices": [
-      {
-        "device": "FW-01",
-        "name": "Firewall",
-        "kind": "firewall",
-        "location": "Server room",
-        "looked_after_by": "Ravi Kumar",
-        "maintained_by_vendor": null,
-        "holds_patient_data": false,
-        "reached_from_internet": true,
-        "status": "in_use",
-        "what_to_do": "update now: a weakness in this version is used for ransomware, and the device holds patient data or is reached from the internet",
-        "last_confirmed": "2026-12-11T12:52:00+05:30",
-        "must_be_confirmed_again": false,
-        "software": [
-          {
-            "name": "Fortinet FortiGate (FortiOS)",
-            "version": "7.0.13",
-            "update_to_at_least": "7.0.14",
-            "affected": {
-              "count": 1,
-              "cves": [
-                "CVE-2024-21762"
-              ],
-              "used_for_ransomware": true
-            }
-          }
-        ]
-      },
-      {
-        "device": "PC-02",
-        "name": "Accounts computer",
-        "kind": "desktop",
-        "location": "Accounts",
-        "looked_after_by": "Ravi Kumar",
-        "maintained_by_vendor": null,
-        "holds_patient_data": true,
-        "reached_from_internet": false,
-        "status": "in_use",
-        "what_to_do": "find out the version: it is unknown or could not be compared",
-        "last_confirmed": "2026-12-11T12:52:00+05:30",
-        "must_be_confirmed_again": false,
-        "software": [
-          {
-            "name": "WinRAR",
-            "version": "not known",
-            "possibly_affected": {
-              "count": 1,
-              "cves": [
-                "CVE-2025-8088"
-              ],
-              "used_for_ransomware": false
-            }
-          }
-        ]
-      },
-      {
-        "device": "PH-01",
-        "name": "personal device of a staff member",
-        "kind": "phone",
-        "maintained_by_vendor": null,
-        "holds_patient_data": true,
-        "reached_from_internet": false,
-        "status": "in_use",
-        "what_to_do": "not checked",
-        "last_confirmed": "2026-12-11T12:52:00+05:30",
-        "must_be_confirmed_again": false,
-        "software": []
-      },
-      {
-        "device": "PC-01",
-        "name": "Front desk computer",
-        "kind": "desktop",
-        "location": "Front desk",
-        "looked_after_by": "Ravi Kumar",
-        "maintained_by_vendor": null,
-        "holds_patient_data": true,
-        "reached_from_internet": false,
-        "status": "in_use",
-        "what_to_do": "no exploited weakness is known for these versions. That does not prove the device is safe: say so",
-        "last_confirmed": "2026-12-11T12:52:00+05:30",
-        "must_be_confirmed_again": false,
-        "software": [
-          {
-            "name": "Google Chrome",
-            "version": "143.0.7499.170"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-### LLM call 4 (sent the whole history: 7 items)
+### LLM call 5 (sent the whole history: 9 items)
 
 🔧 **Tool call:** `create_task`
 
 ```json
 {
+  "title": "Update Google Chrome on all PCs",
+  "software": "Google Chrome",
+  "priority": "high",
   "cve_ids": [
     "CVE-2024-3157",
     "CVE-2026-125350"
   ],
-  "note": "Update Google Chrome on all PCs to address exploited vulnerabilities.",
-  "title": "Update Google Chrome on all PCs",
-  "software": "Google Chrome",
-  "priority": "high",
   "owner": "Ravi Kumar"
 }
 ```
@@ -584,48 +531,8 @@ Create a task to update Google Chrome on all PCs, high priority.
 }
 ```
 
-### LLM call 5 (sent the whole history: 9 items)
-
-🔧 **Tool call:** `show_patch_dashboard`
-
-```json
-{
-  "title": "Clinic patch desk",
-  "tab": "overview"
-}
-```
-
-📊 **Dashboard:** The dashboard was shown to the user.
-
-📦 **Tool result** (`show_patch_dashboard`, ok)
-
-```json
-{
-  "ok": true,
-  "data": {
-    "shown": true,
-    "tasks": 2,
-    "not_done": 2,
-    "overdue": 0,
-    "critical": 1,
-    "vulnerabilities_without_a_task": 8,
-    "in_these_products": [
-      "Microsoft Windows",
-      "Google Chrome",
-      "WhatsApp Business",
-      "Microsoft Office",
-      "FortiGate firewall"
-    ],
-    "read_only": true,
-    "note": "The user can see the dashboard now. Do not repeat all of it: mention the most important point."
-  }
-}
-```
-
 ### LLM call 6 (sent the whole history: 11 items)
 
 ### ✅ Final answer
 
-The task to update Google Chrome on all PCs could not be created because this connection is currently set to **Read-only**. 
-
-You can turn off "Read only" in the side panel if you want this change to be saved.
+The connection is currently in "Read only" mode, so the patch task for Google Chrome could not be created. You can turn off "Read only" in the side panel if you want this change to go through.

@@ -1,7 +1,7 @@
 # Log: example-7-rule-6 (Week 3 and week 4 tools together)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 12:56 IST  
+Run at: 2026-12-31 16:54 IST  
 MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-7-rule-6.trace.jsonl](example-7-rule-6.trace.jsonl)
 
@@ -15,26 +15,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
 
 ```json
 {
-  "queries": "get_security_checklist check_clinic_software search_exploited_vulnerabilities dpdp_penalty_lookup show_patch_dashboard get_next_actions"
-}
-```
-
-📦 **Tool result** (`search_tools`, error)
-
-```json
-{
-  "ok": false,
-  "error": "query must be a few words, or the names of tools."
-}
-```
-
-### LLM call 2 (sent the whole history: 3 items)
-
-🔧 **Tool call:** `search_tools`
-
-```json
-{
-  "query": "get_security_checklist check_clinic_software search_exploited_vulnerabilities dpdp_penalty_lookup show_patch_dashboard get_next_actions"
+  "query": "get_security_checklist check_clinic_software search_exploited_vulnerabilities dpdp_penalty_lookup show_patch_dashboard"
 }
 ```
 
@@ -161,27 +142,6 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
         }
       },
       {
-        "name": "get_next_actions",
-        "description": "Reads from the clinic app what the clinic should fix first: one ordered list from incident reports, privacy requests, devices, vendors, training, the security checklist and backups, each with why, how, and by when. The clinic app decides the order by fixed rules: keep it. Use it first for broad questions, such as what to do next, what is urgent or what is overdue. An empty list means only that these checks found nothing, not that the clinic is safe or compliant.",
-        "input_schema": {
-          "type": "object",
-          "required": [
-            "level"
-          ],
-          "properties": {
-            "level": {
-              "type": "string",
-              "enum": [
-                "now",
-                "this_week",
-                "all"
-              ],
-              "description": "now: only what is needed now. this_week: that and what is needed this week. all: that and what is needed this month."
-            }
-          }
-        }
-      },
-      {
         "name": "get_security_checklist",
         "description": "Reads the clinic's Rule 6 security safeguards checklist from the clinic app: each control (two-step sign-in, device encryption, backups, paper records, staff phishing awareness, and so on), whether it is done, partly done, not done or not answered, and whether its review is overdue. Use it to explain a Rule 6 gap or to check the clinic's security.",
         "input_schema": {
@@ -202,89 +162,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
 }
 ```
 
-### LLM call 3 (sent the whole history: 5 items)
-
-🔧 **Tool call:** `get_next_actions`
-
-```json
-{
-  "level": "now"
-}
-```
-
-📦 **Tool result** (`get_next_actions`, ok)
-
-```json
-{
-  "ok": true,
-  "data": {
-    "checked_at": "2026-12-31T12:52:00+05:30",
-    "total": 7,
-    "counts": {
-      "now": 3,
-      "this_week": 2,
-      "this_month": 2
-    },
-    "actions": [
-      {
-        "level": "now",
-        "what": "Send 1 incident report to CERT-In",
-        "why": "A cyber incident must be reported within 6 hours of noticing it.",
-        "steps": [
-          "Open the incident and check the facts",
-          "Send the report form to CERT-In",
-          "Write the time you sent it in the incident"
-        ],
-        "due": "2026-12-31T14:22:00+05:30",
-        "rule": "CERT-In directions, 2022",
-        "page_in_the_clinic_app": "Incidents"
-      },
-      {
-        "level": "now",
-        "what": "Update Fortinet FortiGate (FortiOS) on FW-01",
-        "why": "Attackers use a weakness in version 7.0.13 for ransomware, and the firewall is reached from the internet.",
-        "steps": [
-          "Make a copy of the firewall's settings",
-          "Install version 7.0.14 or later, outside opening hours",
-          "Write the new version in the inventory"
-        ],
-        "who": "Ravi Kumar",
-        "rule": "Rule 6",
-        "page_in_the_clinic_app": "Governance, Devices"
-      },
-      {
-        "level": "now",
-        "what": "Make a backup: the last good one is 9 days old",
-        "why": "If the computer fails today, nine days of records are gone.",
-        "steps": [
-          "Connect the backup disk",
-          "Press Back up now",
-          "Unplug the disk and keep it somewhere else"
-        ],
-        "overdue": true,
-        "rule": "Rule 6",
-        "page_in_the_clinic_app": "Governance, Backups"
-      }
-    ],
-    "notes": [
-      "Which incidents and privacy requests these are is never shared with an AI program. The clinic app shows it.",
-      "Less urgent actions were left out: counts has how many. Ask for level all to see them."
-    ],
-    "could_not_be_checked": [],
-    "checked": [
-      "Incidents",
-      "Privacy requests",
-      "Devices",
-      "Vendors",
-      "Training",
-      "Security checklist",
-      "Backups"
-    ]
-  }
-}
-```
-
-### LLM call 4 (sent the whole history: 7 items)
+### LLM call 2 (sent the whole history: 3 items)
 
 🔧 **Tool call:** `get_security_checklist`
 
@@ -399,7 +277,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
 }
 ```
 
-### LLM call 5 (sent the whole history: 9 items)
+### LLM call 3 (sent the whole history: 5 items)
 
 🔧 **Tool call:** `check_clinic_software`
 
@@ -613,13 +491,13 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
     ],
     "source": {
       "catalogue": "CISA Known Exploited Vulnerabilities",
-      "downloaded_at": "2026-12-31T07:22+00:00"
+      "downloaded_at": "2026-12-31T11:21+00:00"
     }
   }
 }
 ```
 
-### LLM call 6 (sent the whole history: 11 items)
+### LLM call 4 (sent the whole history: 7 items)
 
 🔧 **Tool call:** `dpdp_penalty_lookup`
 
@@ -647,14 +525,14 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
 }
 ```
 
-### LLM call 7 (sent the whole history: 13 items)
+### LLM call 5 (sent the whole history: 9 items)
 
 🔧 **Tool call:** `show_patch_dashboard`
 
 ```json
 {
-  "title": "Clinic patch desk",
-  "tab": "threats"
+  "tab": "threats",
+  "title": "Clinic patch desk"
 }
 ```
 
@@ -685,32 +563,27 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
 }
 ```
 
-### LLM call 8 (sent the whole history: 15 items)
+### LLM call 6 (sent the whole history: 11 items)
 
 ### ✅ Final answer
 
-### Next Actions & Urgent Safeguard Gaps
-1. **Update Fortinet FortiGate (FortiOS) on FW-01** (Rule 6 / Governance, Devices): Attackers use a weakness in version 7.0.13 for ransomware, and the firewall is reached from the internet. Owner: **Ravi Kumar**.
-2. **Make a backup** (Rule 6 / Governance, Backups): The last good backup is 9 days old; if the computer fails today, nine days of records are gone. (Overdue)
-3. **Send 1 incident report to CERT-In** (CERT-In directions, 2022): A cyber incident must be reported within 6 hours of noticing it.
+### Rule 6 Safeguards & Security Gaps
+* **Done (6):** Two-step sign-in, automatic updates, antivirus, no pen drives, paper records, clean desk.
+* **Partial (1):** Unique logins and password manager use (`unique_logins`).
+* **Not Done / Open (2):** Device encryption (`device_encryption`) and remote wipe (`remote_wipe` is unanswered).
+* **Other (3):** Offline backup and staff phishing training are unanswered; visitor register is not applicable.
+* **Review Overdue:** Automatic updates review was due by `Thu 11 Dec 2026`.
 
-### Rule 6 Security Safeguards Status
-- **Total Controls:** 12
-- **Done:** 6 (Two-step sign-in, Automatic updates, Antivirus, No pen drives, Paper records, Clean desk)
-- **Partial / Not Done / Not Answered:** 6
-  - *Partial:* Unique logins and password manager
-  - *Not Done:* Device encryption (laptops unencrypted; phones without PINs)
-  - *Not Answered:* Remote wipe, offline backup, and staff phishing awareness training
-  - *Review Overdue:* Automatic updates review was due on 11 Dec 2026.
-
-### Exploited Vulnerabilities
-CISA's catalogue shows active exploited vulnerabilities across 6 clinic software products:
-- **FortiGate firewall:** CVE-2025-61624
-- **Microsoft Windows:** CVE-2026-145705, CVE-2026-105519, CVE-2026-96951
-- **Google Chrome:** CVE-2024-3157, CVE-2026-125350
-- **WhatsApp Business:** CVE-2026-23871
-- **Microsoft Office:** CVE-2026-124194
-- **iOS and iPadOS:** CVE-2026-145459, CVE-2022-32793, CVE-2022-26771 *(Note: Catalogue listings indicate these are possibly affected until updated).*
+### Exploited Vulnerabilities (CISA KEV)
+Six software categories have vulnerabilities that attackers are actively exploiting:
+* **Microsoft Windows:** CVE-2026-145705, CVE-2026-105519, CVE-2026-96951
+* **Google Chrome:** CVE-2024-3157, CVE-2026-125350
+* **WhatsApp Business:** CVE-2026-23871
+* **Microsoft Office:** CVE-2026-124194
+* **FortiGate firewall:** CVE-2025-61624
+* **Apple iPhones/iPads:** CVE-2026-145459, CVE-2022-32793, CVE-2022-26771 (already in register under `T-002`)
 
 ### Maximum Penalty
-Under **Section 8(5)** and Item 1 of the Schedule of the Digital Personal Data Protection Act, failing to take reasonable security safeguards carries a maximum penalty of **up to ₹250 crore**.
+* **Rule 6 / Section 8(5):** Failure to take reasonable security safeguards carries a maximum penalty of **up to ₹250 crore**.
+
+*The patch dashboard is now open on the threats tab.*

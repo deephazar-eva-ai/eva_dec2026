@@ -1,7 +1,7 @@
 # Log: example-3-declined (Approval: you say no)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 12:52 IST  
+Run at: 2026-12-31 16:52 IST  
 MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-3-declined.trace.jsonl](example-3-declined.trace.jsonl)
 
@@ -107,7 +107,7 @@ Delete task T-001 from the patch register, it was a mistake.
 
 ### LLM call 3 (sent the whole history: 5 items)
 
-🤖 **LLM:** I am going to check task T-001 in the patch register to get its version before deleting it.
+🤖 **LLM:** I am about to read task T-001 to get its version before deleting it.
 
 🔧 **Tool call:** `get_task`
 
@@ -136,13 +136,13 @@ Delete task T-001 from the patch register, it was a mistake.
     "source_url": "",
     "notes": [
       {
-        "at": "2026-12-31T12:52:08+05:30",
-        "text": "Fortinet FortiGate (FortiOS) on FW-01 must be updated to at least 7.0.14. A weakness in this version is used for ransomware."
+        "at": "2026-12-31T16:51:52+05:30",
+        "text": "Ransomware risk on firewall FW-01, update to version 7.0.14 or later"
       }
     ],
     "version": 1,
-    "created_at": "2026-12-31T12:52:08+05:30",
-    "updated_at": "2026-12-31T12:52:08+05:30",
+    "created_at": "2026-12-31T16:51:52+05:30",
+    "updated_at": "2026-12-31T16:51:52+05:30",
     "days_left": 2,
     "overdue": false
   }
@@ -151,15 +151,15 @@ Delete task T-001 from the patch register, it was a mistake.
 
 ### LLM call 4 (sent the whole history: 7 items)
 
-🤖 **LLM:** I am going to delete task T-001 from the patch register because it was created by mistake.
+🤖 **LLM:** I am about to delete task T-001 from the patch register because it was created by mistake.
 
 🔧 **Tool call:** `delete_task`
 
 ```json
 {
-  "task_id": "T-001",
+  "expected_version": 1,
   "reason": "Created by mistake",
-  "expected_version": 1
+  "task_id": "T-001"
 }
 ```
 

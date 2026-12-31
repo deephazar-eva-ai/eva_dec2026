@@ -1,7 +1,7 @@
 # Log: example-1-one-prompt (One prompt, all three kinds of tool)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 12:52 IST  
+Run at: 2026-12-31 16:51 IST  
 MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-1-one-prompt.trace.jsonl](example-1-one-prompt.trace.jsonl)
 
@@ -15,7 +15,7 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
 
 ```json
 {
-  "query": "check_clinic_software search_exploited_vulnerabilities create_task show_patch_dashboard get_device_inventory"
+  "query": "check_clinic_software search_exploited_vulnerabilities create_task show_patch_dashboard get_device_inventory get_next_actions"
 }
 ```
 
@@ -118,7 +118,7 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
                 }
               ],
               "default": null,
-              "description": "critical: ransomware or fix within 2 days; high: a week; medium: a month; low: 3 months. Leave empty to let the CVE ids decide: critical if one is used for ransomware, high if attackers use one, otherwise medium."
+              "description": "Days to fix: critical 2, high 7, medium 30, low 90. Leave empty to let the CVE ids decide: critical if one is used for ransomware, high if attackers use one, otherwise medium."
             },
             "owner": {
               "default": "",
@@ -199,6 +199,27 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
         }
       },
       {
+        "name": "get_next_actions",
+        "description": "Reads from the clinic app what the clinic should fix first: one ordered list from incident reports, privacy requests, devices, vendors, training, the security checklist and backups, each with why, how, and by when. The clinic app decides the order by fixed rules: keep it. Use it first for broad questions, such as what to do next, what is urgent or what is overdue. An empty list means only that these checks found nothing, not that the clinic is safe or compliant.",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "level"
+          ],
+          "properties": {
+            "level": {
+              "type": "string",
+              "enum": [
+                "now",
+                "this_week",
+                "all"
+              ],
+              "description": "now: only what is needed now. this_week: that and what is needed this week. all: that and what is needed this month."
+            }
+          }
+        }
+      },
+      {
         "name": "get_device_inventory",
         "description": "Reads the clinic's inventory of devices from the clinic app: each computer, phone, firewall, printer and so on, where it is, who looks after it, the software on it with its version, and whether that version has a weakness attackers are known to use, with the version to update to. The clinic app compares the versions itself. Use it for which device, which version, what must be updated where, and which devices hold patient data. Also use it when the user names a device by the number on its sticker: 2 to 5 letters, a dash and 2 to 4 digits.",
         "input_schema": {
@@ -221,10 +242,96 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
 
 ### LLM call 2 (sent the whole history: 3 items)
 
+🔧 **Tool call:** `get_next_actions`
+
+```json
+{
+  "level": "now"
+}
+```
+
+📦 **Tool result** (`get_next_actions`, ok)
+
+```json
+{
+  "ok": true,
+  "data": {
+    "comes_first": "Send 1 incident report to CERT-In",
+    "in_your_answer": "Name what comes_first as the first thing to do, even if the user also asked about something else.",
+    "checked_at": "2026-12-31T16:51:00+05:30",
+    "total": 7,
+    "counts": {
+      "now": 3,
+      "this_week": 2,
+      "this_month": 2
+    },
+    "actions": [
+      {
+        "level": "now",
+        "what": "Send 1 incident report to CERT-In",
+        "why": "A cyber incident must be reported within 6 hours of noticing it.",
+        "steps": [
+          "Open the incident and check the facts",
+          "Send the report form to CERT-In",
+          "Write the time you sent it in the incident"
+        ],
+        "due": "2026-12-31T18:21:00+05:30",
+        "rule": "CERT-In directions, 2022",
+        "page_in_the_clinic_app": "Incidents"
+      },
+      {
+        "level": "now",
+        "what": "Update Fortinet FortiGate (FortiOS) on FW-01",
+        "why": "Attackers use a weakness in version 7.0.13 for ransomware, and the firewall is reached from the internet.",
+        "steps": [
+          "Make a copy of the firewall's settings",
+          "Install version 7.0.14 or later, outside opening hours",
+          "Write the new version in the inventory"
+        ],
+        "who": "Ravi Kumar",
+        "rule": "Rule 6",
+        "page_in_the_clinic_app": "Governance, Devices"
+      },
+      {
+        "level": "now",
+        "what": "Make a backup: the last good one is 9 days old",
+        "why": "If the computer fails today, nine days of records are gone.",
+        "steps": [
+          "Connect the backup disk",
+          "Press Back up now",
+          "Unplug the disk and keep it somewhere else"
+        ],
+        "overdue": true,
+        "rule": "Rule 6",
+        "page_in_the_clinic_app": "Governance, Backups"
+      }
+    ],
+    "notes": [
+      "Which incidents and privacy requests these are is never shared with an AI program. The clinic app shows it.",
+      "Less urgent actions were left out: counts has how many. Ask for level all to see them."
+    ],
+    "could_not_be_checked": [],
+    "checked": [
+      "Incidents",
+      "Privacy requests",
+      "Devices",
+      "Vendors",
+      "Training",
+      "Security checklist",
+      "Backups"
+    ]
+  }
+}
+```
+
+### LLM call 3 (sent the whole history: 5 items)
+
 🔧 **Tool call:** `check_clinic_software`
 
 ```json
-{}
+{
+  "days": 90
+}
 ```
 
 📦 **Tool result** (`check_clinic_software`, ok)
@@ -435,13 +542,13 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
     ],
     "source": {
       "catalogue": "CISA Known Exploited Vulnerabilities",
-      "downloaded_at": "2026-12-31T07:22+00:00"
+      "downloaded_at": "2026-12-31T11:21+00:00"
     }
   }
 }
 ```
 
-### LLM call 3 (sent the whole history: 5 items)
+### LLM call 4 (sent the whole history: 7 items)
 
 🔧 **Tool call:** `get_device_inventory`
 
@@ -464,7 +571,7 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
       "not_checked": 1,
       "none": 1
     },
-    "vulnerability_lists_of": "2026-12-31T09:52:00+05:30",
+    "vulnerability_lists_of": "2026-12-31T13:51:00+05:30",
     "devices": [
       {
         "device": "FW-01",
@@ -477,7 +584,7 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
         "reached_from_internet": true,
         "status": "in_use",
         "what_to_do": "update now: a weakness in this version is used for ransomware, and the device holds patient data or is reached from the internet",
-        "last_confirmed": "2026-12-11T12:52:00+05:30",
+        "last_confirmed": "2026-12-11T16:51:00+05:30",
         "must_be_confirmed_again": false,
         "software": [
           {
@@ -505,7 +612,7 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
         "reached_from_internet": false,
         "status": "in_use",
         "what_to_do": "find out the version: it is unknown or could not be compared",
-        "last_confirmed": "2026-12-11T12:52:00+05:30",
+        "last_confirmed": "2026-12-11T16:51:00+05:30",
         "must_be_confirmed_again": false,
         "software": [
           {
@@ -530,7 +637,7 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
         "reached_from_internet": false,
         "status": "in_use",
         "what_to_do": "not checked",
-        "last_confirmed": "2026-12-11T12:52:00+05:30",
+        "last_confirmed": "2026-12-11T16:51:00+05:30",
         "must_be_confirmed_again": false,
         "software": []
       },
@@ -545,7 +652,7 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
         "reached_from_internet": false,
         "status": "in_use",
         "what_to_do": "no exploited weakness is known for these versions. That does not prove the device is safe: say so",
-        "last_confirmed": "2026-12-11T12:52:00+05:30",
+        "last_confirmed": "2026-12-11T16:51:00+05:30",
         "must_be_confirmed_again": false,
         "software": [
           {
@@ -559,19 +666,21 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
 }
 ```
 
-### LLM call 4 (sent the whole history: 7 items)
+### LLM call 5 (sent the whole history: 9 items)
 
 🔧 **Tool call:** `create_task`
 
 ```json
 {
-  "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
-  "note": "Fortinet FortiGate (FortiOS) on FW-01 must be updated to at least 7.0.14. A weakness in this version is used for ransomware.",
+  "priority": "critical",
+  "due_date": "2027-01-02",
+  "owner": "Ravi Kumar",
+  "note": "Ransomware risk on firewall FW-01, update to version 7.0.14 or later",
+  "software": "Fortinet FortiGate (FortiOS)",
   "cve_ids": [
     "CVE-2024-21762"
   ],
-  "owner": "Ravi Kumar",
-  "software": "Fortinet FortiGate (FortiOS)"
+  "title": "Update Fortinet FortiGate (FortiOS) on FW-01"
 }
 ```
 
@@ -597,13 +706,13 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
       "source_url": "",
       "notes": [
         {
-          "at": "2026-12-31T12:52:08+05:30",
-          "text": "Fortinet FortiGate (FortiOS) on FW-01 must be updated to at least 7.0.14. A weakness in this version is used for ransomware."
+          "at": "2026-12-31T16:51:52+05:30",
+          "text": "Ransomware risk on firewall FW-01, update to version 7.0.14 or later"
         }
       ],
       "version": 1,
-      "created_at": "2026-12-31T12:52:08+05:30",
-      "updated_at": "2026-12-31T12:52:08+05:30",
+      "created_at": "2026-12-31T16:51:52+05:30",
+      "updated_at": "2026-12-31T16:51:52+05:30",
       "days_left": 2,
       "overdue": false
     }
@@ -611,12 +720,15 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
 }
 ```
 
-### LLM call 5 (sent the whole history: 9 items)
+### LLM call 6 (sent the whole history: 11 items)
 
 🔧 **Tool call:** `create_task`
 
 ```json
 {
+  "note": "Multiple exploited vulnerabilities in iOS and iPadOS devices",
+  "owner": "Ravi Kumar",
+  "title": "Update iPhones and iPads software",
   "cve_ids": [
     "CVE-2026-145459",
     "CVE-2022-32793",
@@ -624,9 +736,8 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
     "CVE-2024-27834"
   ],
   "software": "iPhones and iPads",
-  "note": "Update iPhones and iPads.",
-  "owner": "Ravi Kumar",
-  "title": "Update iPhones and iPads"
+  "priority": "high",
+  "due_date": "2027-01-07"
 }
 ```
 
@@ -640,7 +751,7 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
   "data": {
     "created": {
       "id": "T-002",
-      "title": "Update iPhones and iPads",
+      "title": "Update iPhones and iPads software",
       "software": "iPhones and iPads",
       "cves": [
         "CVE-2026-145459",
@@ -655,13 +766,13 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
       "source_url": "",
       "notes": [
         {
-          "at": "2026-12-31T12:52:09+05:30",
-          "text": "Update iPhones and iPads."
+          "at": "2026-12-31T16:51:53+05:30",
+          "text": "Multiple exploited vulnerabilities in iOS and iPadOS devices"
         }
       ],
       "version": 1,
-      "created_at": "2026-12-31T12:52:09+05:30",
-      "updated_at": "2026-12-31T12:52:09+05:30",
+      "created_at": "2026-12-31T16:51:53+05:30",
+      "updated_at": "2026-12-31T16:51:53+05:30",
       "days_left": 7,
       "overdue": false
     }
@@ -669,7 +780,7 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
 }
 ```
 
-### LLM call 6 (sent the whole history: 11 items)
+### LLM call 7 (sent the whole history: 13 items)
 
 🔧 **Tool call:** `show_patch_dashboard`
 
@@ -707,15 +818,12 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
 }
 ```
 
-### LLM call 7 (sent the whole history: 13 items)
+### LLM call 8 (sent the whole history: 15 items)
 
 ### ✅ Final answer
 
-Here are the software vulnerabilities and the patch register updates:
+1. Send 1 incident report to CERT-In (due Thu 31 Dec 2026, 18:21 IST; 1 hour 29 minutes left).
+2. Update Fortinet FortiGate (FortiOS) on FW-01 (critical, owner: Ravi Kumar, due Fri 2 Jan 2027).
+3. Update iPhones and iPads software (high, owner: Ravi Kumar, due Wed 7 Jan 2027).
 
-* **Fortinet FortiGate (FortiOS) on FW-01**: Update now (version 7.0.13 to at least 7.0.14). A weakness in this version is used for ransomware. **Owner:** Ravi Kumar (Task T-001, due 2027-01-02).
-* **iPhones and iPads**: Multiple vulnerabilities found (including CVE-2026-145459, CVE-2022-32793, CVE-2022-26771, CVE-2024-27834). **Owner:** Ravi Kumar (Task T-002, due 2027-01-07).
-
-*Note: Other software such as Microsoft Windows, Google Chrome, WhatsApp Business, Microsoft Office, and WinRAR are possibly affected by vulnerabilities currently exploited by attackers.*
-
-The patch dashboard has been opened for you.
+The dashboard is now open.
