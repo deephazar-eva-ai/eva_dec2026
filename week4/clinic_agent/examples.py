@@ -153,7 +153,7 @@ def run_questions(questions, *, llm, clinic_url: str, role: str | None, logs_dir
     tools = (DeferredTools if loading == "search" else AgentTools)(mcp, asked, page, clinic=clinic)
     answers = []
     for q in questions:
-        tools.new_question()
+        tools.new_question(q)
         answers.append(run_agent(q, contents, llm, env, on_step=record, tools=tools)["answer"])
     result = RunResult(example, answers, steps, contents, tools_used(steps))
     if logs_dir and log_name:

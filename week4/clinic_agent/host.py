@@ -218,7 +218,9 @@ class Host:
         if loading != self.loading:
             self.loading = loading
             kind = DeferredTools if loading == "search" else AgentTools
+            addresses = self.tools.addresses   # the conversation goes on
             self.tools = kind(self.mcp, self.approve, self.show_page, clinic=self.tools.clinic)
+            self.tools.addresses = addresses
         return wrong
 
     def ask(self, question: str) -> None:
@@ -237,7 +239,7 @@ class Host:
         env = ChromeEnv(self.clinic_get)
         self.stopping.clear()
         self.asking, self._asker = True, threading.get_ident()
-        self.tools.new_question()
+        self.tools.new_question(question)
         news, self.news = self.news, []
         told = f"[Since the last answer, the user changed this on the dashboard: {'; '.join(news[-20:])}]" if news else ""
         try:

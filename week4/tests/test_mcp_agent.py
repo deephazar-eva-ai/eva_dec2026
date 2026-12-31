@@ -87,7 +87,7 @@ def test_allow_all_covers_new_tasks_in_this_answer_only(box):
     tools.run("create_task", NEW, None)
     assert tools.run("create_task", {"title": "Update Windows", "software": "Windows"}, None)["ok"] and len(person.asked) == 1
     assert not tools.run("delete_task", {"task_id": "T-001", "reason": "finished"}, None)["ok"]   # never for a delete
-    tools.new_question()
+    tools.new_question("and Acrobat?")
     assert not tools.run("create_task", {"title": "Update Acrobat", "software": "Acrobat"}, None)["ok"]
 
 
