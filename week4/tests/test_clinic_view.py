@@ -7,7 +7,9 @@ import time
 import urllib.error
 import urllib.request
 from datetime import datetime
+from pathlib import Path
 
+import jsonschema
 import pytest
 
 from chrome import CHROME, Chrome
@@ -16,7 +18,8 @@ from clinic_agent.clinic_view import ClinicView, _updates
 from clinic_agent.mcp_tools import McpToolbox
 from clinic_agent.rules import IST
 from clinic_agent.ui_host import UiHost
-from demo_clinic.mcp import DEMO_TOKEN, OFFERED
+from conftest import FakeEnv
+from demo_clinic.mcp import DEMO_TOKEN, OFFERED, RESULTS, _training
 
 NOW = datetime(2026, 12, 31, 12, 0, tzinfo=IST)
 
@@ -142,6 +145,43 @@ def test_the_demo_clinics_mcp_refuses_what_it_should(demo_clinic):
     for nonsense in (b"", b"{", b"[]", b"5", b'{"method": 1, "id": 1, "params": 3}', b"[" * 5000):
         assert post(demo_clinic, nonsense)[0] == 400
     assert "error" in post(demo_clinic, {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "list_open_deadlines"}})[1]
+
+
+ARGUMENTS = {"get_next_actions": [{"level": x} for x in ("now", "this_week", "all")], "get_backup_status": [{}], "get_security_checklist": [{"only_open": x} for x in (True, False)],
+             "get_readiness_gaps": [{"only_gaps": x} for x in (True, False)], "get_training_status": [{"only_overdue": x} for x in (True, False)],
+             **{n: [{"only_problems": x} for x in (True, False)] for n in ("get_device_inventory", "get_vendor_status", "get_notice_status")}}
+
+
+@pytest.mark.parametrize("name", sorted(OFFERED))
+def test_the_demo_clinic_answers_as_the_real_clinic_app_promises(demo_clinic, name):
+    """demo_clinic/output_schemas.json is a copy of the clinic app's. A demo that answers in another shape would hide faults that a real clinic has."""
+    listed = post(demo_clinic, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})[1]["result"]["tools"]
+    schema = next(t for t in listed if t["name"] == name)["outputSchema"]
+    assert schema["additionalProperties"] is False and set(RESULTS) == set(OFFERED)
+    for args in ARGUMENTS[name]:
+        r = post(demo_clinic, {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}})[1]["result"]
+        assert not r["isError"] and json.loads(r["content"][0]["text"]) == r["structuredContent"]
+        jsonschema.validate(r["structuredContent"], schema)
+
+
+def test_the_real_clinic_apps_example_answers_fit_too():
+    """The copies of its schemas and of its example answers must be from the same version."""
+    fixtures = Path(__file__).parent / "fixtures"
+    devices, rest = (json.loads((fixtures / f"{x}.json").read_text()) for x in ("device_inventory", "governance"))
+    for name, answer in [("get_device_inventory", devices["answer_with_names"]), ("get_device_inventory", devices["answer_without_names"]), ("get_security_checklist", rest["security_answer"]),
+                         ("get_readiness_gaps", rest["readiness_answer_with_names"]), ("get_readiness_gaps", rest["readiness_answer_without_names"]),
+                         ("get_vendor_status", rest["vendors_answer_with_names"]), ("get_notice_status", rest["notice_answer"]), ("get_training_status", rest["training_answer"])]:
+        jsonschema.validate(answer, RESULTS[name])
+
+
+@pytest.mark.parametrize("only_overdue", [True, False])
+def test_the_demo_counts_training_as_the_real_clinic_app_does(only_overdue):
+    example = json.loads((Path(__file__).parent / "fixtures" / "governance.json").read_text())
+    ours = _training(FakeEnv({"/api/governance/training": (200, json.dumps(example["training"]))}), only_overdue)["data"]
+    theirs = example["training_answer"]
+    if only_overdue:
+        theirs = {**theirs, "by_role": {"receptionist": theirs["by_role"]["receptionist"]}, "by_module": {"reception": theirs["by_module"]["reception"]}}
+    assert {k: v for k, v in ours.items() if k != "notes"} == {k: v for k, v in theirs.items() if k != "notes"}
 
 
 # ---- A server that hangs, and Stop -----------------------------------------------------------------------
