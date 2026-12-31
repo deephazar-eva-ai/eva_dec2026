@@ -1,7 +1,7 @@
 # Log: example-8-clinic-app (The clinic app's own MCP server, then the register and the dashboard)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 12:57 IST  
+Run at: 2026-12-31 16:56 IST  
 MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-8-clinic-app.trace.jsonl](example-8-clinic-app.trace.jsonl)
 
@@ -118,7 +118,7 @@ What does our clinic have to do first? Take the most urgent device update from t
                 }
               ],
               "default": null,
-              "description": "critical: ransomware or fix within 2 days; high: a week; medium: a month; low: 3 months. Leave empty to let the CVE ids decide: critical if one is used for ransomware, high if attackers use one, otherwise medium."
+              "description": "Days to fix: critical 2, high 7, medium 30, low 90. Leave empty to let the CVE ids decide: critical if one is used for ransomware, high if attackers use one, otherwise medium."
             },
             "owner": {
               "default": "",
@@ -258,7 +258,7 @@ What does our clinic have to do first? Take the most urgent device update from t
   "data": {
     "comes_first": "Send 1 incident report to CERT-In",
     "in_your_answer": "Name what comes_first as the first thing to do, even if the user also asked about something else.",
-    "checked_at": "2026-12-31T12:57:00+05:30",
+    "checked_at": "2026-12-31T16:56:00+05:30",
     "total": 7,
     "counts": {
       "now": 3,
@@ -275,7 +275,7 @@ What does our clinic have to do first? Take the most urgent device update from t
           "Send the report form to CERT-In",
           "Write the time you sent it in the incident"
         ],
-        "due": "2026-12-31T14:27:00+05:30",
+        "due": "2026-12-31T18:26:00+05:30",
         "rule": "CERT-In directions, 2022",
         "page_in_the_clinic_app": "Incidents"
       },
@@ -347,7 +347,7 @@ What does our clinic have to do first? Take the most urgent device update from t
       "not_checked": 1,
       "none": 1
     },
-    "vulnerability_lists_of": "2026-12-31T09:57:00+05:30",
+    "vulnerability_lists_of": "2026-12-31T13:56:00+05:30",
     "devices": [
       {
         "device": "FW-01",
@@ -360,7 +360,7 @@ What does our clinic have to do first? Take the most urgent device update from t
         "reached_from_internet": true,
         "status": "in_use",
         "what_to_do": "update now: a weakness in this version is used for ransomware, and the device holds patient data or is reached from the internet",
-        "last_confirmed": "2026-12-11T12:57:00+05:30",
+        "last_confirmed": "2026-12-11T16:56:00+05:30",
         "must_be_confirmed_again": false,
         "software": [
           {
@@ -388,7 +388,7 @@ What does our clinic have to do first? Take the most urgent device update from t
         "reached_from_internet": false,
         "status": "in_use",
         "what_to_do": "find out the version: it is unknown or could not be compared",
-        "last_confirmed": "2026-12-11T12:57:00+05:30",
+        "last_confirmed": "2026-12-11T16:56:00+05:30",
         "must_be_confirmed_again": false,
         "software": [
           {
@@ -413,7 +413,7 @@ What does our clinic have to do first? Take the most urgent device update from t
         "reached_from_internet": false,
         "status": "in_use",
         "what_to_do": "not checked",
-        "last_confirmed": "2026-12-11T12:57:00+05:30",
+        "last_confirmed": "2026-12-11T16:56:00+05:30",
         "must_be_confirmed_again": false,
         "software": []
       }
@@ -453,32 +453,13 @@ What does our clinic have to do first? Take the most urgent device update from t
     ],
     "source": {
       "catalogue": "CISA Known Exploited Vulnerabilities",
-      "downloaded_at": "2026-12-31T07:27+00:00"
+      "downloaded_at": "2026-12-31T11:26+00:00"
     }
   }
 }
 ```
 
 ### LLM call 5 (sent the whole history: 9 items)
-
-🔧 **Tool call:** `check_clinic_software`
-
-```json
-{
-  "query": "Fortinet FortiGate (FortiOS)"
-}
-```
-
-📦 **Tool result** (`check_clinic_software`, error)
-
-```json
-{
-  "ok": false,
-  "error": "The arguments of check_clinic_software are not right. query: is not an argument of this tool. Nothing was changed. Correct them and call check_clinic_software again."
-}
-```
-
-### LLM call 6 (sent the whole history: 11 items)
 
 🔧 **Tool call:** `check_clinic_software`
 
@@ -696,27 +677,28 @@ What does our clinic have to do first? Take the most urgent device update from t
     ],
     "source": {
       "catalogue": "CISA Known Exploited Vulnerabilities",
-      "downloaded_at": "2026-12-31T07:27+00:00"
+      "downloaded_at": "2026-12-31T11:26+00:00"
     }
   }
 }
 ```
 
-### LLM call 7 (sent the whole history: 13 items)
+### LLM call 6 (sent the whole history: 11 items)
 
 🔧 **Tool call:** `create_task`
 
 ```json
 {
-  "note": "Weakness in FortiOS version 7.0.13 used for ransomware; update to 7.0.14 or later.",
-  "owner": "Ravi Kumar",
-  "source_url": "https://fortiguard.fortinet.com/psirt/FG-IR-24-015",
-  "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
-  "priority": "critical",
   "software": "Fortinet FortiGate (FortiOS)",
+  "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
   "cve_ids": [
     "CVE-2024-21762"
-  ]
+  ],
+  "source_url": "https://fortiguard.fortinet.com/psirt/FG-IR-24-015",
+  "owner": "Ravi Kumar",
+  "priority": "critical",
+  "note": "Firewall FortiOS 7.0.13 needs update to 7.0.14 or later to fix CVE-2024-21762 (ransomware vulnerability).",
+  "due_date": "2027-01-02"
 }
 ```
 
@@ -742,13 +724,13 @@ What does our clinic have to do first? Take the most urgent device update from t
       "source_url": "https://fortiguard.fortinet.com/psirt/FG-IR-24-015",
       "notes": [
         {
-          "at": "2026-12-31T12:57:19+05:30",
-          "text": "Weakness in FortiOS version 7.0.13 used for ransomware; update to 7.0.14 or later."
+          "at": "2026-12-31T16:56:56+05:30",
+          "text": "Firewall FortiOS 7.0.13 needs update to 7.0.14 or later to fix CVE-2024-21762 (ransomware vulnerability)."
         }
       ],
       "version": 1,
-      "created_at": "2026-12-31T12:57:19+05:30",
-      "updated_at": "2026-12-31T12:57:19+05:30",
+      "created_at": "2026-12-31T16:56:56+05:30",
+      "updated_at": "2026-12-31T16:56:56+05:30",
       "days_left": 2,
       "overdue": false
     }
@@ -756,14 +738,14 @@ What does our clinic have to do first? Take the most urgent device update from t
 }
 ```
 
-### LLM call 8 (sent the whole history: 15 items)
+### LLM call 7 (sent the whole history: 13 items)
 
 🔧 **Tool call:** `show_patch_dashboard`
 
 ```json
 {
-  "title": "Clinic patch desk",
-  "tab": "clinic"
+  "tab": "clinic",
+  "title": "Clinic patch desk"
 }
 ```
 
@@ -795,12 +777,14 @@ What does our clinic have to do first? Take the most urgent device update from t
 }
 ```
 
-### LLM call 9 (sent the whole history: 17 items)
+### LLM call 8 (sent the whole history: 15 items)
 
 ### ✅ Final answer
 
-1. **Send 1 incident report to CERT-In** (due Thu 31 Dec 2026, 14:27 IST; 1 hour and 30 minutes left): A cyber incident must be reported within 6 hours of noticing it.
-2. **Update Fortinet FortiGate (FortiOS) on FW-01**: Attackers use a weakness (CVE-2024-21762: an out-of-bounds write vulnerability allowing remote unauthenticated code/command execution via crafted HTTP requests) in version 7.0.13 for ransomware, and the firewall is reached from the internet.
-3. **Make a backup**: The last good backup is 9 days old.
+1. **Send 1 incident report to CERT-In** (Due: Wed 31 Dec 2026, 18:26 IST) — *Rule/Guideline:* CERT-In directions, 2022. *Why:* A cyber incident must be reported within 6 hours of noticing it.
+2. **Update Fortinet FortiGate (FortiOS) on FW-01** (Due: Fri 2 Jan 2027) — *Rule:* Rule 6. *Why:* Attackers use a weakness in version 7.0.13 (CVE-2024-21762: an out-of-bound write vulnerability allowing remote unauthenticated code execution) for ransomware, and the firewall is reached from the internet.
+3. **Make a backup: the last good one is 9 days old** (Overdue) — *Rule:* Rule 6. *Why:* If the computer fails today, nine days of records are gone.
 
-The task for updating FortiOS (`CVE-2024-21762`) has been saved for **Ravi Kumar** in the patch register.
+* **Weakness details (CVE-2024-21762):** FortiOS contains an out-of-bound write vulnerability that allows a remote unauthenticated attacker to execute code or commands via specially crafted HTTP requests.
+* **Task created:** Saved as task **T-001** for **Ravi Kumar** (assigned via the device inventory for **FW-01**), with a critical priority due on **2027-01-02**.
+* **Dashboard:** The **Clinic** tab of the dashboard has been opened.
