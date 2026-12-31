@@ -18,4 +18,26 @@ The clinic app has its own list, in `dataprotection-onprem`. Why each gap matter
 
 ## Later
 
+- [ ] **Try the agent with the real clinic app:** since the latest changes, its questions were tested only against the demo clinic. How to switch is in the next section.
 - [ ] **Evaluation set:** does the LLM pick the right tools? With session 7.
+
+## Question: does the data of the MCP tools come from the on-prem application?
+
+Asked on 31 December 2026. **Partly.** Only the clinic tools can read from it, and only when the settings point to it. On that day they pointed to the demo clinic, whose data is made up.
+
+| Tools | Where the data comes from |
+|---|---|
+| 8 clinic tools: next actions, devices, backups, security checklist, readiness, vendors, privacy notice, training | The clinic app's own MCP server, over HTTP with a token |
+| `list_open_deadlines` (privacy requests and incidents) | The clinic app, through the signed-in browser tab: it has no MCP tool for this yet |
+| `check_clinic_software`, `search_exploited_vulnerabilities`, `fetch_advisory` | The internet: the CISA catalogue and public web pages. The first one compares the catalogue with `data/clinic_software.json`, and the agent adds the most urgent devices from the clinic app's inventory |
+| Tasks and the dashboard (6 tools) | The file `data/patch_register.json` on this computer; patch tasks are not stored in the clinic app. The dashboard also shows the catalogue's threats, and its Clinic tab comes from the clinic app |
+| 3 calculators: deadlines, breach reporting, penalties | Rules in the agent's own code |
+
+**Which clinic app answers:** the address in the panel's Settings and `CLINIC_MCP_URL` in `.env` must be the same app, and `CLINIC_MCP_TOKEN` must be from it.
+
+| | Settings | `CLINIC_MCP_URL` | Token |
+|---|---|---|---|
+| Demo clinic, for the video | `http://127.0.0.1:8795` | `http://127.0.0.1:8795/mcp` | The one that `uv run python -m demo_clinic.server` prints |
+| Real clinic app | `http://127.0.0.1:8790` | `http://127.0.0.1:8790/mcp` | Made there under Governance, AI programs |
+
+Over MCP the agent can only read from the clinic app, and never gets patient data.
