@@ -161,7 +161,7 @@ tests/test_mcp_agent.py::test_a_server_without_prompts_and_rules_still_works PAS
 tests/test_mcp_agent.py::test_a_server_that_can_not_start_has_no_rules PASSED [ 99%]
 tests/test_mcp_agent.py::test_every_due_date_comes_with_its_weekday PASSED [100%]
 
-============================= 160 passed in 45.02s =============================
+============================= 160 passed in 45.72s =============================
 
 ============================= test session starts ==============================
 
@@ -178,30 +178,31 @@ tests/test_dashboard_browser.py::test_a_page_opened_before_read_only_is_still_re
 tests/test_dashboard_browser.py::test_a_question_goes_to_the_panel_and_a_closed_agent_is_said PASSED [ 91%]
 tests/test_dashboard_browser.py::test_five_hundred_tasks PASSED          [100%]
 
-============================= 12 passed in 49.94s ==============================
+============================= 12 passed in 50.19s ==============================
 
 ============================= test session starts ==============================
 
 tests/test_host_desk.py::test_the_panel_is_asked_and_the_dashboard_is_opened PASSED [  5%]
-tests/test_host_desk.py::test_only_an_explicit_yes_is_a_yes[answer0] PASSED [ 11%]
-tests/test_host_desk.py::test_only_an_explicit_yes_is_a_yes[answer1] PASSED [ 16%]
-tests/test_host_desk.py::test_only_an_explicit_yes_is_a_yes[answer2] PASSED [ 22%]
-tests/test_host_desk.py::test_only_an_explicit_yes_is_a_yes[answer3] PASSED [ 27%]
-tests/test_host_desk.py::test_stop_while_the_approval_waits_then_ask_again PASSED [ 33%]
-tests/test_host_desk.py::test_stop_while_waiting_to_ask_a_busy_llm_again PASSED [ 38%]
-tests/test_host_desk.py::test_the_read_only_switch PASSED                [ 44%]
-tests/test_host_desk.py::test_closing_the_panel_while_an_approval_waits PASSED [ 50%]
-tests/test_host_desk.py::test_stop_does_not_wait_for_a_slow_llm PASSED   [ 55%]
-tests/test_host_desk.py::test_stop_does_not_wait_for_a_slow_tool PASSED  [ 61%]
-tests/test_host_desk.py::test_a_question_that_is_far_too_long PASSED     [ 66%]
-tests/test_host_desk.py::test_only_addresses_from_this_chats_questions_are_passed_on PASSED [ 72%]
-tests/test_host_desk.py::test_the_panel_gets_the_servers_prompts PASSED  [ 77%]
-tests/test_host_desk.py::test_the_rules_are_in_every_llm_call PASSED     [ 83%]
-tests/test_extension_browser.py::test_one_prompt_approve_then_the_dashboard PASSED [ 88%]
+tests/test_host_desk.py::test_only_an_explicit_yes_is_a_yes[answer0] PASSED [ 10%]
+tests/test_host_desk.py::test_only_an_explicit_yes_is_a_yes[answer1] PASSED [ 15%]
+tests/test_host_desk.py::test_only_an_explicit_yes_is_a_yes[answer2] PASSED [ 21%]
+tests/test_host_desk.py::test_only_an_explicit_yes_is_a_yes[answer3] PASSED [ 26%]
+tests/test_host_desk.py::test_stop_while_the_approval_waits_then_ask_again PASSED [ 31%]
+tests/test_host_desk.py::test_stop_while_waiting_to_ask_a_busy_llm_again PASSED [ 36%]
+tests/test_host_desk.py::test_the_read_only_switch PASSED                [ 42%]
+tests/test_host_desk.py::test_closing_the_panel_while_an_approval_waits PASSED [ 47%]
+tests/test_host_desk.py::test_stop_does_not_wait_for_a_slow_llm PASSED   [ 52%]
+tests/test_host_desk.py::test_stop_does_not_wait_for_a_slow_tool PASSED  [ 57%]
+tests/test_host_desk.py::test_a_question_that_is_far_too_long PASSED     [ 63%]
+tests/test_host_desk.py::test_only_addresses_from_this_chats_questions_are_passed_on PASSED [ 68%]
+tests/test_host_desk.py::test_who_the_user_named_is_known_until_the_next_chat PASSED [ 73%]
+tests/test_host_desk.py::test_the_panel_gets_the_servers_prompts PASSED  [ 78%]
+tests/test_host_desk.py::test_the_rules_are_in_every_llm_call PASSED     [ 84%]
+tests/test_extension_browser.py::test_one_prompt_approve_then_the_dashboard PASSED [ 89%]
 tests/test_extension_browser.py::test_decline_with_a_reason_then_read_only_then_stop PASSED [ 94%]
 tests/test_extension_browser.py::test_a_prompt_of_the_server_is_picked_read_and_asked PASSED [100%]
 
-============================= 18 passed in 52.32s ==============================
+============================= 19 passed in 55.48s ==============================
 
 ============================= test session starts ==============================
 
@@ -264,7 +265,7 @@ tests/test_tool_search.py::test_a_broken_call_tool_is_explained[x] PASSED [ 96%]
 tests/test_tool_search.py::test_arguments_written_as_text PASSED         [ 98%]
 tests/test_tool_search.py::test_the_prompt_says_how_only_when_tools_are_deferred PASSED [100%]
 
-============================= 58 passed in 32.58s ==============================
+============================= 58 passed in 34.56s ==============================
 
 ============================= test session starts ==============================
 
@@ -334,7 +335,38 @@ tests/test_addresses.py::test_a_page_that_tricks_the_llm_gets_nothing[DeferredTo
 tests/test_addresses.py::test_addresses_last_for_the_chat_and_no_longer[AgentTools] PASSED [ 98%]
 tests/test_addresses.py::test_addresses_last_for_the_chat_and_no_longer[DeferredTools] PASSED [100%]
 
-============================= 65 passed in 41.62s ==============================
+============================= 65 passed in 43.11s ==============================
+
+============================= test session starts ==============================
+
+tests/test_facts.py::test_a_device_that_must_be_updated_now_is_above_the_catalogues_list PASSED [  3%]
+tests/test_facts.py::test_ransomware_first_and_what_is_in_the_register_last PASSED [  7%]
+tests/test_facts.py::test_without_a_sure_answer_the_list_is_as_it_was[nothing affected] PASSED [ 11%]
+tests/test_facts.py::test_without_a_sure_answer_the_list_is_as_it_was[not in the token] PASSED [ 15%]
+tests/test_facts.py::test_without_a_sure_answer_the_list_is_as_it_was[app stopped] PASSED [ 19%]
+tests/test_facts.py::test_without_a_sure_answer_the_list_is_as_it_was[odd answer] PASSED [ 23%]
+tests/test_facts.py::test_without_a_sure_answer_the_list_is_as_it_was[no token] PASSED [ 26%]
+tests/test_facts.py::test_who_looks_after_it_may_own_it[task0] PASSED    [ 30%]
+tests/test_facts.py::test_who_looks_after_it_may_own_it[task1] PASSED    [ 34%]
+tests/test_facts.py::test_who_looks_after_it_may_own_it[task2] PASSED    [ 38%]
+tests/test_facts.py::test_who_looks_after_it_may_own_it[task3] PASSED    [ 42%]
+tests/test_facts.py::test_anybody_else_is_left_out_before_the_user_is_asked[Ravi Kumar-iPhones and iPads] PASSED [ 46%]
+tests/test_facts.py::test_anybody_else_is_left_out_before_the_user_is_asked[Ravi Kumar-Microsoft Windows] PASSED [ 50%]
+tests/test_facts.py::test_anybody_else_is_left_out_before_the_user_is_asked[Ravi Kumar-WinRAR] PASSED [ 53%]
+tests/test_facts.py::test_anybody_else_is_left_out_before_the_user_is_asked[Meena Shah-Google Chrome] PASSED [ 57%]
+tests/test_facts.py::test_anybody_else_is_left_out_before_the_user_is_asked[Priya-FortiGate firewall] PASSED [ 61%]
+tests/test_facts.py::test_the_user_may_name_anybody_in_this_chat PASSED  [ 65%]
+tests/test_facts.py::test_a_suggested_owner_and_the_next_actions_count_too PASSED [ 69%]
+tests/test_facts.py::test_an_answer_in_another_shape_is_no_crash[None] PASSED [ 73%]
+tests/test_facts.py::test_an_answer_in_another_shape_is_no_crash[data1] PASSED [ 76%]
+tests/test_facts.py::test_an_answer_in_another_shape_is_no_crash[x] PASSED [ 80%]
+tests/test_facts.py::test_an_answer_in_another_shape_is_no_crash[data3] PASSED [ 84%]
+tests/test_facts.py::test_an_answer_in_another_shape_is_no_crash[data4] PASSED [ 88%]
+tests/test_facts.py::test_an_answer_in_another_shape_is_no_crash[data5] PASSED [ 92%]
+tests/test_facts.py::test_an_answer_in_another_shape_is_no_crash[data6] PASSED [ 96%]
+tests/test_facts.py::test_an_answer_in_another_shape_is_no_crash[data7] PASSED [100%]
+
+============================= 26 passed in 38.18s ==============================
 
 ============================= test session starts ==============================
 
@@ -395,7 +427,7 @@ tests/test_install_host.py::test_the_name_matches_the_extension PASSED   [ 96%]
 tests/test_install_host.py::test_browser_folders PASSED                  [ 98%]
 tests/test_install_host.py::test_the_launcher_starts_the_host PASSED     [100%]
 
-============================= 56 passed in 40.60s ==============================
+============================= 56 passed in 44.62s ==============================
 
 ============================= test session starts ==============================
 
@@ -983,6 +1015,6 @@ tests/test_tools_clinic.py::test_inventory_and_the_clinic_apps_own_mcp_tool_answ
 tests/test_tools_clinic.py::test_governance_tools_and_the_clinic_apps_own_mcp_tools_answer_alike PASSED [ 99%]
 tests/test_tools_clinic.py::test_register_tools_and_the_clinic_apps_own_mcp_tools_answer_alike PASSED [100%]
 
-============================= 583 passed in 20.85s =============================
+============================= 583 passed in 21.09s =============================
 
-TOTAL: 952 passed, 0 failed, 0 skipped in 53 s
+TOTAL: 979 passed, 0 failed, 0 skipped in 56 s

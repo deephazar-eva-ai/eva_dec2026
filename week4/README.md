@@ -89,6 +89,11 @@ To connect it:
 
 ![The Clinic tab](screenshots/clinic.png)
 
+**Two things are not left to the LLM** ([`clinic_agent/facts.py`](clinic_agent/facts.py)), because it got them wrong in some runs:
+
+- **What comes first.** The CISA catalogue doesn't know the clinic's versions, so its newest entry is not the clinic's most urgent one. When the LLM checks the software list, the agent reads the inventory too and puts the devices with a sure weakness on top (`most_urgent`).
+- **Who owns a new task.** It is somebody you named in this chat, or somebody who looks after what the task is about, by the clinic app's answers. Any other name is left out before you are asked to approve, and the LLM is told to say so. Without a token, only what the LLM has read in this chat is known.
+
 The token is only used for the address in `CLINIC_MCP_URL`, which must be on this computer. If the clinic app refuses the token or a tool, the agent says so; it does not try the tab instead, because the owner decides what it may read.
 
 ## Tools are loaded when they are needed

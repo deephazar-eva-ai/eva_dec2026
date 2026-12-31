@@ -223,9 +223,9 @@ class Host:
         if loading != self.loading:
             self.loading = loading
             kind = DeferredTools if loading == "search" else AgentTools
-            addresses = self.tools.addresses   # the conversation goes on
+            addresses, facts = self.tools.addresses, self.tools.facts   # the conversation goes on
             self.tools = kind(self.mcp, self.approve, self.show_page, clinic=self.tools.clinic)
-            self.tools.addresses = addresses
+            self.tools.addresses, self.tools.facts = addresses, facts
         return wrong
 
     def ask(self, question: str) -> None:

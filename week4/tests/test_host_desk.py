@@ -161,6 +161,27 @@ def test_only_addresses_from_this_chats_questions_are_passed_on(host, host_env, 
     assert "The page was not opened" in error(mine, "And now?")
 
 
+def test_who_the_user_named_is_known_until_the_next_chat(host, host_env, fake_gemini):
+    def owner(question):
+        fake_gemini.call("create_task", {"title": "Replace the router", "software": "Router", "priority": "low", "owner": "Ravi"})
+        fake_gemini.text("Done.")
+        host.send({"type": "ask", "question": question})
+        request = host.until("approval_request", 30)[-1]
+        host.send({"type": "approval_result", "id": request["id"], "ok": False})
+        host.until("done", 30)
+        return request["args"]["owner"]
+
+    hello(host)
+    assert owner("Ravi looks after the router. Make a task") == "Ravi"
+    with open(host_env["CLINIC_AGENT_ENV_FILE"], "a") as f:   # another way of loading tools, in the middle of the chat
+        f.write("\nTOOL_LOADING=all\n")
+    assert hello(host)["tool_loading"] == "all"
+    assert owner("Make it again") == "Ravi"
+    host.send({"type": "new_chat"})
+    host.until("cleared")
+    assert owner("Make a task for the router") == ""
+
+
 def test_the_panel_gets_the_servers_prompts(host, fake_gemini):
     ready = hello(host)
     assert [(p["title"], len(p["arguments"])) for p in ready["prompts"]] == [("Weekly patch review", 0), ("Plan an update", 1), ("Explain a vulnerability", 1)]

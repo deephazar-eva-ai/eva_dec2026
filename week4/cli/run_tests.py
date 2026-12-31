@@ -19,6 +19,7 @@ GROUPS = [
     ["tests/test_host_desk.py", "tests/test_extension_browser.py"],
     ["tests/test_clinic_mcp.py", "tests/test_tool_search.py"],
     ["tests/test_clinic_view.py", "tests/test_addresses.py"],
+    ["tests/test_facts.py"],
     ["tests/test_console.py", "tests/test_host.py", "tests/test_watch.py", "tests/test_trace.py", "tests/test_install_host.py"],
 ]
 
