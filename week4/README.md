@@ -195,4 +195,4 @@ No test needs an LLM, a key or the internet. The browser tests need Chrome: they
 
 ## Where things are
 
-`patch_desk/` the MCP server · `clinic_agent/` the agent · `extension/` the Chrome side panel · `host/` the installer · `cli/` the command line and the test runner · `demo_clinic/` week 3's demo clinic (fictional data) · `tests/` · `logs/` · [`docs/demo-script.md`](docs/demo-script.md) what to show in the video
+`patch_desk/` the MCP server · `clinic_agent/` the agent · `extension/` the Chrome side panel · `host/` the installer · `cli/` the command line and the test runner · `demo_clinic/` week 3's demo clinic (fictional data) · `tests/` · `logs/` · [`docs/demo-script.md`](docs/demo-script.md) what to show in the video · [`docs/class-notes-check.md`](docs/class-notes-check.md) what the class notes teach and what is still missing · [`docs/todo.md`](docs/todo.md) the to-do list
