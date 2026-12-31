@@ -1,5 +1,5 @@
 {
- "about": "Made-up answers of GET /api/governance/security and /api/governance/readiness, and what the MCP tools answer with only_open and only_gaps false. MARK is in fields that must never come out. Made by go test ./internal/mcpserver -run Example -update.",
+ "about": "Made-up answers of the governance and notice routes (under /api), and what the MCP tools answer when they aren't asked for only the problems. MARK is in fields that must never come out. Made by go test ./internal/mcpserver -run Example -update.",
  "security": [
   {
    "control": "unique_logins",
@@ -262,6 +262,442 @@
   ],
   "notes": [
    "Who owns each Rule, and which vendors the gaps are about, is not shared with this program. The clinic app shows it, under Governance."
+  ]
+ },
+ "today": "2026-12-31",
+ "vendors": [
+  {
+   "id": "MARK-vendor",
+   "name": "City Lab",
+   "category": "lab",
+   "isPlatform": false,
+   "receivesPatientData": true,
+   "dpaStatus": "requested",
+   "dpaSignedOn": null,
+   "dpaRef": "MARK/ref",
+   "storageCountry": "IN",
+   "incidentContact": "MARK contact",
+   "breachNoticeHours": null,
+   "ddReviewedAt": "2026-06-01T00:00:00.000Z",
+   "ddNextReview": "2027-06-01",
+   "offboardedAt": null,
+   "erasureConfirmedAt": null,
+   "erasureRef": null,
+   "clauses": {
+    "audit": {
+     "present": false,
+     "evidenceRef": "MARK evidence"
+    },
+    "breach_24h": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "confidentiality": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "erase_return": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "purpose": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "rights_help": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "security": {
+     "present": false,
+     "evidenceRef": "MARK evidence"
+    },
+    "subprocessor": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    }
+   },
+   "dd": {
+    "certified": "MARK answer"
+   },
+   "activities": [
+    "MARK activity"
+   ],
+   "flags": [
+    {
+     "code": "vendor_no_dpa",
+     "severity": "red",
+     "text": "City Lab: receives patient data without a signed data processing agreement",
+     "link": "/vendors/MARK",
+     "requirement": "R15.1",
+     "why": "MARK why",
+     "steps": [
+      "MARK step"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "MARK-vendor",
+   "name": "SMS Co",
+   "category": "sms_whatsapp",
+   "isPlatform": false,
+   "receivesPatientData": true,
+   "dpaStatus": "signed",
+   "dpaSignedOn": "2026-01-05",
+   "dpaRef": "MARK/ref",
+   "storageCountry": "IN",
+   "incidentContact": "MARK contact",
+   "breachNoticeHours": 24,
+   "ddReviewedAt": "2026-06-01T00:00:00.000Z",
+   "ddNextReview": "2026-11-01",
+   "offboardedAt": null,
+   "erasureConfirmedAt": null,
+   "erasureRef": null,
+   "clauses": {
+    "audit": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "breach_24h": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "confidentiality": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "erase_return": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "purpose": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "rights_help": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "security": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "subprocessor": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    }
+   },
+   "dd": {
+    "certified": "MARK answer"
+   },
+   "activities": [
+    "MARK activity"
+   ],
+   "flags": []
+  },
+  {
+   "id": "MARK-vendor",
+   "name": "Books Co",
+   "category": "accountant",
+   "isPlatform": false,
+   "receivesPatientData": false,
+   "dpaStatus": "not_needed",
+   "dpaSignedOn": null,
+   "dpaRef": "MARK/ref",
+   "storageCountry": "IN",
+   "incidentContact": "MARK contact",
+   "breachNoticeHours": null,
+   "ddReviewedAt": "2026-06-01T00:00:00.000Z",
+   "ddNextReview": null,
+   "offboardedAt": null,
+   "erasureConfirmedAt": null,
+   "erasureRef": null,
+   "clauses": {},
+   "dd": {
+    "certified": "MARK answer"
+   },
+   "activities": [
+    "MARK activity"
+   ],
+   "flags": []
+  },
+  {
+   "id": "MARK-vendor",
+   "name": "Gone Co",
+   "category": "cloud",
+   "isPlatform": false,
+   "receivesPatientData": true,
+   "dpaStatus": "none",
+   "dpaSignedOn": null,
+   "dpaRef": "MARK/ref",
+   "storageCountry": "IN",
+   "incidentContact": "MARK contact",
+   "breachNoticeHours": null,
+   "ddReviewedAt": "2026-06-01T00:00:00.000Z",
+   "ddNextReview": "2027-06-01",
+   "offboardedAt": "2026-10-01T00:00:00.000Z",
+   "erasureConfirmedAt": null,
+   "erasureRef": null,
+   "clauses": {
+    "audit": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "breach_24h": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "confidentiality": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "erase_return": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "purpose": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "rights_help": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "security": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    },
+    "subprocessor": {
+     "present": true,
+     "evidenceRef": "MARK evidence"
+    }
+   },
+   "dd": {
+    "certified": "MARK answer"
+   },
+   "activities": [
+    "MARK activity"
+   ],
+   "flags": []
+  }
+ ],
+ "vendors_answer_with_names": {
+  "vendors_checked": 3,
+  "offboarded_not_shown": 1,
+  "offboarded_erasure_not_confirmed": 1,
+  "with_problems": 2,
+  "vendors": [
+   {
+    "vendor": "City Lab",
+    "category": "lab",
+    "receives_patient_data": true,
+    "agreement": "requested",
+    "agreement_signed_on": null,
+    "storage_country": "IN",
+    "breach_notice_hours": null,
+    "missing_clauses": [
+     "Keeps reasonable security safeguards (Rule 6)",
+     "Lets us check compliance (audit or report)"
+    ],
+    "next_review": "2027-06-01",
+    "review_overdue": false,
+    "problems": [
+     "no signed data processing agreement (status: requested)",
+     "missing key clause(s): Keeps reasonable security safeguards (Rule 6)"
+    ],
+    "flags": [
+     "red: City Lab: receives patient data without a signed data processing agreement"
+    ]
+   },
+   {
+    "vendor": "SMS Co",
+    "category": "sms_whatsapp",
+    "receives_patient_data": true,
+    "agreement": "signed",
+    "agreement_signed_on": "2026-01-05",
+    "storage_country": "IN",
+    "breach_notice_hours": 24,
+    "missing_clauses": [],
+    "next_review": "2026-11-01",
+    "review_overdue": true,
+    "problems": [
+     "review overdue since 2026-11-01"
+    ],
+    "flags": []
+   },
+   {
+    "vendor": "Books Co",
+    "category": "accountant",
+    "receives_patient_data": false,
+    "agreement": "not_needed",
+    "agreement_signed_on": null,
+    "storage_country": "IN",
+    "breach_notice_hours": null,
+    "missing_clauses": [],
+    "next_review": null,
+    "review_overdue": false,
+    "problems": [],
+    "flags": []
+   }
+  ],
+  "notes": [
+   "1 vendor(s) no longer used received patient data, and haven't confirmed in writing that it was erased or returned. The clinic app shows which, under Vendors."
+  ]
+ },
+ "notice": {
+  "id": "MARK-notice",
+  "version": "3",
+  "lang": "en",
+  "title": "MARK title",
+  "body": "MARK body",
+  "sha256": "MARK",
+  "effectiveFrom": "2026-11-20T04:30:00.000Z",
+  "isDraftTranslation": false,
+  "purposeCodes": [
+   "MARK"
+  ]
+ },
+ "notice_readiness": [
+  {
+   "lang": "en",
+   "isDraftTranslation": false,
+   "draftStrings": 0,
+   "purposesInEnglish": []
+  },
+  {
+   "lang": "mr",
+   "isDraftTranslation": true,
+   "draftStrings": 14,
+   "purposesInEnglish": [
+    {
+     "code": "sms_reminders",
+     "reason": "no_translation"
+    }
+   ]
+  }
+ ],
+ "notice_answer": {
+  "published": {
+   "version": "3",
+   "effective_from": "2026-11-20T10:00:00+05:30"
+  },
+  "languages_checked": 2,
+  "languages_not_ready": 1,
+  "languages": [
+   {
+    "lang": "en",
+    "language": "English",
+    "ready": true,
+    "draft_translation": false,
+    "draft_strings": 0,
+    "purposes_shown_in_english": []
+   },
+   {
+    "lang": "mr",
+    "language": "Marathi",
+    "ready": false,
+    "draft_translation": true,
+    "draft_strings": 14,
+    "purposes_shown_in_english": [
+     "sms_reminders (no_translation)"
+    ]
+   }
+  ]
+ },
+ "training": {
+  "records": [
+   {
+    "id": "MARK-record",
+    "staffId": "s1",
+    "staffName": "MARK s1",
+    "role": "owner",
+    "module": "induction",
+    "assignedAt": "2026-08-01T00:00:00.000Z",
+    "dueAt": "2026-08-31T00:00:00.000Z",
+    "completedAt": "2026-08-10T00:00:00.000Z",
+    "refresherDue": null,
+    "overdue": false
+   },
+   {
+    "id": "MARK-record",
+    "staffId": "s2",
+    "staffName": "MARK s2",
+    "role": "receptionist",
+    "module": "induction",
+    "assignedAt": "2026-08-01T00:00:00.000Z",
+    "dueAt": "2026-08-31T00:00:00.000Z",
+    "completedAt": "2026-08-10T00:00:00.000Z",
+    "refresherDue": null,
+    "overdue": false
+   },
+   {
+    "id": "MARK-record",
+    "staffId": "s2",
+    "staffName": "MARK s2",
+    "role": "receptionist",
+    "module": "reception",
+    "assignedAt": "2026-08-01T00:00:00.000Z",
+    "dueAt": "2026-08-31T00:00:00.000Z",
+    "completedAt": null,
+    "refresherDue": null,
+    "overdue": true
+   }
+  ],
+  "acknowledgements": [
+   {
+    "staffId": "s1",
+    "name": "MARK s1",
+    "role": "owner",
+    "acknowledgedAt": "2026-08-01T00:00:00.000Z",
+    "version": "MARK"
+   },
+   {
+    "staffId": "s2",
+    "name": "MARK s2",
+    "role": "receptionist",
+    "acknowledgedAt": null,
+    "version": "MARK"
+   },
+   {
+    "staffId": "s3",
+    "name": "MARK s3",
+    "role": "receptionist",
+    "acknowledgedAt": "2026-08-01T00:00:00.000Z",
+    "version": "MARK"
+   }
+  ]
+ },
+ "training_answer": {
+  "staff_checked": 3,
+  "staff_with_no_module_assigned": 1,
+  "by_role": {
+   "owner": {
+    "staff": 1,
+    "overdue_modules": 0,
+    "not_acknowledged": 0
+   },
+   "receptionist": {
+    "staff": 2,
+    "overdue_modules": 1,
+    "not_acknowledged": 1
+   }
+  },
+  "by_module": {
+   "induction": {
+    "assigned": 2,
+    "completed": 2,
+    "overdue": 0
+   },
+   "reception": {
+    "assigned": 1,
+    "completed": 0,
+    "overdue": 1
+   }
+  },
+  "notes": [
+   "Staff names are never shared with an AI program. The clinic app shows who, under Governance, Training.",
+   "Staff with no module assigned have nothing overdue, but haven't been trained either: say so."
   ]
  }
 }

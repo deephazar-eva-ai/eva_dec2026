@@ -304,3 +304,24 @@ def test_governance_tools_and_the_clinic_apps_own_mcp_tools_answer_alike():
         if r["rule"] in ("rule8", "rule10", "rule11"):
             r["gaps"] = [re.sub(r"^\d+ ", "Some ", g) for g in r["gaps"]]
     assert ours == example["readiness_answer_with_names"]
+
+
+def test_register_tools_and_the_clinic_apps_own_mcp_tools_answer_alike():
+    """The differences: /mcp counts former vendors that have not confirmed erasure, counts training by module,
+    and never says which staff member a training record is about."""
+    example = json.loads((Path(__file__).parent / "fixtures" / "governance.json").read_text())
+
+    ours = run("get_vendor_status", {"only_problems": False}, {"/api/governance/vendors": example["vendors"]})["data"]
+    theirs = example["vendors_answer_with_names"]
+    for v in ours["vendors"] + theirs["vendors"]:   # the clauses come in another order
+        v["missing_clauses"].sort()
+    assert all(theirs[k] == v for k, v in ours.items())
+
+    ours = run("get_notice_status", {"only_problems": False}, {
+        "/api/privacy/notices/current?lang=en": example["notice"], "/api/privacy/notices/readiness": example["notice_readiness"]})["data"]
+    assert ours == example["notice_answer"]
+
+    ours = run("get_training_status", {"only_overdue": False}, {"/api/governance/training": example["training"]})["data"]
+    theirs = example["training_answer"]
+    assert (ours["staff_checked"], ours["by_role"]) == (theirs["staff_checked"], theirs["by_role"])
+    assert "staff" not in theirs
