@@ -1,0 +1,221 @@
+# Week 4 video: voiceover script
+
+The words to say while recording the week 4 demo: the Clinic Desk Agent, a Chrome side panel whose Python agent now uses our own MCP server. The setup steps and a one-line version of each scene are in [demo-script.md](../demo-script.md).
+
+**Running time:** about 8 minutes, or about 7 without the scenes marked *optional*. This is spoken at a calm speed, with short waits for the tools.
+
+Everything about the clinic is fictional: Sunrise Family Clinic, Ravi Kumar, the devices and the vendors are the demo clinic's made-up data. The vulnerabilities are real and live.
+
+**How to read this script**
+
+- **Do** is what you click or type. **Say** is what you read aloud.
+- The model writes its answers fresh each time, and the catalogue is live. If the answer names other software, say what you see.
+- Text in [square brackets] is a choice: say the part that fits the screen.
+- Pause while a tool runs. The steps filling the panel are the proof that the tools are really called.
+
+## Before you press record
+
+1. Do the steps in [demo-script.md → Before recording](../demo-script.md#before-recording). Start with an **empty register**, or the tasks won't be T-001 and T-002.
+2. Reload the extension in `chrome://extensions`, so that it uses the newest code.
+3. The panel says **connected**, **21 tools, loaded when needed** and **clinic app over MCP**. **Read only** is off.
+4. A terminal is open in `week4/`, cleared, with large text.
+5. Close `.env` and Settings. **Never show them: they hold your key.**
+
+---
+
+## Scene 1: What this is (≈ 35 s)
+
+**On screen:** the demo clinic's tab, with the side panel open.
+
+**Say:**
+> This is the Clinic Desk Agent. Last week, it could tell a small clinic that it wasn't ready for the security rule of India's data protection law. But it could only tell. It couldn't help to fix anything.
+>
+> This week, I built an MCP server for it. Now it can find the weaknesses that attackers are using today, keep a list of what to fix, and show that list on a live dashboard.
+
+---
+
+## Scene 2: One prompt, three kinds of tool (≈ 70 s)
+
+**Do:** under **Run an example…**, choose **1** (One prompt, all three kinds of tool).
+
+**Say:**
+> I'll start with one prompt. Check our software for weaknesses that attackers are using right now. Save the two most urgent as tasks. Then show me everything on the dashboard.
+>
+> For that, it needs all three kinds of tool: the internet, a file on this computer, and a user interface.
+
+**Do:** wait for the `check_clinic_software` step, and open its result.
+
+**Say:**
+> The first tool goes to the internet. It reads the live catalogue of the American cyber security agency, CISA, and compares it with the software this clinic uses.
+>
+> But the catalogue doesn't know which versions we have. So the agent also reads the clinic's own device list, and puts what we're sure about at the top.
+
+---
+
+## Scene 3: It has to ask me (≈ 55 s)
+
+**Do:** when the first approval card appears, point at the title, the priority and the owner. Don't press anything yet.
+
+**Say:**
+> Now it stops. It wants to save a task, and it isn't allowed to do that without asking me. That rule is in the code, not in the prompt, so the model can't talk its way around it.
+>
+> The first task is the clinic's firewall. This weakness is used for ransomware, so it's critical, and it's due in two days. The owner is Ravi Kumar, because the device list says that he looks after the firewall.
+
+**Do:** press **Approve**. Wait for the second card and read it.
+
+**Say:**
+> And here's the second one. [It has an owner too, from the same list. / This one has no owner. The device list doesn't name anybody, so the agent leaves it empty and doesn't make up a name.]
+
+**Do:** press **Approve**.
+
+---
+
+## Scene 4: The dashboard (≈ 60 s)
+
+**On screen:** the dashboard opens in a new tab.
+
+**Do:** scroll slowly through **Overview**, then open **Board**.
+
+**Say:**
+> And this is the third kind of tool: a dashboard, made with Prefab. It comes from the MCP server itself. The model only gets a short summary, and I get the whole page.
+>
+> It shows what's late, what's critical, and who has the work.
+
+**Do:** on **Board**, press **Start** on the firewall task. Then open **Threats**, and press **Create a task** on a product that has none.
+
+**Say:**
+> It isn't just a picture. When I press Start, the task moves to In progress. And here, one click turns a live threat into a new task. These buttons use the same MCP tools as the agent, and they change the same file.
+
+---
+
+## Scene 5: A second MCP server (≈ 35 s)
+
+**Do:** open the **Clinic** tab. Point at the firewall: its versions, who looks after it, and **In the register: T-001**.
+
+**Say:**
+> This tab comes from a second MCP server, the one in the clinic's own app. It knows every device: this firewall runs version 7.0.13, and it needs 7.0.14 or later. It also knows that the task is already in the register, so nobody does the work twice.
+>
+> So the agent is one client with two servers: one over standard input and output, the other over HTTP, with a token.
+
+---
+
+## Scene 6: The agent knows what I did (≈ 30 s)
+
+**Do:** go back to the side panel. Type **What did I just change?** and press **Ask**.
+
+**Say:**
+> I made those changes on the page, not in the chat. Does the agent know?
+
+**Do:** wait for the answer.
+
+**Say:**
+> It does. It names the task I started, and the one I created.
+
+---
+
+## Scene 7: Questions from the server (≈ 30 s, optional)
+
+**Do:** under **Pick a question…**, choose **Explain a vulnerability**. Type `CVE-2024-21762` and press **Fill in the question**. Point at the text, then empty the box. Don't press **Ask**.
+
+**Say:**
+> An MCP server can offer more than tools. These are prompts: ready-made questions that I pick, not the model. I fill in one detail, and I can read the whole question before I send it.
+
+---
+
+## Scene 8: A failure (≈ 35 s)
+
+**Do:** type **Mark task T-999 as done.** and press **Ask**.
+
+**Say:**
+> Now, what happens when something goes wrong? Task 999 doesn't exist.
+
+**Do:** open the step with the error, then point at the answer.
+
+**Say:**
+> The tool doesn't just say "error". It tells the model what to do next: look at the list, and don't guess. So the agent tells me that there's no such task, and nothing has been changed.
+
+---
+
+## Scene 9: I say no (≈ 35 s)
+
+**Do:** under **Run an example…**, choose **3** (Approval: you say no). When the red card appears, type **We still need it** as the reason, and press **Decline**.
+
+**Say:**
+> Next, I ask it to delete a task. The card shows me the real title from the file, so I can see exactly what would be lost.
+>
+> And I say no. The task is still there, and the agent accepts it.
+
+---
+
+## Scene 10: Read only (≈ 35 s)
+
+**Do:** turn on **Read only** at the top of the panel. Under **Run an example…**, choose **2** (Permission).
+
+**Say:**
+> There's a second lock. With Read only on, the server itself has no permission to write. I ask for a new task anyway.
+
+**Do:** wait for the refusal, and point at the error.
+
+**Say:**
+> And the server refuses. This time I'm not even asked, because no prompt and no approval can get past it.
+
+**Do:** turn **Read only** off again.
+
+---
+
+## Scene 11: Every call is on record (≈ 30 s, optional)
+
+**Do:** press **🖥 LLM console** and scroll slowly.
+
+**Say:**
+> This window shows every request to the model, and every response. Look at the start of a question: the model gets only two tools, one to search for tools and one to call them. It loads the others when it needs them, so each request stays small.
+
+---
+
+## Scene 12: The tests (≈ 35 s)
+
+**On screen:** the terminal.
+
+**Do:** run `uv run pytest tests/test_contract.py -v`.
+
+**Say:**
+> Last, the contract tests. They call the MCP server directly, with no language model and no key. They check the permissions, the error messages, and what the tools return, field by field.
+
+**Do:** wait for the green line at the end.
+
+**Say:**
+> All of them pass, in a few seconds. The whole project has about a thousand tests, and their output is in the repository, with the logs of eight example runs.
+
+---
+
+## Scene 13: The end (≈ 10 s)
+
+**On screen:** the dashboard, on **Overview**.
+
+**Say:**
+> So that's the Clinic Desk Agent. It finds what's dangerous, it asks before it changes anything, and it shows its work. Thank you for watching.
+
+---
+
+## What the assignment asks for, and where the video shows it
+
+| Requirement | Scene |
+|---|---|
+| An internet tool, a local file and a Prefab interface, all from one prompt | 2, 3 and 4 |
+| Permission or approval | 3, 9 and 10 |
+| An error that tells the model what to do next | 8 |
+| Contract tests without a model | 12 |
+| The tool calls (the logs) | the steps in the panel in every scene, and 11 |
+
+If you need a shorter video, leave out scene 7 first. If you leave out scene 11, open one more step in the panel, so that the tool calls are clearly seen.
+
+## If something goes wrong while recording
+
+| What you see | What to do |
+|---|---|
+| "Trying again in 8 seconds" | The free limit per minute is reached. Wait, it goes on by itself; cut the pause later |
+| "first turn Read only off" under the examples | Turn **Read only** off, then choose the example again |
+| The firewall isn't one of the two tasks | The register wasn't empty: the firewall had a task already. Empty it and start scene 2 again |
+| Scene 6 doesn't mention your changes | You pressed **New chat** in between. Change something on the board and ask again |
+| The **Clinic** tab says it isn't connected | The demo clinic isn't running, or its two lines aren't in `.env`. Start it, then close and open the panel |
+| "The agent isn't installed" | Run `uv run python host/install_host.py`, then close and open the panel |
