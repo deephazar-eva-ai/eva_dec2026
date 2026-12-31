@@ -24,6 +24,7 @@ class ClinicMcp(McpToolbox):
     """Same connection handling as the patch desk's, over HTTP and with a token. Every tool only reads."""
 
     label = "The clinic app"
+    prefix = "clinic_app"
     start_seconds = 10
     offers_more = False   # only tools
 

@@ -46,6 +46,7 @@ class McpToolbox:
     """One MCP server over stdio. The connection lives in its own thread; every method may be called from any thread."""
 
     label = "The patch desk server"
+    prefix = "patch_desk"   # goes in front of a tool's name when another tool already has that name
     start_seconds = START_SECONDS
     offers_more = True   # also ask for its prompts and its rules
 
@@ -259,6 +260,8 @@ def _first_things_first(name: str, result: dict) -> dict:
 
 # The clinic app's MCP server has no such tool: requests and incidents wait for a privacy review. It stays on the signed-in tab.
 TAB_ONLY = {"list_open_deadlines"}
+# Tool search puts these two in front of all others, so no server's tool may have their names.
+RESERVED = {"search_tools", "call_tool"}
 
 
 class AgentTools:
@@ -294,7 +297,7 @@ class AgentTools:
 
     def catalogue(self) -> list[dict]:
         """Every tool there is now. If a server can't be reached, the others still work, and `problem` says so."""
-        out, problems = self.own_tools(), []
+        out, problems, up = self.own_tools(), [], []
         for server, rest in ((self.mcp, "The clinic tools still work."), (self.clinic, "The other tools still work.")):
             if server is None:
                 continue
@@ -303,11 +306,34 @@ class AgentTools:
             except ServerDown as e:
                 problems.append(f"{e} {rest}")
                 continue
-            taken = {t["name"] for t in out}
-            out += [{"name": n, "description": server.tools[n].description or n, "input_schema": server.tools[n].input_schema}
-                    for n in server.for_model() if n not in taken]
+            up.append(server)
+        for name, (server, real) in self._names().items():
+            if server in up:
+                t = server.tools[real]
+                other = "" if name == real else f"This is {server.label[0].lower()}{server.label[1:]}'s own {real}; the tool named {real} is a different one. "
+                out.append({"name": name, "description": other + (t.description or real), "input_schema": t.input_schema})
         self.problem = " ".join(problems)
         return out
+
+    def _names(self) -> dict[str, tuple[McpToolbox, str]]:
+        """The name the LLM uses → the server and the tool's name there. When two tools have the same name, one keeps it and the other gets
+        its server's name in front, so none is hidden. This process comes first, then the clinic app for the tools it is known for, then the patch desk."""
+        names: dict[str, tuple[McpToolbox, str]] = {}
+        taken = RESERVED | {t["name"] for t in self.own_tools()}
+        clinic = self.clinic.for_model() if self.clinic else []
+        known = local.CLINIC_TOOLS - TAB_ONLY if self.clinic else set()
+        if self.clinic:
+            names = {n: (self.clinic, n) for n in clinic if n in known}
+        for server, offered in ((self.mcp, self.mcp.for_model()), (self.clinic, [n for n in clinic if n not in known])):
+            every = {*taken, *known, *names, *offered}   # a new name must not take one that a tool of this server has
+            for real in offered:
+                name = real
+                if name in taken or name in known or name in names:
+                    name = f"{server.prefix}__{real}"
+                    while name in every:
+                        name += "_"
+                names[name] = (server, real)
+        return names
 
     def declarations(self) -> list[dict]:
         """What the LLM is given."""
@@ -326,17 +352,19 @@ class AgentTools:
                 "its order: the first action in it comes first in your answer, also when it is not about software and when the user asks for other things as well. get_backup_status is about backups. If an answer says that names were left out, do not say that nobody is assigned: say that the agent "
                 "may not see names, and leave the owner of a task empty unless the user names one."]
 
-    def _from_clinic(self, name: str) -> bool:
-        if not self.clinic or name in self.mcp.tools:
-            return False
+    def _from_clinic(self, name: str) -> str | None:
+        """The tool's name in the clinic app, if it is one of its tools."""
+        if not self.clinic:
+            return None
         if name in local.CLINIC_TOOLS - TAB_ONLY:
-            return True
-        if not self.clinic.tools:
+            return name
+        if not self.clinic.tools and name not in self.mcp.for_model():
             try:
                 self.clinic.start()
             except ServerDown:
-                return False
-        return name in self.clinic.for_model()
+                return None
+        server, real = self._names().get(name, (None, ""))
+        return real if server is self.clinic else None
 
     def run(self, name: str, args: dict | None, env) -> dict:
         """Never raises, except when the user stops the run or closes the panel."""
@@ -391,18 +419,19 @@ class AgentTools:
     def _run(self, name: str, args: dict | None, env) -> dict:
         if any(t["name"] == name for t in self.own_tools()):
             return local.run_tool(name, args, env)
-        if self._from_clinic(name):
+        if at_clinic := self._from_clinic(name):
             if not isinstance(args or {}, dict):
                 return local.fail(f"The arguments of {name} must be an object. Correct them and call it again.")
-            return _first_things_first(name, self.clinic.ask(name, args or {}))
+            return _first_things_first(name, self.clinic.ask(at_clinic, args or {}))
         try:
             self.mcp.start()
-            if name not in self.mcp.for_model():
+            server, real = self._names().get(name, (None, ""))
+            if server is not self.mcp:
                 names = [t["name"] for t in self.catalogue()]
                 return local.fail(f'There is no tool called "{name}". The tools are: {", ".join(names)}.' + (f" Not available now: {self.problem}" if self.problem else ""))
             if not isinstance(args or {}, dict):
                 return local.fail(f"The arguments of {name} must be an object. Correct them and call it again.")
-            args = args or {}
+            args, name = args or {}, real   # from here on, every rule and the approval are about the server's own name
             if self.mcp.is_read(name) or not self.mcp.read_only:
                 args, refused = self.addresses.check(name, args)
                 if refused:
