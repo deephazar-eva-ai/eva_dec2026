@@ -1,64 +1,38 @@
 {
   "title": "Log: example-4-wrong-id (Error: a task that does not exist)",
   "model": "Gemini: gemini-2.5-flash",
-  "at": "2026-12-31 16:52 IST",
+  "at": "2026-12-31 17:19 IST",
   "server": "patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)",
   "tools_used": [
     "search_tools",
+    "update_task",
     "search_tools",
-    "update_task"
+    "list_tasks"
   ],
   "steps": [
     {
       "kind": "question",
       "text": "Mark task T-999 as done.",
-      "at": "2026-12-31T16:52:19+05:30"
+      "at": "2026-12-31T17:19:03+05:30"
     },
     {
       "kind": "llm_call",
       "n": 1,
       "history_items": 1,
-      "at": "2026-12-31T16:52:19+05:30"
+      "at": "2026-12-31T17:19:03+05:30"
     },
     {
       "kind": "tool_call",
       "n": 1,
-      "name": "search_tools",
-      "args": {
-        "queries": [
-          "update_task"
-        ]
-      },
-      "at": "2026-12-31T16:52:22+05:30"
-    },
-    {
-      "kind": "tool_result",
-      "n": 1,
-      "name": "search_tools",
-      "result": {
-        "ok": false,
-        "error": "query must be a few words, or the names of tools."
-      },
-      "at": "2026-12-31T16:52:22+05:30"
-    },
-    {
-      "kind": "llm_call",
-      "n": 2,
-      "history_items": 3,
-      "at": "2026-12-31T16:52:22+05:30"
-    },
-    {
-      "kind": "tool_call",
-      "n": 2,
       "name": "search_tools",
       "args": {
         "query": "update_task"
       },
-      "at": "2026-12-31T16:52:25+05:30"
+      "at": "2026-12-31T17:19:06+05:30"
     },
     {
       "kind": "tool_result",
-      "n": 2,
+      "n": 1,
       "name": "search_tools",
       "result": {
         "ok": true,
@@ -189,63 +163,173 @@
           ]
         }
       },
-      "at": "2026-12-31T16:52:25+05:30"
+      "at": "2026-12-31T17:19:06+05:30"
     },
     {
       "kind": "llm_call",
-      "n": 3,
-      "history_items": 5,
-      "at": "2026-12-31T16:52:25+05:30"
-    },
-    {
-      "kind": "reasoning",
-      "n": 3,
-      "text": "I am about to update task T-999 to mark it as done.",
-      "at": "2026-12-31T16:52:26+05:30"
+      "n": 2,
+      "history_items": 3,
+      "at": "2026-12-31T17:19:06+05:30"
     },
     {
       "kind": "tool_call",
-      "n": 3,
+      "n": 2,
       "name": "update_task",
       "args": {
         "task_id": "T-999",
         "status": "done"
       },
-      "at": "2026-12-31T16:52:26+05:30"
+      "at": "2026-12-31T17:19:10+05:30"
     },
     {
       "kind": "tool_result",
-      "n": 3,
+      "n": 2,
       "name": "update_task",
       "result": {
         "ok": false,
         "error": "There is no task T-999. Call list_tasks to see the ids that exist. Do not guess one."
       },
-      "at": "2026-12-31T16:52:26+05:30"
+      "at": "2026-12-31T17:19:10+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 3,
+      "history_items": 5,
+      "at": "2026-12-31T17:19:10+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 3,
+      "name": "search_tools",
+      "args": {
+        "query": "list_tasks"
+      },
+      "at": "2026-12-31T17:19:11+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 3,
+      "name": "search_tools",
+      "result": {
+        "ok": true,
+        "data": {
+          "tools": [
+            {
+              "name": "list_tasks",
+              "description": "List the tasks saved in the patch register: which work is still open, overdue or done, the most urgent first. Notes are left out; get_task returns them.",
+              "input_schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "open",
+                          "in_progress",
+                          "blocked",
+                          "done"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "enum": [
+                          "not_done",
+                          "all"
+                        ],
+                        "type": "string"
+                      }
+                    ],
+                    "default": "all",
+                    "description": "not_done: everything that still needs work"
+                  },
+                  "priority": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "critical",
+                          "high",
+                          "medium",
+                          "low"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Only this priority"
+                  },
+                  "overdue_only": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "search": {
+                    "default": "",
+                    "description": "Words in the title, software, owner or CVE id",
+                    "maxLength": 100,
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "at": "2026-12-31T17:19:11+05:30"
     },
     {
       "kind": "llm_call",
       "n": 4,
       "history_items": 7,
-      "at": "2026-12-31T16:52:26+05:30"
+      "at": "2026-12-31T17:19:11+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 4,
+      "name": "list_tasks",
+      "args": {},
+      "at": "2026-12-31T17:19:12+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 4,
+      "name": "list_tasks",
+      "result": {
+        "ok": true,
+        "data": {
+          "tasks_in_register": 0,
+          "found": 0,
+          "tasks": [],
+          "hint": "The register is empty. Nothing has been saved yet."
+        }
+      },
+      "at": "2026-12-31T17:19:12+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 5,
+      "history_items": 9,
+      "at": "2026-12-31T17:19:12+05:30"
     },
     {
       "kind": "answer",
-      "n": 4,
-      "text": "Task T-999 does not exist, so it could not be updated. Please check the task ID and try again.",
+      "n": 5,
+      "text": "I am checking the patch register to see the available tasks, but it is currently empty, so task T-999 could not be found.",
       "usage": {
-        "promptTokenCount": 2037,
-        "candidatesTokenCount": 26,
-        "totalTokenCount": 2063,
+        "promptTokenCount": 2302,
+        "candidatesTokenCount": 30,
+        "totalTokenCount": 2332,
         "promptTokensDetails": [
           {
             "modality": "TEXT",
-            "tokenCount": 2037
+            "tokenCount": 2302
           }
         ],
         "serviceTier": "standard"
       },
-      "at": "2026-12-31T16:52:27+05:30"
+      "at": "2026-12-31T17:19:15+05:30"
     }
   ],
   "contents": [
@@ -263,43 +347,11 @@
           "functionCall": {
             "name": "search_tools",
             "args": {
-              "queries": [
-                "update_task"
-              ]
-            },
-            "id": "call_12112103874444982109"
-          },
-          "thoughtSignature": "EqMBCqABAVjVB3s/4BOEE4t+TdoNYUCctmuTOCkvPzYELSrNaXmdMtS8qTmlclO82pewhGjcDSCNi0B3vEm2fkeIw0gZ9fJ8UL6YPR83x7PJSikcOdS5b7oEIraNDUrtudqb+KnYkroR7PjyPt5ad5C7jk3Hz0tHBPvp4iikk3VPWNPB4+IfxIDbJMjLn3dzk4YIbG0HaJmJAbX6Z4lle2In2dZNVA=="
-        }
-      ],
-      "role": "model"
-    },
-    {
-      "role": "user",
-      "parts": [
-        {
-          "functionResponse": {
-            "id": "call_12112103874444982109",
-            "name": "search_tools",
-            "response": {
-              "ok": false,
-              "error": "query must be a few words, or the names of tools."
-            }
-          }
-        }
-      ]
-    },
-    {
-      "parts": [
-        {
-          "functionCall": {
-            "name": "search_tools",
-            "args": {
               "query": "update_task"
             },
-            "id": "call_7108655918501940793"
+            "id": "call_1191965851993665156"
           },
-          "thoughtSignature": "EqMBCqABAVjVB3s5G9K6qqaCwsXGg083PgmtFDctw1aDDo4+LxhcPYHUiWBW7xD9011bTO438HW2QPRlcCTJ5fUXGCqoSqFlfUTu5cHXwJ4UInXwOy+kI+R5wl9ge4yHUuyUEY5Ovi2JOrBlSQDqs32cbpVnO2o19FMtUPfFszP0vtKxWdqNnPILq8D7qkEmwROmZSH74y6cmebWIXY0lJvVTIoaCw=="
+          "thoughtSignature": "EqQBCqEBAVjVB3tioZGyOtoovyGzs5l4+TiHjN9Slfu31zF4AqSNNuuORxsTL4lzaoQMR6eLNcq9ystm1GL+P71azwNAfdgLqqF0FcfrB1se/vsPBeYUsr3tqoBH9oUzE7s0rsQDj1laoWcZcM+KD9NqpTxNUXgrObDR5oTDmnmYOOOPR1RH/ol+mwzUTMercnpxKB4P0oHEoBKrxjDGu13M6crgKTE="
         }
       ],
       "role": "model"
@@ -309,7 +361,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_7108655918501940793",
+            "id": "call_1191965851993665156",
             "name": "search_tools",
             "response": {
               "ok": true,
@@ -447,9 +499,6 @@
     {
       "parts": [
         {
-          "text": "I am about to update task T-999 to mark it as done."
-        },
-        {
           "functionCall": {
             "name": "call_tool",
             "args": {
@@ -459,9 +508,9 @@
               },
               "name": "update_task"
             },
-            "id": "call_10862966733812440584"
+            "id": "call_15035083302505972968"
           },
-          "thoughtSignature": "EqMBCqABAVjVB3s45WapsK+Rin2oQfFfPdxjyZgcrxk9YpNn465oH//SGOd90UY/fPTPS6D+aUUZXSu6aC/di4Q2i8xtrTweTOMADkfJjf6xdLkVPtyLpK+Mez6903pwIjTBBOz7Tq1CWYAq2aLtttjgUwDiNDOxLGLkZjKZ20PXRrRMMmr6XArmfhxEzbNxPufwyNuCTUWZ621WaMUg7SY6I/w5wA=="
+          "thoughtSignature": "EqQBCqEBAVjVB3vAQVP9VgxPqcAvn08iMZ10oWQoZ6fNPsH6AWiJSwjJQnRi2Qo2l1Kxlb/Oznpc1dcLJxx2m89BRCfS6YKseflArvc4hL5UDxjbwU76/IjWeWT+84CWcacRhrtM2tiZtn6NJoxEoSp1W6ond0BvrmAGyqK5fsgqePSITUrT8/7gE+lBpuhr+BbKqrRZX2jYUFDe/pIj4ry7wMuX5Uo="
         }
       ],
       "role": "model"
@@ -471,7 +520,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_10862966733812440584",
+            "id": "call_15035083302505972968",
             "name": "call_tool",
             "response": {
               "ok": false,
@@ -484,8 +533,137 @@
     {
       "parts": [
         {
-          "text": "Task T-999 does not exist, so it could not be updated. Please check the task ID and try again.",
-          "thoughtSignature": "EqMBCqABAVjVB3uWRKKCLHN8WAZMF5WLUAn4qkrJ7SywK6pOY2RbB1EnMPHS2pob+JsyTUp/1WE0gx7BmDqb+/B8DvB4Jn+ApDzqAUMnCQqN7uXhDR77c8kpecHfL5itHpfVOdA0w1v3jlfuwvhgRw5el7+LNN2en6vgbhDISAgbFfm3sXCfInCE6TJd70R1mQybqKhCLKutGTlXft7ipdpD9tdfRA=="
+          "functionCall": {
+            "name": "search_tools",
+            "args": {
+              "query": "list_tasks"
+            },
+            "id": "call_11592056828575877593"
+          },
+          "thoughtSignature": "EqQBCqEBAVjVB3tmMf3YamRLqz/KDth+H9FqFCRJH4232QDa6qdf113jvRkwW6s1kDpbwcnmF+OLTmNgAmOtWJpTKlSIYF8MuBd2e1lvFtWZXZDGGlc3sZ+UTg22uD33AEAHgCHE+DSl/gqVMT2P242zH1F8RI5m0+nc2ZxqnnBzWSmUMqNajTc8mk5m6oNet3TZPy+HslCx+VeuoZSfkf0qDnz27a0="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_11592056828575877593",
+            "name": "search_tools",
+            "response": {
+              "ok": true,
+              "data": {
+                "tools": [
+                  {
+                    "name": "list_tasks",
+                    "description": "List the tasks saved in the patch register: which work is still open, overdue or done, the most urgent first. Notes are left out; get_task returns them.",
+                    "input_schema": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "status": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "open",
+                                "in_progress",
+                                "blocked",
+                                "done"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "enum": [
+                                "not_done",
+                                "all"
+                              ],
+                              "type": "string"
+                            }
+                          ],
+                          "default": "all",
+                          "description": "not_done: everything that still needs work"
+                        },
+                        "priority": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "critical",
+                                "high",
+                                "medium",
+                                "low"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Only this priority"
+                        },
+                        "overdue_only": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "search": {
+                          "default": "",
+                          "description": "Words in the title, software, owner or CVE id",
+                          "maxLength": 100,
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "functionCall": {
+            "name": "call_tool",
+            "args": {
+              "name": "list_tasks",
+              "arguments": {}
+            },
+            "id": "call_2130410490692736307"
+          },
+          "thoughtSignature": "EqQBCqEBAVjVB3u9/LWmzbjy2V/X6uhR1D6voJdwSbMmfBWqe3W0q0RusgCVtiChfOVP40IJWZrcgGTPYHtcO2NieQzEP9VrLxc7OcAfZyzdWfgajRDbpkVWA6u5rvdPHJ36gPerlPS6PGYTuv2FIFnm/trezWSmgX5G0l8i4qQKJbb+MPQOa42sj60ptduusgOiMW+EyQb+4+APMq/VMAReKigz9AM="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_2130410490692736307",
+            "name": "call_tool",
+            "response": {
+              "ok": true,
+              "data": {
+                "tasks_in_register": 0,
+                "found": 0,
+                "tasks": [],
+                "hint": "The register is empty. Nothing has been saved yet."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "text": "I am checking the patch register to see the available tasks, but it is currently empty, so task T-999 could not be found.",
+          "thoughtSignature": "EqQBCqEBAVjVB3u1FSMcHdfsy8ivmVjx+oGck8dA/odUTNEYYPhm+YFseh288FrdZnGYMRSNDUlQ0UbvuiM2RkFJsf9esBrdwHFJJLkdEE7c7lRbRIg/9153TmMWwVN2Tbq183IqlOaWECYP1ZDqwbvnzZcTK+K9m5kAuXqfgYAbVNGlt+m2QF5msilFcpZJ6i5eX55G7ywO0Se7lJEXbvNZpB0CgkA="
         }
       ],
       "role": "model"

@@ -1,7 +1,7 @@
 # Log: example-4-wrong-id (Error: a task that does not exist)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 16:52 IST  
+Run at: 2026-12-31 17:19 IST  
 MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-4-wrong-id.trace.jsonl](example-4-wrong-id.trace.jsonl)
 
@@ -10,27 +10,6 @@ Raw LLM requests and responses: [example-4-wrong-id.trace.jsonl](example-4-wrong
 Mark task T-999 as done.
 
 ### LLM call 1 (sent the whole history: 1 item)
-
-🔧 **Tool call:** `search_tools`
-
-```json
-{
-  "queries": [
-    "update_task"
-  ]
-}
-```
-
-📦 **Tool result** (`search_tools`, error)
-
-```json
-{
-  "ok": false,
-  "error": "query must be a few words, or the names of tools."
-}
-```
-
-### LLM call 2 (sent the whole history: 3 items)
 
 🔧 **Tool call:** `search_tools`
 
@@ -174,9 +153,7 @@ Mark task T-999 as done.
 }
 ```
 
-### LLM call 3 (sent the whole history: 5 items)
-
-🤖 **LLM:** I am about to update task T-999 to mark it as done.
+### LLM call 2 (sent the whole history: 3 items)
 
 🔧 **Tool call:** `update_task`
 
@@ -196,8 +173,112 @@ Mark task T-999 as done.
 }
 ```
 
+### LLM call 3 (sent the whole history: 5 items)
+
+🔧 **Tool call:** `search_tools`
+
+```json
+{
+  "query": "list_tasks"
+}
+```
+
+📦 **Tool result** (`search_tools`, ok)
+
+```json
+{
+  "ok": true,
+  "data": {
+    "tools": [
+      {
+        "name": "list_tasks",
+        "description": "List the tasks saved in the patch register: which work is still open, overdue or done, the most urgent first. Notes are left out; get_task returns them.",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "in_progress",
+                    "blocked",
+                    "done"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "not_done",
+                    "all"
+                  ],
+                  "type": "string"
+                }
+              ],
+              "default": "all",
+              "description": "not_done: everything that still needs work"
+            },
+            "priority": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "critical",
+                    "high",
+                    "medium",
+                    "low"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Only this priority"
+            },
+            "overdue_only": {
+              "default": false,
+              "type": "boolean"
+            },
+            "search": {
+              "default": "",
+              "description": "Words in the title, software, owner or CVE id",
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
 ### LLM call 4 (sent the whole history: 7 items)
+
+🔧 **Tool call:** `list_tasks`
+
+```json
+{}
+```
+
+📦 **Tool result** (`list_tasks`, ok)
+
+```json
+{
+  "ok": true,
+  "data": {
+    "tasks_in_register": 0,
+    "found": 0,
+    "tasks": [],
+    "hint": "The register is empty. Nothing has been saved yet."
+  }
+}
+```
+
+### LLM call 5 (sent the whole history: 9 items)
 
 ### ✅ Final answer
 
-Task T-999 does not exist, so it could not be updated. Please check the task ID and try again.
+I am checking the patch register to see the available tasks, but it is currently empty, so task T-999 could not be found.

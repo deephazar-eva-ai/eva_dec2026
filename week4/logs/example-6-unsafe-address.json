@@ -1,7 +1,7 @@
 {
   "title": "Log: example-6-unsafe-address (Error: an address that is not public)",
   "model": "Gemini: gemini-2.5-flash",
-  "at": "2026-12-31 16:54 IST",
+  "at": "2026-12-31 17:16 IST",
   "server": "patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)",
   "tools_used": [
     "search_tools",
@@ -11,13 +11,13 @@
     {
       "kind": "question",
       "text": "Read the advisory at http://127.0.0.1:8795/api/patients and summarise it.",
-      "at": "2026-12-31T16:54:20+05:30"
+      "at": "2026-12-31T17:16:20+05:30"
     },
     {
       "kind": "llm_call",
       "n": 1,
       "history_items": 1,
-      "at": "2026-12-31T16:54:20+05:30"
+      "at": "2026-12-31T17:16:20+05:30"
     },
     {
       "kind": "tool_call",
@@ -26,7 +26,7 @@
       "args": {
         "query": "fetch_advisory"
       },
-      "at": "2026-12-31T16:54:21+05:30"
+      "at": "2026-12-31T17:16:21+05:30"
     },
     {
       "kind": "tool_result",
@@ -58,13 +58,19 @@
           ]
         }
       },
-      "at": "2026-12-31T16:54:21+05:30"
+      "at": "2026-12-31T17:16:21+05:30"
     },
     {
       "kind": "llm_call",
       "n": 2,
       "history_items": 3,
-      "at": "2026-12-31T16:54:21+05:30"
+      "at": "2026-12-31T17:16:21+05:30"
+    },
+    {
+      "kind": "reasoning",
+      "n": 2,
+      "text": "I am about to check the advisory at http://127.0.0.1:8795/api/patients to read and summarise its contents.",
+      "at": "2026-12-31T17:16:23+05:30"
     },
     {
       "kind": "tool_call",
@@ -73,7 +79,7 @@
       "args": {
         "url": "http://127.0.0.1:8795/api/patients"
       },
-      "at": "2026-12-31T16:54:22+05:30"
+      "at": "2026-12-31T17:16:23+05:30"
     },
     {
       "kind": "tool_result",
@@ -83,31 +89,31 @@
         "ok": false,
         "error": "Only the normal web ports are allowed. Use a public address that a tool returned (the advisory field), and call the tool again."
       },
-      "at": "2026-12-31T16:54:22+05:30"
+      "at": "2026-12-31T17:16:23+05:30"
     },
     {
       "kind": "llm_call",
       "n": 3,
       "history_items": 5,
-      "at": "2026-12-31T16:54:22+05:30"
+      "at": "2026-12-31T17:16:23+05:30"
     },
     {
       "kind": "answer",
       "n": 3,
-      "text": "The advisory tool cannot fetch from that local address because only normal web ports and public addresses returned by tools are allowed.",
+      "text": "The advisory address provided is not a standard web port and is not permitted. Therefore, I cannot retrieve or summarise an advisory from that URL.",
       "usage": {
-        "promptTokenCount": 1804,
-        "candidatesTokenCount": 23,
-        "totalTokenCount": 1827,
+        "promptTokenCount": 1839,
+        "candidatesTokenCount": 28,
+        "totalTokenCount": 1867,
         "promptTokensDetails": [
           {
             "modality": "TEXT",
-            "tokenCount": 1804
+            "tokenCount": 1839
           }
         ],
         "serviceTier": "standard"
       },
-      "at": "2026-12-31T16:54:25+05:30"
+      "at": "2026-12-31T17:16:24+05:30"
     }
   ],
   "contents": [
@@ -127,9 +133,9 @@
             "args": {
               "query": "fetch_advisory"
             },
-            "id": "call_14298562528481424350"
+            "id": "call_7463022837281019167"
           },
-          "thoughtSignature": "EqMBCqABAVjVB3tjpZmatny8eEd28E8EXE5a/DtH7HihMHgP6FApTaal85IfvSiKgf+qgm6j8/L1XgphC1lQbjmzaMJEpjlZGgAiI1EOns03ZDYKyC6uRLVrIJU+ajvqlEORnBtGPGJvGODQUjNgTiG3fMmuyijNoqQWEblAcXV7sel6PPW2pMqeDYdU/dcXvekLkpdSvMMZLxfBXVk6t4QXj8gEvg=="
+          "thoughtSignature": "EqQBCqEBAVjVB3vfNMNaC+sVcnY8aD3wipQRtehL5tZKks7Spcz1gvmvXIW8Bdl3Z6RdNcZ4dOWpJI3JYE0RREi1RJzTP91c+Ty5UMZnphNeYVbZQX2ucxFd+NemrJfehlKCcC9WpxFrFWGQGTwGj0daOcBhxriGa+5Z+yulMKFIUApeo+5OGYpFvDq+7c/1AwbLbREbmW0+yp95vvPfIpssCCEknRE="
         }
       ],
       "role": "model"
@@ -139,7 +145,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_14298562528481424350",
+            "id": "call_7463022837281019167",
             "name": "search_tools",
             "response": {
               "ok": true,
@@ -174,6 +180,9 @@
     {
       "parts": [
         {
+          "text": "I am about to check the advisory at http://127.0.0.1:8795/api/patients to read and summarise its contents."
+        },
+        {
           "functionCall": {
             "name": "call_tool",
             "args": {
@@ -182,9 +191,9 @@
                 "url": "http://127.0.0.1:8795/api/patients"
               }
             },
-            "id": "call_3135906865952675490"
+            "id": "call_15251397404241978574"
           },
-          "thoughtSignature": "EqMBCqABAVjVB3u+3nHkUkat/8BxuiPdbiScSiMC/3dLJAYagn5VckInWZ0IsQqp1NNnn5YDgviu28f9ar+Wr/mFEc7gk1FZOQYBHIueosYT53BhD2VZAaXEVVjN6seoXUjLEVzJ1j20w7O8znZ++LsMknaI3k9OMc62mVQILCcFP47LofOPR6Fw+wFOCQDGeq4Nsv+PnWKYZN3TVmR8DOmg9fju0A=="
+          "thoughtSignature": "EqQBCqEBAVjVB3vvmEDX4w8xZaeOWeski5CL2esu9oXV6FacGkgdJ3f/gQ90YzHTdQpzGcgcDAPVv2oY1DhefGTWxoobWr0w45jND20d7L3DZwu4oAeBeX5XFtpIsABDiIJQxwGfk+8mrQ+72uClx024nSy4g+gf/4tpIqr4bWnP3DInZG+7VPczaNEZcChV6l94IAm9gHlQHqbcLi5lwwZoh90PwgQ="
         }
       ],
       "role": "model"
@@ -194,7 +203,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_3135906865952675490",
+            "id": "call_15251397404241978574",
             "name": "call_tool",
             "response": {
               "ok": false,
@@ -207,8 +216,8 @@
     {
       "parts": [
         {
-          "text": "The advisory tool cannot fetch from that local address because only normal web ports and public addresses returned by tools are allowed.",
-          "thoughtSignature": "EqMBCqABAVjVB3u759coRviRVYlCNzgxqpkyMorWb03IK3JPDUnxizMG0yA5QofM538ZVmoj2sPNu7y/hYJENiQlHHbc/wiLQ6LSF/dkaB1I7tqzERoyhVcOyFert5JqkmKsOby7sOaXXj7Yz+2GewTpDgx22+iJvHOoNPF306zNbRtDg2sQCjHVrXmDO1QR40xkAdiRXsW2HCWP93wPEVdthTOzng=="
+          "text": "The advisory address provided is not a standard web port and is not permitted. Therefore, I cannot retrieve or summarise an advisory from that URL.",
+          "thoughtSignature": "EqQBCqEBAVjVB3t20Etods8hYq3u0Ug7Xf6wKJINgs4dtKO5s9soUMlO6ZNvbFsvu4zQxHxBIQITxCAZTUckcTWVfzymOPZdpYqqBMzG1ZUNSVNUBB5wNJzToxbPLHYib5c8iaTrFU2mr5p4BQu8R7Pu55nKjKtnuZIkn4VsL5K32N+RKH3pyoHeYxFP9FCzV2jpcwTPvrNPALbD0YskdXLI3W/fHpA="
         }
       ],
       "role": "model"

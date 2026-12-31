@@ -1,7 +1,7 @@
 {
   "title": "Log: example-3-declined (Approval: you say no)",
   "model": "Gemini: gemini-2.5-flash",
-  "at": "2026-12-31 16:52 IST",
+  "at": "2026-12-31 17:14 IST",
   "server": "patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)",
   "tools_used": [
     "search_tools",
@@ -13,13 +13,13 @@
     {
       "kind": "question",
       "text": "Delete task T-001 from the patch register, it was a mistake.",
-      "at": "2026-12-31T16:52:04+05:30"
+      "at": "2026-12-31T17:14:47+05:30"
     },
     {
       "kind": "llm_call",
       "n": 1,
       "history_items": 1,
-      "at": "2026-12-31T16:52:04+05:30"
+      "at": "2026-12-31T17:14:47+05:30"
     },
     {
       "kind": "tool_call",
@@ -28,7 +28,7 @@
       "args": {
         "query": "delete_task"
       },
-      "at": "2026-12-31T16:52:05+05:30"
+      "at": "2026-12-31T17:14:49+05:30"
     },
     {
       "kind": "tool_result",
@@ -76,13 +76,13 @@
           ]
         }
       },
-      "at": "2026-12-31T16:52:05+05:30"
+      "at": "2026-12-31T17:14:49+05:30"
     },
     {
       "kind": "llm_call",
       "n": 2,
       "history_items": 3,
-      "at": "2026-12-31T16:52:05+05:30"
+      "at": "2026-12-31T17:14:49+05:30"
     },
     {
       "kind": "tool_call",
@@ -91,7 +91,7 @@
       "args": {
         "query": "get_task"
       },
-      "at": "2026-12-31T16:52:07+05:30"
+      "at": "2026-12-31T17:14:49+05:30"
     },
     {
       "kind": "tool_result",
@@ -121,19 +121,19 @@
           ]
         }
       },
-      "at": "2026-12-31T16:52:07+05:30"
+      "at": "2026-12-31T17:14:49+05:30"
     },
     {
       "kind": "llm_call",
       "n": 3,
       "history_items": 5,
-      "at": "2026-12-31T16:52:07+05:30"
+      "at": "2026-12-31T17:14:49+05:30"
     },
     {
       "kind": "reasoning",
       "n": 3,
-      "text": "I am about to read task T-001 to get its version before deleting it.",
-      "at": "2026-12-31T16:52:11+05:30"
+      "text": "I am about to check the details of task T-001 so I can delete it as requested.",
+      "at": "2026-12-31T17:14:50+05:30"
     },
     {
       "kind": "tool_call",
@@ -142,7 +142,7 @@
       "args": {
         "task_id": "T-001"
       },
-      "at": "2026-12-31T16:52:11+05:30"
+      "at": "2026-12-31T17:14:50+05:30"
     },
     {
       "kind": "tool_result",
@@ -152,59 +152,66 @@
         "ok": true,
         "data": {
           "id": "T-001",
-          "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
-          "software": "Fortinet FortiGate (FortiOS)",
+          "title": "Update iOS and iPadOS on clinic phones and tablets",
+          "software": "iPhones and iPads",
           "cves": [
-            "CVE-2024-21762"
+            "CVE-2026-145459",
+            "CVE-2022-32793",
+            "CVE-2022-26771",
+            "CVE-2024-27834"
           ],
-          "priority": "critical",
+          "priority": "high",
           "status": "open",
           "owner": "Ravi Kumar",
-          "due_date": "2027-01-02",
-          "source_url": "",
+          "due_date": "2027-01-07",
+          "due_date_text": "Thu 7 Jan 2027",
+          "source_url": "https://support.apple.com/en-us/150281",
           "notes": [
             {
-              "at": "2026-12-31T16:51:52+05:30",
-              "text": "Ransomware risk on firewall FW-01, update to version 7.0.14 or later"
+              "at": "2026-12-31T17:14:20+05:30",
+              "at_text": "Thu 31 Dec 2026, 17:14 IST",
+              "text": "Apple iOS and iPadOS vulnerabilities (newest added 2026-12-22)"
             }
           ],
           "version": 1,
-          "created_at": "2026-12-31T16:51:52+05:30",
-          "updated_at": "2026-12-31T16:51:52+05:30",
-          "days_left": 2,
+          "created_at": "2026-12-31T17:14:20+05:30",
+          "created_at_text": "Thu 31 Dec 2026, 17:14 IST",
+          "updated_at": "2026-12-31T17:14:20+05:30",
+          "updated_at_text": "Thu 31 Dec 2026, 17:14 IST",
+          "days_left": 7,
           "overdue": false
         }
       },
-      "at": "2026-12-31T16:52:11+05:30"
+      "at": "2026-12-31T17:14:50+05:30"
     },
     {
       "kind": "llm_call",
       "n": 4,
       "history_items": 7,
-      "at": "2026-12-31T16:52:11+05:30"
+      "at": "2026-12-31T17:14:50+05:30"
     },
     {
       "kind": "reasoning",
       "n": 4,
-      "text": "I am about to delete task T-001 from the patch register because it was created by mistake.",
-      "at": "2026-12-31T16:52:13+05:30"
+      "text": "I am about to delete task T-001 from the patch register because it was logged by mistake.",
+      "at": "2026-12-31T17:14:51+05:30"
     },
     {
       "kind": "tool_call",
       "n": 4,
       "name": "delete_task",
       "args": {
+        "task_id": "T-001",
         "expected_version": 1,
-        "reason": "Created by mistake",
-        "task_id": "T-001"
+        "reason": "Logged by mistake"
       },
-      "at": "2026-12-31T16:52:13+05:30"
+      "at": "2026-12-31T17:14:51+05:30"
     },
     {
       "kind": "approval",
       "ok": false,
-      "text": "Declined: delete_task on T-001: Update Fortinet FortiGate (FortiOS) on FW-01 (critical, open, owner Ravi Kumar, due 2027-01-02)",
-      "at": "2026-12-31T16:52:13+05:30"
+      "text": "Declined: delete_task on T-001: Update iOS and iPadOS on clinic phones and tablets (high, open, owner Ravi Kumar, due 2027-01-07)",
+      "at": "2026-12-31T17:14:51+05:30"
     },
     {
       "kind": "tool_result",
@@ -214,31 +221,31 @@
         "ok": false,
         "error": "The user did not approve delete_task. Nothing was changed. Do not call it again for this unless the user asks. Go on with the rest of the request, and say in your answer what was not done."
       },
-      "at": "2026-12-31T16:52:13+05:30"
+      "at": "2026-12-31T17:14:51+05:30"
     },
     {
       "kind": "llm_call",
       "n": 5,
       "history_items": 9,
-      "at": "2026-12-31T16:52:13+05:30"
+      "at": "2026-12-31T17:14:51+05:30"
     },
     {
       "kind": "answer",
       "n": 5,
       "text": "Task T-001 was not deleted because the user did not approve the change.",
       "usage": {
-        "promptTokenCount": 2273,
+        "promptTokenCount": 2426,
         "candidatesTokenCount": 18,
-        "totalTokenCount": 2291,
+        "totalTokenCount": 2444,
         "promptTokensDetails": [
           {
             "modality": "TEXT",
-            "tokenCount": 2273
+            "tokenCount": 2426
           }
         ],
         "serviceTier": "standard"
       },
-      "at": "2026-12-31T16:52:17+05:30"
+      "at": "2026-12-31T17:14:52+05:30"
     }
   ],
   "contents": [
@@ -258,9 +265,9 @@
             "args": {
               "query": "delete_task"
             },
-            "id": "call_17151751721503478020"
+            "id": "call_2960727654624810146"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3sz7u9E/lHp7+eA+vtbD2Pd3H9YcgBGwpX57H4DIP4n3KDgjg85U8K7Sao3xjSTX+j0Ye0FG/FIXEdX7A/ob+U3umgr9DLtGpW7GtVpK5g8i1t5eBMGDRMSqd3dRHas9C4JZLtn4e1QqMx4K2jWFHVUT7asFIHxY+d22DzDniP+4SBXaVFIINAh+BMrKRSH3CO6x/0wL+Shybbi8LE="
+          "thoughtSignature": "EqMBCqABAVjVB3sowU3VFM/VapJwinxuKNDev1cEk+EW+GgP9tDl6p0FFWVjDYbfGaQXR8rbKrCry2MhMvnJlQzM/+tpC/7j2GFcga0ByS7xGR3ekuG/QHiThUFEBg5wn7PEcduqdZKN4/A523yS2It2gfJeFBQQeuSadpWm7m1WqiTiCzLLnCjQZ7YWqsubj0vGQZKfMRq35foazW0uLV+EVyjJtA=="
         }
       ],
       "role": "model"
@@ -270,7 +277,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_17151751721503478020",
+            "id": "call_2960727654624810146",
             "name": "search_tools",
             "response": {
               "ok": true,
@@ -326,9 +333,9 @@
             "args": {
               "query": "get_task"
             },
-            "id": "call_3479077306130194664"
+            "id": "call_8188189310819883349"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3u+Sjxoww7L4JgN1UsvPkz/oiRixtmd78eFyP5nOd3DSR5Ihposgi1HHQGWWQuQV9/S4EDHA4hhMRyRi8b5eyc/eucsfKMrbDVYtYHY8wm8EqTkQkRYU+NV8dVcFY+qBk/XDdgmU7t17TZXHhqqwD4niuWpylhWhCe1gP/Yvr5W1+yDAR0AaQ5SGyvHlSLm9kxy2N76b/PrnU8aiB8="
+          "thoughtSignature": "EqMBCqABAVjVB3sDbOwhjUexmDZKSKX8rAhpo20Ij3U34zE2zl/b3MA/zQw5mHEFnFhD4bcSFTsZDq8aJoIrIpEEBJp2qxfsH5gmtxpMrDXGvcxL5cxefhrvWWAPwepmMm/X18zGJQ1ku1gk8LPfAGEAs1dKXHmrW7U3jOSreNmP6AsmIf2utEd6ruWuS+nmQ9Thg/oQR9HXIrdn89ca1ZZQLpylbg=="
         }
       ],
       "role": "model"
@@ -338,7 +345,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_3479077306130194664",
+            "id": "call_8188189310819883349",
             "name": "search_tools",
             "response": {
               "ok": true,
@@ -371,7 +378,7 @@
     {
       "parts": [
         {
-          "text": "I am about to read task T-001 to get its version before deleting it."
+          "text": "I am about to check the details of task T-001 so I can delete it as requested."
         },
         {
           "functionCall": {
@@ -382,9 +389,9 @@
                 "task_id": "T-001"
               }
             },
-            "id": "call_2694331241501767140"
+            "id": "call_7539871947344682292"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3tZ27OCrARKbHlER7AGBY5ccTQx44u2zNYCb0eZiqBwl46afwy4DZO2yg83Tcik5BgLD4AdXy0ihBD80f47lC1lUdklhQOt0NVGHHtBaTpqaF1u43OVQ2GgwUuGuFI0j+PWEh+O+tuShY/Ewze50pPKjj7gukkPbsccm5w014Rr4JFSQuW1VSgrhTqphDUXjN6ST93uOlev/R64Kwo="
+          "thoughtSignature": "EqMBCqABAVjVB3sCXz63+JoTIaIM//ZRLuG/EHivYI5TXk9t3/8J4mPFs4X2zAhu5lAcI0vBSehmqOqpBNSV0bGgRdnYMyh56rMSOdXOGPb94A7sTTKlIaT4HQkyoy4rFK+Fn+eCuIdQ5MuY8d/ydXUzg8ft/3DwyZSC5buZbhnVMPYLjlE99lUjXVw23/1767PBE1nCKHdrvJcMZkHlccu55jXkHg=="
         }
       ],
       "role": "model"
@@ -394,32 +401,39 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_2694331241501767140",
+            "id": "call_7539871947344682292",
             "name": "call_tool",
             "response": {
               "ok": true,
               "data": {
                 "id": "T-001",
-                "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
-                "software": "Fortinet FortiGate (FortiOS)",
+                "title": "Update iOS and iPadOS on clinic phones and tablets",
+                "software": "iPhones and iPads",
                 "cves": [
-                  "CVE-2024-21762"
+                  "CVE-2026-145459",
+                  "CVE-2022-32793",
+                  "CVE-2022-26771",
+                  "CVE-2024-27834"
                 ],
-                "priority": "critical",
+                "priority": "high",
                 "status": "open",
                 "owner": "Ravi Kumar",
-                "due_date": "2027-01-02",
-                "source_url": "",
+                "due_date": "2027-01-07",
+                "due_date_text": "Thu 7 Jan 2027",
+                "source_url": "https://support.apple.com/en-us/150281",
                 "notes": [
                   {
-                    "at": "2026-12-31T16:51:52+05:30",
-                    "text": "Ransomware risk on firewall FW-01, update to version 7.0.14 or later"
+                    "at": "2026-12-31T17:14:20+05:30",
+                    "at_text": "Thu 31 Dec 2026, 17:14 IST",
+                    "text": "Apple iOS and iPadOS vulnerabilities (newest added 2026-12-22)"
                   }
                 ],
                 "version": 1,
-                "created_at": "2026-12-31T16:51:52+05:30",
-                "updated_at": "2026-12-31T16:51:52+05:30",
-                "days_left": 2,
+                "created_at": "2026-12-31T17:14:20+05:30",
+                "created_at_text": "Thu 31 Dec 2026, 17:14 IST",
+                "updated_at": "2026-12-31T17:14:20+05:30",
+                "updated_at_text": "Thu 31 Dec 2026, 17:14 IST",
+                "days_left": 7,
                 "overdue": false
               }
             }
@@ -430,22 +444,22 @@
     {
       "parts": [
         {
-          "text": "I am about to delete task T-001 from the patch register because it was created by mistake."
+          "text": "I am about to delete task T-001 from the patch register because it was logged by mistake."
         },
         {
           "functionCall": {
             "name": "call_tool",
             "args": {
-              "name": "delete_task",
               "arguments": {
+                "task_id": "T-001",
                 "expected_version": 1,
-                "reason": "Created by mistake",
-                "task_id": "T-001"
-              }
+                "reason": "Logged by mistake"
+              },
+              "name": "delete_task"
             },
-            "id": "call_5679543124353791602"
+            "id": "call_15070384171607825423"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3sI2Dzk8Fej6bwtcMrqFmRg5vl9PNOEeyu4nvztpUB7vRyOObvSrcjCJHtkspczsL7cQ7Jvk6Cvg92kB6x8i+qapFiNbTvP59+HPfbIodYwPLJ5Uk6iWFKAXmbnO+ER2N4joMzXf6ntt2C/9c65Q6KqmsXzdz0aylSODpk5MZb5/xvgWrKQLFEyiHD365jhMgD9vwW37H9ta084gE8="
+          "thoughtSignature": "EqMBCqABAVjVB3sIUz5+vAp3ytbqrGgEFdLWDcI5dDX1fs50exaCeWOZTEB9IlBncDeNeipDDxy6BJgcTw+MG9AXs83SfjI6I8IpCwdu3XEWC8k8SSLqXllCFWLie8AqBXrb3umSGiWS9OROF3x+UGltxX0DKrrFz05U0m43fgy0Pzd6w4P1Cti97S+IFLAA1DNCYV9GvBP+MTKmE50JF/oYmpd63g=="
         }
       ],
       "role": "model"
@@ -455,7 +469,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_5679543124353791602",
+            "id": "call_15070384171607825423",
             "name": "call_tool",
             "response": {
               "ok": false,
@@ -469,7 +483,7 @@
       "parts": [
         {
           "text": "Task T-001 was not deleted because the user did not approve the change.",
-          "thoughtSignature": "EqQBCqEBAVjVB3ubX6tJ/2euHsIScP5slgUwLspSCbSBeUPOZTuBYb/b6kdCnqatHydjVEyYwf3vQfLOb1ERFLBvyHmm+ik7pKsXr+gsqrZZLObDO+xG5ASMo0Dfsqgwc7Jcd07xVmehQjiVHAgJZUJXSwss5hfaYVPh3CtifrqM/MlojTFYjkt5/iW4pc4QmUCDF8DnC/vQ5aYDuIdN7D0Itm1sC/I="
+          "thoughtSignature": "EqMBCqABAVjVB3vlcMZxne1Gvwxm0xPJV8VRbqyzYrXkxHr9uBzGyBRVp0on2wuKXBofMKBi45m+FdGsEtAVCA+vRvyar08IdNFPhUkH2cDXPStvjwxrPpb/rRv503QGOwFIxAvGmKj/haivlVySHxG1Jq3uYFfhh+fjNQ4RwnQu/4lVmefby3I645k77oxMGYIvdHXuSy39IBzsD9B3TEolIKHW3w=="
         }
       ],
       "role": "model"
