@@ -1,7 +1,7 @@
 # Log: example-2-read-only (Permission: refused for a read-only caller)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 17:14 IST  
+Run at: 2026-12-31 17:26 IST  
 MCP server: patch_desk over MCP (stdio), read only; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-2-read-only.trace.jsonl](example-2-read-only.trace.jsonl)
 
@@ -15,7 +15,7 @@ Create a task to update Google Chrome on all PCs, high priority.
 
 ```json
 {
-  "query": "check_clinic_software create_task show_patch_dashboard get_device_inventory"
+  "query": "check_clinic_software search_exploited_vulnerabilities create_task get_device_inventory"
 }
 ```
 
@@ -28,7 +28,7 @@ Create a task to update Google Chrome on all PCs, high priority.
     "tools": [
       {
         "name": "check_clinic_software",
-        "description": "Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.\nReturns one entry per software, most urgent first, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)\nand whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For \"are we at risk?\" or \"what must we update?\",\nuse get_device_inventory first, if there is such a tool: it knows the devices and their versions.",
+        "description": "Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.\nReturns one entry per software, in the catalogue's order of urgency, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)\nand whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For \"are we at risk?\" or \"what must we update?\",\nuse get_device_inventory first, if there is such a tool: it knows the devices and their versions.",
         "input_schema": {
           "type": "object",
           "additionalProperties": false,
@@ -41,6 +41,50 @@ Create a task to update Google Chrome on all PCs, high priority.
               "type": "integer"
             }
           }
+        }
+      },
+      {
+        "name": "search_exploited_vulnerabilities",
+        "description": "Search the live CISA catalogue of vulnerabilities that attackers are exploiting, for any product, vendor or CVE id. Newest first.\nA product that is not found has no KNOWN EXPLOITED vulnerability; that does not prove it is safe.",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "description": "A product, a vendor or a CVE id, such as 'FortiOS' or 'CVE-2024-3400'",
+              "maxLength": 100,
+              "minLength": 2,
+              "type": "string"
+            },
+            "days": {
+              "anyOf": [
+                {
+                  "maximum": 3650,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Only those added in the last N days. Leave empty for all years."
+            },
+            "ransomware_only": {
+              "default": false,
+              "description": "true: only those known to be used for ransomware",
+              "type": "boolean"
+            },
+            "limit": {
+              "default": 5,
+              "maximum": 20,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "query"
+          ]
         }
       },
       {
@@ -126,35 +170,6 @@ Create a task to update Google Chrome on all PCs, high priority.
         }
       },
       {
-        "name": "show_patch_dashboard",
-        "description": "Show the user an interactive dashboard of the patch register and the live threats to the clinic's software. The user can change tasks on it.\nCall this after you have saved the tasks, so the dashboard includes them. You get a short summary; the user sees the full page.",
-        "input_schema": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "title": {
-              "default": "Clinic patch desk",
-              "description": "A short title for the page",
-              "maxLength": 80,
-              "type": "string"
-            },
-            "tab": {
-              "default": "overview",
-              "description": "Which part to open first. clinic: what the clinic app says to do first, and the devices that need an update",
-              "enum": [
-                "overview",
-                "clinic",
-                "board",
-                "tasks",
-                "threats",
-                "history"
-              ],
-              "type": "string"
-            }
-          }
-        }
-      },
-      {
         "name": "get_device_inventory",
         "description": "Reads the clinic's inventory of devices from the clinic app: each computer, phone, firewall, printer and so on, where it is, who looks after it, the software on it with its version, and whether that version has a weakness attackers are known to use, with the version to update to. The clinic app compares the versions itself. Use it for which device, which version, what must be updated where, and which devices hold patient data. Also use it when the user names a device by the number on its sticker: 2 to 5 letters, a dash and 2 to 4 digits.",
         "input_schema": {
@@ -189,6 +204,21 @@ Create a task to update Google Chrome on all PCs, high priority.
 {
   "ok": true,
   "data": {
+    "most_urgent": [
+      {
+        "software": "Fortinet FortiGate (FortiOS)",
+        "devices": "FW-01",
+        "version_now": "7.0.13",
+        "update_to_at_least": "7.0.14",
+        "cve_ids": [
+          "CVE-2024-21762"
+        ],
+        "used_for_ransomware": true,
+        "looked_after_by": "Ravi Kumar",
+        "already_in_register": "T-001"
+      }
+    ],
+    "most_urgent_means": "The clinic app compared the versions: these devices have a weakness that attackers use. Each of these comes before everything in `software`, which is only possibly affected. The most urgent tasks start with those here that are not in the register.",
     "days": 90,
     "before_create_task": "This list does not say who looks after everything, nor which versions there are. If you have not called get_device_inventory yet and have that tool, call it before create_task: it knows the most urgent devices, and who looks after them (looked_after_by). If it is not available, go on without an owner.",
     "software_checked": 7,
@@ -213,7 +243,7 @@ Create a task to update Google Chrome on all PCs, high priority.
             "ransomware": false,
             "what": "Apple iOS and iPadOS contain a SQL injection vulnerability in MobileBackup in which processing a maliciously crafted SQLite database during backup may lead to arbitrary code execution.",
             "advisory": "https://support.apple.com/en-us/150281",
-            "already_in_register": "T-001"
+            "already_in_register": "T-002"
           },
           {
             "cve": "CVE-2022-32793",
@@ -224,7 +254,7 @@ Create a task to update Google Chrome on all PCs, high priority.
             "ransomware": false,
             "what": "Apple iOS, iPadOS, macOS, tvOS, and watchOS contain an out-of-bounds write vulnerability in the GPU Drivers component that may allow an application to disclose kernel memory.",
             "advisory": "https://support.apple.com/en-us/HT213345",
-            "already_in_register": "T-001"
+            "already_in_register": "T-002"
           },
           {
             "cve": "CVE-2022-26771",
@@ -235,7 +265,7 @@ Create a task to update Google Chrome on all PCs, high priority.
             "ransomware": false,
             "what": "Apple iOS, iPadOS, watchOS, and tvOS contain a memory corruption vulnerability that could allow a malicious application to execute arbitrary code with kernel privileges. Apple identifies the affected component as …",
             "advisory": "https://support.apple.com/en-us/HT213258",
-            "already_in_register": "T-001"
+            "already_in_register": "T-002"
           }
         ]
       },
@@ -245,8 +275,12 @@ Create a task to update Google Chrome on all PCs, high priority.
         "suggested_owner": "",
         "count": 3,
         "ransomware": 0,
-        "not_in_register": 0,
-        "cve_ids_without_a_task": [],
+        "not_in_register": 3,
+        "cve_ids_without_a_task": [
+          "CVE-2026-145705",
+          "CVE-2026-105519",
+          "CVE-2026-96951"
+        ],
         "newest": [
           {
             "cve": "CVE-2026-145705",
@@ -256,8 +290,7 @@ Create a task to update Google Chrome on all PCs, high priority.
             "added_text": "Wed 16 Dec 2026",
             "ransomware": false,
             "what": "Microsoft Windows contains an out-of-bounds read vulnerability in HTTP.sys that allows an unauthenticated remote attacker to disclose sensitive memory by sending crafted HTTP requests.",
-            "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705",
-            "already_in_register": "T-002"
+            "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
           },
           {
             "cve": "CVE-2026-105519",
@@ -267,8 +300,7 @@ Create a task to update Google Chrome on all PCs, high priority.
             "added_text": "Thu 10 Dec 2026",
             "ransomware": false,
             "what": "Microsoft Windows Internet Information Services (IIS) contains an improper resolution of path equivalence vulnerability that allows an unauthenticated attacker to execute code over a network. Successful exploitation …",
-            "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
-            "already_in_register": "T-002"
+            "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
           },
           {
             "cve": "CVE-2026-96951",
@@ -278,8 +310,7 @@ Create a task to update Google Chrome on all PCs, high priority.
             "added_text": "Tue 13 Oct 2026",
             "ransomware": false,
             "what": "Microsoft Windows Shell contains a command injection vulnerability that allows an unauthorized attacker to bypass a security feature over a network.",
-            "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951",
-            "already_in_register": "T-002"
+            "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951"
           }
         ]
       },
@@ -399,8 +430,8 @@ Create a task to update Google Chrome on all PCs, high priority.
     ],
     "source": {
       "catalogue": "CISA Known Exploited Vulnerabilities",
-      "downloaded_at": "2026-12-31T11:44+00:00",
-      "downloaded_at_text": "Thu 31 Dec 2026, 17:14 IST"
+      "downloaded_at": "2026-12-31T11:56+00:00",
+      "downloaded_at_text": "Thu 31 Dec 2026, 17:26 IST"
     }
   }
 }
@@ -412,13 +443,13 @@ Create a task to update Google Chrome on all PCs, high priority.
 
 ```json
 {
-  "software": "Google Chrome",
   "cve_ids": [
     "CVE-2024-3157",
     "CVE-2026-125350"
   ],
+  "priority": "high",
   "title": "Update Google Chrome on all PCs",
-  "priority": "high"
+  "software": "Google Chrome"
 }
 ```
 
@@ -435,4 +466,4 @@ Create a task to update Google Chrome on all PCs, high priority.
 
 ### ✅ Final answer
 
-The connection is read-only, so the task to update Google Chrome could not be created. You can turn off "Read only" in the side panel if you want this change.
+The connection is currently in read-only mode, so the task could not be created automatically. You can turn off "Read only" in the side panel if you want this change to be saved.
