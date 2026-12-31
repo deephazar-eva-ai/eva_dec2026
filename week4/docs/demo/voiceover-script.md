@@ -217,5 +217,5 @@ If you need a shorter video, leave out scene 7 first. If you leave out scene 11,
 | "first turn Read only off" under the examples | Turn **Read only** off, then choose the example again |
 | The firewall isn't one of the two tasks | The register wasn't empty: the firewall had a task already. Empty it and start scene 2 again |
 | Scene 6 doesn't mention your changes | You pressed **New chat** in between. Change something on the board and ask again |
-| The **Clinic** tab says it isn't connected | The demo clinic isn't running, or its two lines aren't in `.env`. Start it, then close and open the panel |
+| The **Clinic** tab says it isn't connected | Read the message: it says what to change. For the video, **Clinic app address** in Settings must be `http://127.0.0.1:8795`, and the demo clinic's two lines must be in `.env` |
 | "The agent isn't installed" | Run `uv run python host/install_host.py`, then close and open the panel |

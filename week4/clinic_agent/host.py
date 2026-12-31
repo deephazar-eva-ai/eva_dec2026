@@ -34,7 +34,7 @@ from .env import ChromeEnv, downloads_dir
 from .examples import EXAMPLES
 from .clinic_mcp import ClinicMcp
 from .clinic_view import ClinicView
-from .config import KEY_NAMES, clinic_mcp, keys_available, llm_settings, tool_loading
+from .config import KEY_NAMES, clinic_mcp, keys_available, llm_settings, tool_loading, why_not_connected
 from .llm import LLMError, make_llm
 from .logs import write_logs
 from .mcp_tools import AgentTools, McpToolbox, ServerDown, Stopped
@@ -80,7 +80,7 @@ class Host:
         self.loading = "search"
         self.tools: AgentTools = DeferredTools(self.mcp, self.approve, self.show_page)
         self.ui = UiHost(self.mcp, on_change=self.page_changed, on_message=lambda text: self.channel.send({"type": "prefill", "text": text}),
-                         fill=ClinicView(lambda: self.tools.clinic).fill)
+                         fill=ClinicView(lambda: self.tools.clinic, lambda: why_not_connected((self.settings or {}).get("clinic_url", ""))).fill)
         self.mcp.stopped = self.stop_pressed
         self.news: list[str] = []   # what the user changed on the dashboard since the last answer
 
