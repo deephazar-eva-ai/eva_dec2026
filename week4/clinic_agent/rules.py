@@ -8,7 +8,8 @@ Every datetime here is timezone-aware.
 from __future__ import annotations
 
 import math
-from datetime import datetime, timedelta, timezone
+import re
+from datetime import date, datetime, timedelta, timezone
 
 IST = timezone(timedelta(hours=5, minutes=30), "IST")
 UTC = timezone.utc
@@ -98,3 +99,36 @@ def hours_between(now: datetime, due: datetime) -> float:
     Python's round() does, so the numbers match the clinic app's."""
     ms = (due - now) // timedelta(milliseconds=1)
     return math.floor(ms / 3_600_000 * 10 + 0.5) / 10
+
+
+_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})")
+
+
+def _in_words(value) -> str | None:
+    """"Sat 2 Jan 2027" for a date and "Thu 31 Dec 2026, 18:26 IST" for a time. None for anything else."""
+    try:
+        if _DATE.fullmatch(value):
+            d = date.fromisoformat(value)
+            return ist_text(datetime(d.year, d.month, d.day, tzinfo=IST)).split(",")[0]
+        if _TIME.fullmatch(value):
+            return ist_text(parse_iso(value))
+    except (TypeError, ValueError, OverflowError):
+        pass
+    return None
+
+
+def with_weekdays(data):
+    """A tool's result, with every date also as text, next to it: due_date and due_date_text. An LLM adds a weekday to a date that has
+    none, and it is often the wrong one. The date itself stays, because tools need it in that form."""
+    if isinstance(data, list):
+        return [with_weekdays(x) for x in data]
+    if not isinstance(data, dict):
+        return data
+    out = {}
+    for k, v in data.items():
+        out[k] = with_weekdays(v)
+        text = _in_words(v)
+        if text and f"{k}_text" not in data and text not in data.values():
+            out[f"{k}_text"] = text
+    return out

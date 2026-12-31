@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from clinic_agent.rules import (add_working_days, case_deadlines, case_sla, hours_between, incident_deadlines,
-                                iso_utc, ist_text, parse_iso, to_ist)
+                                iso_utc, ist_text, parse_iso, to_ist, with_weekdays)
 
 FIX = Path(__file__).parent / "fixtures"
 RIGHTS = json.loads((FIX / "rights-clocks.json").read_text())
@@ -67,3 +67,24 @@ def test_parse_iso_needs_an_offset():
     assert parse_iso("2026-12-19T09:40:00Z") == datetime(2026, 12, 19, 9, 40, tzinfo=timezone.utc)
     with pytest.raises(ValueError):
         parse_iso("2026-12-19T09:40:00")
+
+
+# ---- Dates in tool results -----------------------------------------------------------------------
+
+@pytest.mark.parametrize("value, text", [
+    ("2027-01-02", "Sat 2 Jan 2027"), ("2028-02-29", "Tue 29 Feb 2028"), ("2026-12-31T18:26:00+05:30", "Thu 31 Dec 2026, 18:26 IST"),
+    ("2026-12-31T20:00:00Z", "Fri 1 Jan 2027, 01:30 IST"),   # the day in India, not in UTC
+    ("2026-12-31T11:21+00:00", "Thu 31 Dec 2026, 16:51 IST"),
+    ("2027-02-30", None), ("CVE-2026-1111", None), ("due 2027-01-02", None), ("2026-12-31T18:26:00", None), ("9999-12-31T23:59:59Z", None), ("", None), (5, None), (None, None), (True, None)])
+def test_a_date_is_also_given_with_its_weekday(value, text):
+    assert with_weekdays({"due": value}) == ({"due": value, "due_text": text} if text else {"due": value})
+
+
+def test_weekdays_reach_every_level_and_replace_nothing():
+    given = {"tasks": [{"due_date": "2027-01-02", "notes": [{"at": "2026-12-31T18:26:00+05:30", "text": "by Monday"}]}], "due": "2027-01-02", "due_text": "In 2 days",
+             "ist": "2027-01-04", "text": "Mon 4 Jan 2027"}
+    r = with_weekdays(given)
+    assert r["tasks"][0]["due_date_text"] == "Sat 2 Jan 2027"
+    assert r["tasks"][0]["notes"][0] == {"at": "2026-12-31T18:26:00+05:30", "at_text": "Thu 31 Dec 2026, 18:26 IST", "text": "by Monday"}
+    assert (r["due_text"], "ist_text" in r) == ("In 2 days", False)   # its own words, or already said
+    assert with_weekdays(r) == r and "due_date_text" not in given["tasks"][0]
