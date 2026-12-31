@@ -1,0 +1,974 @@
+{
+ "get_backup_status": {
+  "additionalProperties": false,
+  "properties": {
+   "last_good_backup": {
+    "description": "When the last good backup was made. null: there is none",
+    "type": [
+     "null",
+     "string"
+    ]
+   },
+   "last_good_backup_hours_ago": {
+    "description": "The same in whole hours. null: there is none",
+    "type": [
+     "null",
+     "integer"
+    ]
+   },
+   "last_trial_restore_confirmed": {
+    "description": "When staff last confirmed that they restored a backup to try it. null: never",
+    "type": [
+     "null",
+     "string"
+    ]
+   },
+   "last_unplugged_copy_confirmed": {
+    "description": "When staff last confirmed that a copy is kept unplugged. null: never",
+    "type": [
+     "null",
+     "string"
+    ]
+   },
+   "notes": {
+    "description": "What this answer doesn't cover, and what to tell the user",
+    "items": {
+     "type": "string"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "on_the_same_disk_as_the_app": {
+    "description": "The last good backup would be lost together with this computer's disk. null: there is no backup",
+    "type": [
+     "null",
+     "boolean"
+    ]
+   },
+   "problems": {
+    "description": "What is wrong, and how to put it right. Empty: the checks found nothing",
+    "items": {
+     "additionalProperties": false,
+     "properties": {
+      "problem": {
+       "description": "What is wrong",
+       "type": "string"
+      },
+      "steps": {
+       "description": "How to put it right, in order",
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "null",
+        "array"
+       ]
+      },
+      "urgency": {
+       "description": "act_now, act_this_week or act_this_month",
+       "type": "string"
+      },
+      "why": {
+       "description": "What can happen if it stays so",
+       "type": "string"
+      }
+     },
+     "required": [
+      "problem",
+      "urgency",
+      "why",
+      "steps"
+     ],
+     "type": "object"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "state": {
+    "description": "The most urgent of the problems: act_now, act_this_week, act_this_month, or in_order",
+    "type": "string"
+   },
+   "what_to_do": {
+    "description": "The state in words",
+    "type": "string"
+   }
+  },
+  "required": [
+   "state",
+   "what_to_do",
+   "problems",
+   "last_good_backup",
+   "last_good_backup_hours_ago",
+   "on_the_same_disk_as_the_app",
+   "last_unplugged_copy_confirmed",
+   "last_trial_restore_confirmed",
+   "notes"
+  ],
+  "type": "object"
+ },
+ "get_device_inventory": {
+  "additionalProperties": false,
+  "properties": {
+   "counts": {
+    "additionalProperties": {
+     "type": "integer"
+    },
+    "description": "What each device needs, counted over all of them, also those not listed: update_now, update, check_version, unsupported, not_checked, none. A missing one is 0",
+    "type": "object"
+   },
+   "devices": {
+    "description": "Lost ones first, then the most urgent, at most 60",
+    "items": {
+     "additionalProperties": false,
+     "properties": {
+      "device": {
+       "description": "The number on its sticker, such as PC-01",
+       "type": "string"
+      },
+      "holds_patient_data": {
+       "description": "Patient data is on it, as staff entered it",
+       "type": "boolean"
+      },
+      "kind": {
+       "description": "desktop, laptop, server, phone, tablet, firewall, router, access_point, printer, nas, cctv, medical or other",
+       "type": "string"
+      },
+      "last_confirmed": {
+       "description": "When staff last confirmed that this entry is right",
+       "type": "string"
+      },
+      "location": {
+       "description": "Where it is. Missing: nobody wrote it, or it is a staff member's own device",
+       "type": "string"
+      },
+      "looked_after_by": {
+       "description": "Who looks after it, or: nobody assigned. Missing: not shared with this program, or a staff member's own device",
+       "type": "string"
+      },
+      "maintained_by_vendor": {
+       "description": "The vendor who maintains it. Missing: none, or not shared with this program",
+       "type": "string"
+      },
+      "must_be_confirmed_again": {
+       "description": "That was too long ago, so the entry may be out of date",
+       "type": "boolean"
+      },
+      "name": {
+       "description": "What staff call it. A staff member's own phone has a general name here",
+       "type": "string"
+      },
+      "reached_from_internet": {
+       "description": "It can be reached from the internet, as staff entered it",
+       "type": "boolean"
+      },
+      "software": {
+       "description": "The programs on it that staff entered",
+       "items": {
+        "additionalProperties": false,
+        "properties": {
+         "accepted": {
+          "additionalProperties": false,
+          "description": "Weaknesses that the clinic looked at and decided to live with. Missing: none",
+          "properties": {
+           "count": {
+            "description": "How many there are",
+            "type": "integer"
+           },
+           "cves": {
+            "description": "Their CVE ids, at most 5",
+            "items": {
+             "type": "string"
+            },
+            "type": [
+             "null",
+             "array"
+            ]
+           },
+           "used_for_ransomware": {
+            "description": "At least one of them is known to be used for ransomware",
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "count",
+           "cves",
+           "used_for_ransomware"
+          ],
+          "type": [
+           "null",
+           "object"
+          ]
+         },
+         "affected": {
+          "additionalProperties": false,
+          "description": "Weaknesses that attackers use and this version has. Missing: none found",
+          "properties": {
+           "count": {
+            "description": "How many there are",
+            "type": "integer"
+           },
+           "cves": {
+            "description": "Their CVE ids, at most 5",
+            "items": {
+             "type": "string"
+            },
+            "type": [
+             "null",
+             "array"
+            ]
+           },
+           "used_for_ransomware": {
+            "description": "At least one of them is known to be used for ransomware",
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "count",
+           "cves",
+           "used_for_ransomware"
+          ],
+          "type": [
+           "null",
+           "object"
+          ]
+         },
+         "check": {
+          "description": "Only when the version could not be compared, with what to say about it",
+          "type": "string"
+         },
+         "how_to_get_updates": {
+          "description": "Only after support has ended: the choices there are",
+          "type": "string"
+         },
+         "name": {
+          "description": "The program or operating system",
+          "type": "string"
+         },
+         "possibly_affected": {
+          "additionalProperties": false,
+          "description": "Weaknesses that attackers use, where the version is not known or could not be compared. Missing: none found",
+          "properties": {
+           "count": {
+            "description": "How many there are",
+            "type": "integer"
+           },
+           "cves": {
+            "description": "Their CVE ids, at most 5",
+            "items": {
+             "type": "string"
+            },
+            "type": [
+             "null",
+             "array"
+            ]
+           },
+           "used_for_ransomware": {
+            "description": "At least one of them is known to be used for ransomware",
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "count",
+           "cves",
+           "used_for_ransomware"
+          ],
+          "type": [
+           "null",
+           "object"
+          ]
+         },
+         "support_ended_on": {
+          "description": "The day its maker stopped free security updates, YYYY-MM-DD. Missing: still supported, or not known",
+          "type": "string"
+         },
+         "update_to_at_least": {
+          "description": "The version to update to, or a newer one. Missing: none is known to be needed",
+          "type": "string"
+         },
+         "version": {
+          "description": "The version on this device, or: not known",
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "version"
+        ],
+        "type": "object"
+       },
+       "type": [
+        "null",
+        "array"
+       ]
+      },
+      "status": {
+       "description": "in_use, spare or lost",
+       "type": "string"
+      },
+      "what_to_do": {
+       "description": "The most urgent thing it needs, in words",
+       "type": "string"
+      }
+     },
+     "required": [
+      "device",
+      "name",
+      "kind",
+      "holds_patient_data",
+      "reached_from_internet",
+      "status",
+      "what_to_do",
+      "last_confirmed",
+      "must_be_confirmed_again",
+      "software"
+     ],
+     "type": "object"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "devices_checked": {
+    "description": "How many devices are in use, spare or lost. Retired ones are not counted",
+    "type": "integer"
+   },
+   "notes": {
+    "description": "What this answer doesn't cover, and what to tell the user",
+    "items": {
+     "type": "string"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "vulnerability_lists_of": {
+    "description": "When the clinic app downloaded the public lists of weaknesses. null: never, so no version has been checked",
+    "type": [
+     "null",
+     "string"
+    ]
+   }
+  },
+  "required": [
+   "devices_checked",
+   "counts",
+   "vulnerability_lists_of",
+   "devices"
+  ],
+  "type": "object"
+ },
+ "get_next_actions": {
+  "additionalProperties": false,
+  "properties": {
+   "actions": {
+    "description": "The first one comes first: keep this order",
+    "items": {
+     "additionalProperties": false,
+     "properties": {
+      "due": {
+       "description": "By when. Missing: no fixed time",
+       "type": [
+        "null",
+        "string"
+       ]
+      },
+      "level": {
+       "description": "now, this_week or this_month",
+       "type": "string"
+      },
+      "overdue": {
+       "description": "That time has passed. Missing: it has not",
+       "type": "boolean"
+      },
+      "page_in_the_clinic_app": {
+       "description": "The page where it is done",
+       "type": "string"
+      },
+      "points": {
+       "description": "The single things behind it, when there are more",
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "null",
+        "array"
+       ]
+      },
+      "rule": {
+       "description": "The law or Rule that asks for it. Missing: none",
+       "type": "string"
+      },
+      "steps": {
+       "description": "How to do it, in order",
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "null",
+        "array"
+       ]
+      },
+      "what": {
+       "description": "What to do",
+       "type": "string"
+      },
+      "who": {
+       "description": "Who should do it. Missing: nobody is assigned, or not shared with this program",
+       "type": "string"
+      },
+      "why": {
+       "description": "What can happen if nobody does it",
+       "type": "string"
+      }
+     },
+     "required": [
+      "level",
+      "what",
+      "why",
+      "steps",
+      "page_in_the_clinic_app"
+     ],
+     "type": "object"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "checked": {
+    "description": "What the clinic app looked at",
+    "items": {
+     "type": "string"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "checked_at": {
+    "description": "When the clinic app made this list",
+    "type": "string"
+   },
+   "could_not_be_checked": {
+    "description": "What it couldn't read, so actions may be missing",
+    "items": {
+     "type": "string"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "counts": {
+    "additionalProperties": {
+     "type": "integer"
+    },
+    "description": "All actions by level: now, this_week, this_month",
+    "type": "object"
+   },
+   "notes": {
+    "description": "What this answer doesn't cover, and what to tell the user",
+    "items": {
+     "type": "string"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "total": {
+    "description": "How many actions there are, also those left out here",
+    "type": "integer"
+   }
+  },
+  "required": [
+   "checked_at",
+   "total",
+   "counts",
+   "actions",
+   "checked",
+   "could_not_be_checked",
+   "notes"
+  ],
+  "type": "object"
+ },
+ "get_notice_status": {
+  "additionalProperties": false,
+  "properties": {
+   "languages": {
+    "description": "What a notice published now would be like in each language",
+    "items": {
+     "additionalProperties": false,
+     "properties": {
+      "draft_strings": {
+       "description": "How many of its texts are still drafts",
+       "type": "integer"
+      },
+      "draft_translation": {
+       "description": "The translation is a draft",
+       "type": "boolean"
+      },
+      "lang": {
+       "description": "The language's code, such as mr",
+       "type": "string"
+      },
+      "language": {
+       "description": "Its name in English",
+       "type": "string"
+      },
+      "purposes_shown_in_english": {
+       "description": "The purposes of consent that would be in English, each with the reason",
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "null",
+        "array"
+       ]
+      },
+      "ready": {
+       "description": "No draft translation, and nothing shown in English instead",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "lang",
+      "language",
+      "ready",
+      "draft_translation",
+      "draft_strings",
+      "purposes_shown_in_english"
+     ],
+     "type": "object"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "languages_checked": {
+    "description": "How many languages the clinic uses, also those not listed",
+    "type": "integer"
+   },
+   "languages_not_ready": {
+    "description": "How many of them are not ready",
+    "type": "integer"
+   },
+   "notes": {
+    "description": "What this answer doesn't cover, and what to tell the user",
+    "items": {
+     "type": "string"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "published": {
+    "additionalProperties": false,
+    "description": "The notice that patients get now. null: none has been published",
+    "properties": {
+     "effective_from": {
+      "description": "Since when it holds",
+      "type": "string"
+     },
+     "version": {
+      "description": "Its number",
+      "type": "string"
+     }
+    },
+    "required": [
+     "version",
+     "effective_from"
+    ],
+    "type": [
+     "null",
+     "object"
+    ]
+   }
+  },
+  "required": [
+   "published",
+   "languages_checked",
+   "languages_not_ready",
+   "languages"
+  ],
+  "type": "object"
+ },
+ "get_readiness_gaps": {
+  "additionalProperties": false,
+  "properties": {
+   "not_ready": {
+    "description": "How many of them have a gap",
+    "type": "integer"
+   },
+   "notes": {
+    "description": "What this answer doesn't cover, and what to tell the user",
+    "items": {
+     "type": "string"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "rules": {
+    "description": "In the order of the DPDP Rules checklist",
+    "items": {
+     "additionalProperties": false,
+     "properties": {
+      "gaps": {
+       "description": "What is missing. Empty when ready",
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "null",
+        "array"
+       ]
+      },
+      "label": {
+       "description": "The Rule in words",
+       "type": "string"
+      },
+      "owner": {
+       "description": "Who is responsible for it, or: nobody assigned. Missing: not shared with this program",
+       "type": "string"
+      },
+      "ready": {
+       "description": "The app's checks found nothing missing. That does not prove compliance",
+       "type": "boolean"
+      },
+      "rule": {
+       "description": "The Rule's code, such as rule6",
+       "type": "string"
+      }
+     },
+     "required": [
+      "rule",
+      "label",
+      "ready",
+      "gaps"
+     ],
+     "type": "object"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "rules_checked": {
+    "description": "How many Rules were checked, also those not listed",
+    "type": "integer"
+   }
+  },
+  "required": [
+   "rules_checked",
+   "not_ready",
+   "rules"
+  ],
+  "type": "object"
+ },
+ "get_security_checklist": {
+  "additionalProperties": false,
+  "properties": {
+   "controls": {
+    "description": "In the checklist's order",
+    "items": {
+     "additionalProperties": false,
+     "properties": {
+      "control": {
+       "description": "The control's code",
+       "type": "string"
+      },
+      "label": {
+       "description": "What it asks for",
+       "type": "string"
+      },
+      "next_review": {
+       "description": "When it must be looked at again, YYYY-MM-DD. null: no date yet",
+       "type": [
+        "null",
+        "string"
+       ]
+      },
+      "review_overdue": {
+       "description": "That date has passed",
+       "type": "boolean"
+      },
+      "status": {
+       "description": "The clinic's own answer: done, partial, not_done, not_applicable, or: not answered",
+       "type": "string"
+      }
+     },
+     "required": [
+      "control",
+      "label",
+      "status",
+      "next_review",
+      "review_overdue"
+     ],
+     "type": "object"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "controls_checked": {
+    "description": "How many controls the checklist has, also those not listed",
+    "type": "integer"
+   },
+   "counts": {
+    "additionalProperties": {
+     "type": "integer"
+    },
+    "description": "All controls by their answer: done, partial, not_done, not_applicable, not_answered",
+    "type": "object"
+   },
+   "review_overdue": {
+    "description": "How many controls are past their review date",
+    "type": "integer"
+   }
+  },
+  "required": [
+   "controls_checked",
+   "counts",
+   "review_overdue",
+   "controls"
+  ],
+  "type": "object"
+ },
+ "get_training_status": {
+  "additionalProperties": false,
+  "properties": {
+   "by_module": {
+    "additionalProperties": {
+     "additionalProperties": false,
+     "properties": {
+      "assigned": {
+       "description": "How many times it was given to somebody",
+       "type": "integer"
+      },
+      "completed": {
+       "description": "How many of those are completed",
+       "type": "integer"
+      },
+      "overdue": {
+       "description": "How many of those are overdue",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "assigned",
+      "completed",
+      "overdue"
+     ],
+     "type": "object"
+    },
+    "description": "Counts for each training module",
+    "type": "object"
+   },
+   "by_role": {
+    "additionalProperties": {
+     "additionalProperties": false,
+     "properties": {
+      "not_acknowledged": {
+       "description": "How many of them haven't acknowledged their privacy responsibilities",
+       "type": "integer"
+      },
+      "overdue_modules": {
+       "description": "How many of their training modules are overdue, all together",
+       "type": "integer"
+      },
+      "staff": {
+       "description": "How many staff have this role",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "staff",
+      "overdue_modules",
+      "not_acknowledged"
+     ],
+     "type": "object"
+    },
+    "description": "Counts for each role",
+    "type": "object"
+   },
+   "notes": {
+    "description": "What this answer doesn't cover, and what to tell the user",
+    "items": {
+     "type": "string"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "staff_checked": {
+    "description": "How many staff the clinic has now",
+    "type": "integer"
+   },
+   "staff_with_no_module_assigned": {
+    "description": "How many of them have never been given a training module",
+    "type": "integer"
+   }
+  },
+  "required": [
+   "staff_checked",
+   "staff_with_no_module_assigned",
+   "by_role",
+   "by_module",
+   "notes"
+  ],
+  "type": "object"
+ },
+ "get_vendor_status": {
+  "additionalProperties": false,
+  "properties": {
+   "notes": {
+    "description": "What this answer doesn't cover, and what to tell the user",
+    "items": {
+     "type": "string"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "offboarded_erasure_not_confirmed": {
+    "description": "How many former vendors got patient data and haven't confirmed that it was erased or returned",
+    "type": "integer"
+   },
+   "offboarded_not_shown": {
+    "description": "How many former vendors there are",
+    "type": "integer"
+   },
+   "vendors": {
+    "description": "The vendors in use now",
+    "items": {
+     "additionalProperties": false,
+     "properties": {
+      "agreement": {
+       "description": "The data processing agreement: none, requested, signed, or not_needed",
+       "type": "string"
+      },
+      "agreement_signed_on": {
+       "description": "YYYY-MM-DD. null: not signed",
+       "type": [
+        "null",
+        "string"
+       ]
+      },
+      "breach_notice_hours": {
+       "description": "Within how many hours it must report a breach to the clinic. null: not recorded",
+       "type": [
+        "null",
+        "integer"
+       ]
+      },
+      "category": {
+       "description": "What kind of vendor it is",
+       "type": "string"
+      },
+      "flags": {
+       "description": "The clinic app's own warnings about it, each with how serious it is in front",
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "null",
+        "array"
+       ]
+      },
+      "missing_clauses": {
+       "description": "Contract clauses that are missing or that nobody recorded. Only for a vendor that gets patient data",
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "null",
+        "array"
+       ]
+      },
+      "next_review": {
+       "description": "When it must be reviewed again, YYYY-MM-DD. null: no date yet",
+       "type": [
+        "null",
+        "string"
+       ]
+      },
+      "problems": {
+       "description": "What is wrong with the agreement, the key clauses or the review",
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "null",
+        "array"
+       ]
+      },
+      "receives_patient_data": {
+       "description": "The clinic gives it patient data",
+       "type": "boolean"
+      },
+      "review_overdue": {
+       "description": "That date has passed",
+       "type": "boolean"
+      },
+      "storage_country": {
+       "description": "The country where it keeps the data",
+       "type": "string"
+      },
+      "vendor": {
+       "description": "Its name, or a number if names are not shared with this program",
+       "type": "string"
+      }
+     },
+     "required": [
+      "vendor",
+      "category",
+      "receives_patient_data",
+      "agreement",
+      "agreement_signed_on",
+      "storage_country",
+      "breach_notice_hours",
+      "missing_clauses",
+      "next_review",
+      "review_overdue",
+      "problems",
+      "flags"
+     ],
+     "type": "object"
+    },
+    "type": [
+     "null",
+     "array"
+    ]
+   },
+   "vendors_checked": {
+    "description": "How many vendors the clinic uses now, also those not listed",
+    "type": "integer"
+   },
+   "with_problems": {
+    "description": "How many of the vendors in use now have a problem or a flag",
+    "type": "integer"
+   }
+  },
+  "required": [
+   "vendors_checked",
+   "offboarded_not_shown",
+   "offboarded_erasure_not_confirmed",
+   "with_problems",
+   "vendors"
+  ],
+  "type": "object"
+ }
+}

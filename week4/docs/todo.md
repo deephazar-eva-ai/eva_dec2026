@@ -13,9 +13,9 @@ The clinic app has its own list, in `dataprotection-onprem`. Why each gap matter
 - [x] **Patch rules as a resource (gap 2):** `policy://patch-rules`, which the agent loads at the start. It and the due dates come from the same numbers in the code.
 - [x] **Three tests (gap 3):** a search with ordinary words finds `fetch_advisory` and `list_tasks` through their descriptions, and `delete_task` refuses a call without a reason. Each of the three breaks makes a test fail.
 - [x] **Describe the results (gap 4):** the patch desk's tools publish every field of their answers.
+- [x] **The clinic app's results:** its eight MCP tools already had output schemas; now each field also says what it means. The demo clinic publishes the same schemas, and its answers fit them.
 - [x] **Tool names on two servers (gap 5):** the second one gets its server's name in front, so none is hidden.
 
 ## Later
 
-- [ ] **Describe the clinic app's results too:** its eight MCP tools have no output schemas. That is work in `dataprotection-onprem`, then in the demo clinic's copy.
 - [ ] **Evaluation set:** does the LLM pick the right tools? With session 7.

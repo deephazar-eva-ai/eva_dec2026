@@ -10,10 +10,12 @@ from __future__ import annotations
 import json
 import secrets
 from datetime import timedelta
+from pathlib import Path
 from typing import Callable
 
 from clinic_agent.rules import to_ist
 from clinic_agent.tools import TOOLS, run_tool
+from clinic_agent.tools.clinic import clinic_json
 
 DEMO_TOKEN = "cmt_DEMO_fictional_data_only"
 HOUR, DAY = timedelta(hours=1), timedelta(days=1)
@@ -35,6 +37,8 @@ BACKUPS = {
 # The clinic app does not offer this one over MCP: requests and incidents wait for a privacy review.
 SHARED = [t for t in TOOLS if t["name"] in ("get_device_inventory", "get_security_checklist", "get_readiness_gaps", "get_vendor_status", "get_notice_status", "get_training_status")]
 OFFERED = {t["name"]: t for t in [NEXT_ACTIONS, BACKUPS, *SHARED]}
+# What the real clinic app says about its answers: a copy of internal/mcpserver/testdata/output_schemas.json there.
+RESULTS = json.loads((Path(__file__).parent / "output_schemas.json").read_text(encoding="utf-8"))
 
 
 def _next_actions(started, level: str) -> dict:
@@ -70,10 +74,28 @@ def _next_actions(started, level: str) -> dict:
 def _backups(started) -> dict:
     return {"state": "act_now", "what_to_do": "act now: the clinic may not be able to get its records back", "last_good_backup": to_ist(started - 9 * DAY), "last_good_backup_hours_ago": 216,
             "on_the_same_disk_as_the_app": False, "last_unplugged_copy_confirmed": to_ist(started - 40 * DAY), "last_trial_restore_confirmed": None,
-            "problems": [{"problem": "The last good backup is 9 days old", "urgency": "act now", "why": "If the computer fails today, nine days of records are gone.",
+            "problems": [{"problem": "The last good backup is 9 days old", "urgency": "act_now", "why": "If the computer fails today, nine days of records are gone.",
                           "steps": ["Connect the backup disk", "Press Back up now", "Unplug the disk and keep it somewhere else"]},
-                         {"problem": "Nobody has tried to restore a backup", "urgency": "act this month", "why": "A backup that was never tried may not work.", "steps": ["Restore one on a spare computer"]}],
+                         {"problem": "Nobody has tried to restore a backup", "urgency": "act_this_month", "why": "A backup that was never tried may not work.", "steps": ["Restore one on a spare computer"]}],
             "notes": []}
+
+
+def _training(env, only_overdue: bool) -> dict:
+    """Counts only, never who."""
+    r = run_tool("get_training_status", {"only_overdue": False}, env)
+    if not r["ok"]:
+        return r
+    staff, roles, modules = r["data"]["staff"], r["data"]["by_role"], {}
+    for m in (m for s in staff for m in s["modules"]):
+        n = modules.setdefault(m["module"], {"assigned": 0, "completed": 0, "overdue": 0})
+        n["assigned"] += 1
+        n["completed"] += m["completed"] is not None
+        n["overdue"] += m["overdue"]
+    if only_overdue:
+        roles = {k: n for k, n in roles.items() if n["overdue_modules"] or n["not_acknowledged"]}
+        modules = {k: n for k, n in modules.items() if n["overdue"]}
+    return {"ok": True, "data": {"staff_checked": len(staff), "staff_with_no_module_assigned": sum(not s["modules"] for s in staff), "by_role": roles, "by_module": modules,
+                                 "notes": ["Who it is about is never shared with an AI program."]}}
 
 
 def _answer(name: str, args: dict, env, started) -> dict:
@@ -85,10 +107,15 @@ def _answer(name: str, args: dict, env, started) -> dict:
     if name == "get_backup_status":
         return {"ok": True, "data": _backups(started)}
     r = run_tool(name, args, env)
-    if r["ok"] and name == "get_training_status":   # counts only, never who
-        r["data"] = {k: r["data"][k] for k in ("staff_checked", "by_role")} | {"notes": ["Who it is about is never shared with an AI program."]}
+    if r["ok"] and name == "get_training_status":
+        return _training(env, args["only_overdue"])
+    if r["ok"] and name == "get_vendor_status":
+        r["data"]["offboarded_erasure_not_confirmed"] = sum(bool(v.get("offboardedAt") and v.get("receivesPatientData") and not v.get("erasureConfirmedAt"))
+                                                            for v in clinic_json(env, "/api/governance/vendors"))
     if r["ok"] and name == "get_device_inventory":
         for d in r["data"]["devices"]:
+            if d["maintained_by_vendor"] is None:   # the clinic app leaves out what it doesn't know
+                del d["maintained_by_vendor"]
             if d["name"] == "personal device of a staff member":
                 del d["location"], d["looked_after_by"]   # they would say whose phone it is
     return r
@@ -111,7 +138,7 @@ def handle(authorization: str, body: bytes, env, started) -> tuple[int, dict | N
         "initialize": lambda: {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "demo-clinic", "version": "1"},
                                "instructions": "Fictional facts of a demo clinic. Read-only."},
         "ping": dict,
-        "tools/list": lambda: {"tools": [{"name": t["name"], "description": t["description"], "inputSchema": t["parameters"], "annotations": {"readOnlyHint": True, "destructiveHint": False}}
+        "tools/list": lambda: {"tools": [{"name": t["name"], "description": t["description"], "inputSchema": t["parameters"], "outputSchema": RESULTS[t["name"]], "annotations": {"readOnlyHint": True, "destructiveHint": False}}
                                          for t in OFFERED.values()]},
         "tools/call": lambda: _call(params, env, started),
     }
@@ -124,4 +151,6 @@ def handle(authorization: str, body: bytes, env, started) -> tuple[int, dict | N
 def _call(params: dict, env, started) -> dict:
     args = params.get("arguments") or {}
     r = _answer(params["name"], args, env, started) if isinstance(args, dict) else {"ok": False, "error": "arguments must be an object."}
-    return {"content": [{"type": "text", "text": json.dumps(r["data"], ensure_ascii=False) if r["ok"] else r["error"]}], "isError": not r["ok"]}
+    if not r["ok"]:
+        return {"content": [{"type": "text", "text": r["error"]}], "isError": True}
+    return {"content": [{"type": "text", "text": json.dumps(r["data"], ensure_ascii=False)}], "structuredContent": r["data"], "isError": False}
