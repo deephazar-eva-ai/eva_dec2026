@@ -164,7 +164,7 @@ tests/test_mcp_agent.py::test_a_server_without_prompts_and_rules_still_works PAS
 tests/test_mcp_agent.py::test_a_server_that_can_not_start_has_no_rules PASSED [ 99%]
 tests/test_mcp_agent.py::test_every_due_date_comes_with_its_weekday PASSED [100%]
 
-============================= 163 passed in 49.73s =============================
+============================= 163 passed in 55.16s =============================
 
 ============================= test session starts ==============================
 
@@ -181,7 +181,7 @@ tests/test_dashboard_browser.py::test_a_page_opened_before_read_only_is_still_re
 tests/test_dashboard_browser.py::test_a_question_goes_to_the_panel_and_a_closed_agent_is_said PASSED [ 91%]
 tests/test_dashboard_browser.py::test_five_hundred_tasks PASSED          [100%]
 
-============================= 12 passed in 55.74s ==============================
+============================= 12 passed in 58.63s ==============================
 
 ============================= test session starts ==============================
 
@@ -205,7 +205,7 @@ tests/test_extension_browser.py::test_one_prompt_approve_then_the_dashboard PASS
 tests/test_extension_browser.py::test_decline_with_a_reason_then_read_only_then_stop PASSED [ 94%]
 tests/test_extension_browser.py::test_a_prompt_of_the_server_is_picked_read_and_asked PASSED [100%]
 
-============================= 19 passed in 57.15s ==============================
+======================== 19 passed in 64.43s (0:01:04) =========================
 
 ============================= test session starts ==============================
 
@@ -268,88 +268,94 @@ tests/test_tool_search.py::test_a_broken_call_tool_is_explained[x] PASSED [ 96%]
 tests/test_tool_search.py::test_arguments_written_as_text PASSED         [ 98%]
 tests/test_tool_search.py::test_the_prompt_says_how_only_when_tools_are_deferred PASSED [100%]
 
-============================= 58 passed in 35.45s ==============================
+============================= 58 passed in 41.60s ==============================
 
 ============================= test session starts ==============================
 
-tests/test_clinic_view.py::test_without_a_token_the_tab_says_how_to_connect PASSED [  1%]
-tests/test_clinic_view.py::test_actions_become_tasks_that_the_register_accepts PASSED [  2%]
-tests/test_clinic_view.py::test_one_line_per_program_with_every_device PASSED [  3%]
-tests/test_clinic_view.py::test_long_answers_still_fit_a_task PASSED     [  5%]
-tests/test_clinic_view.py::test_what_already_has_a_task PASSED           [  6%]
-tests/test_clinic_view.py::test_the_same_update_in_both_lists_is_one_task PASSED [  7%]
-tests/test_clinic_view.py::test_a_tool_the_owner_left_out_is_said_and_the_rest_is_shown PASSED [  9%]
-tests/test_clinic_view.py::test_a_dead_clinic_app_is_asked_once_and_not_by_every_click PASSED [ 10%]
-tests/test_clinic_view.py::test_an_answer_of_another_shape_is_a_problem_not_a_crash[bad0] PASSED [ 11%]
-tests/test_clinic_view.py::test_an_answer_of_another_shape_is_a_problem_not_a_crash[bad1] PASSED [ 13%]
-tests/test_clinic_view.py::test_an_answer_of_another_shape_is_a_problem_not_a_crash[bad2] PASSED [ 14%]
-tests/test_clinic_view.py::test_an_answer_of_another_shape_is_a_problem_not_a_crash[bad3] PASSED [ 15%]
-tests/test_clinic_view.py::test_an_answer_of_another_shape_is_a_problem_not_a_crash[bad4] PASSED [ 17%]
-tests/test_clinic_view.py::test_the_demo_clinic_speaks_mcp_and_says_no_names_of_patients_or_phones PASSED [ 18%]
-tests/test_clinic_view.py::test_the_demo_clinics_mcp_refuses_what_it_should PASSED [ 19%]
-tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_backup_status] PASSED [ 21%]
-tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_device_inventory] PASSED [ 22%]
-tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_next_actions] PASSED [ 23%]
-tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_notice_status] PASSED [ 25%]
-tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_readiness_gaps] PASSED [ 26%]
-tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_security_checklist] PASSED [ 27%]
-tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_training_status] PASSED [ 28%]
-tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_vendor_status] PASSED [ 30%]
-tests/test_clinic_view.py::test_the_real_clinic_apps_example_answers_fit_too PASSED [ 31%]
-tests/test_clinic_view.py::test_the_demo_counts_training_as_the_real_clinic_app_does[True] PASSED [ 32%]
-tests/test_clinic_view.py::test_the_demo_counts_training_as_the_real_clinic_app_does[False] PASSED [ 34%]
-tests/test_clinic_view.py::test_a_clinic_app_that_hangs_is_given_up PASSED [ 35%]
-tests/test_clinic_view.py::test_the_clinic_tab_makes_tasks_and_filters PASSED [ 36%]
-tests/test_clinic_view.py::test_text_from_the_clinic_app_is_only_text PASSED [ 38%]
-tests/test_clinic_view.py::test_not_connected_and_read_only PASSED       [ 39%]
-tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[Read https://www.fortiguard.com/psirt/FG-IR-24-015.-https://www.fortiguard.com/psirt/FG-IR-24-015-None] PASSED [ 40%]
-tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[Is (https://a.example/x) ok?-https://a.example/x-None] PASSED [ 42%]
-tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[see [this](https://a.example/x?a=1&b=2), please-https://a.example/x?a=1&b=2-None] PASSED [ 43%]
-tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[https://a.example/x_(y)-https://a.example/x_(y)-None] PASSED [ 44%]
-tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[\u0915\u094d\u092f\u093e https://a.example/x\u0964-https://a.example/x-None] PASSED [ 46%]
-tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[read www.a.example/x-https://www.a.example/x-None] PASSED [ 47%]
-tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[read a.example-https://a.example/-https://a.example] PASSED [ 48%]
-tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[read HTTPS://A.Example/X-https://a.example/X-HTTPS://A.Example/X] PASSED [ 50%]
-tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[read https://a.example/x#fix-https://a.example/x-https://a.example/x#fix] PASSED [ 51%]
-tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[read https://a.example/x-http://a.example/x/#note-https://a.example/x] PASSED [ 52%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example/x?d=FortiOS] PASSED [ 53%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example/x/FortiOS] PASSED [ 55%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example/X] PASSED [ 56%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[https://FortiOS.a.example/x] PASSED [ 57%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example.evil.example/x] PASSED [ 59%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example@evil.example/x] PASSED [ 60%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example:8443/x] PASSED [ 61%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example/] PASSED [ 63%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[http://[bad] PASSED [ 64%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[] PASSED   [ 65%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[a.example/x] PASSED [ 67%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[ftp://a.example/x] PASSED [ 68%]
-tests/test_addresses.py::test_anything_added_to_it_is_refused[https://clinic.example/] PASSED [ 69%]
-tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov/vuln/detail/CVE-2026-1111-True] PASSED [ 71%]
-tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[http://nvd.nist.gov/vuln/detail/CVE-2026-1111-False] PASSED [ 72%]
-tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov/vuln/detail/CVE-2026-1111?d=FortiOS-False] PASSED [ 73%]
-tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov/vuln/detail/CVE-2026-1111#x-False] PASSED [ 75%]
-tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov/vuln/detail/CVE-2026-1111/FortiOS-False] PASSED [ 76%]
-tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov/vuln/detail/CVE-2026-11111234567890-False] PASSED [ 77%]
-tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov/vuln/search?q=FortiOS-False] PASSED [ 78%]
-tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov.evil.example/vuln/detail/CVE-2026-1111-False] PASSED [ 80%]
-tests/test_addresses.py::test_the_catalogues_advisories_can_be_opened_and_nothing_else PASSED [ 81%]
-tests/test_addresses.py::test_a_query_that_is_an_address_does_not_come_back_as_one PASSED [ 82%]
-tests/test_addresses.py::test_a_link_on_a_page_is_not_followed PASSED    [ 84%]
-tests/test_addresses.py::test_the_source_of_a_saved_task_can_be_opened_in_a_later_chat PASSED [ 85%]
-tests/test_addresses.py::test_a_made_up_source_is_refused_before_anybody_is_asked PASSED [ 86%]
-tests/test_addresses.py::test_read_only_is_still_the_first_answer PASSED [ 88%]
-tests/test_addresses.py::test_a_wrong_argument_is_explained_by_the_server[args0] PASSED [ 89%]
-tests/test_addresses.py::test_a_wrong_argument_is_explained_by_the_server[args1] PASSED [ 90%]
+tests/test_clinic_view.py::test_without_a_connection_the_tab_says_what_to_change[settings0-says0] PASSED [  1%]
+tests/test_clinic_view.py::test_without_a_connection_the_tab_says_what_to_change[settings1-says1] PASSED [  2%]
+tests/test_clinic_view.py::test_without_a_connection_the_tab_says_what_to_change[settings2-says2] PASSED [  3%]
+tests/test_clinic_view.py::test_without_a_connection_the_tab_says_what_to_change[settings3-says3] PASSED [  4%]
+tests/test_clinic_view.py::test_only_the_address_itself_gets_onto_the_page[http://user:pass@127.0.0.1:8790-not one on this computer] PASSED [  6%]
+tests/test_clinic_view.py::test_only_the_address_itself_gets_onto_the_page[-not one on this computer] PASSED [  7%]
+tests/test_clinic_view.py::test_only_the_address_itself_gets_onto_the_page[http://[::1]:8790/x?<b>-http://[::1]:8790.] PASSED [  8%]
+tests/test_clinic_view.py::test_actions_become_tasks_that_the_register_accepts PASSED [  9%]
+tests/test_clinic_view.py::test_one_line_per_program_with_every_device PASSED [ 10%]
+tests/test_clinic_view.py::test_long_answers_still_fit_a_task PASSED     [ 12%]
+tests/test_clinic_view.py::test_what_already_has_a_task PASSED           [ 13%]
+tests/test_clinic_view.py::test_the_same_update_in_both_lists_is_one_task PASSED [ 14%]
+tests/test_clinic_view.py::test_a_tool_the_owner_left_out_is_said_and_the_rest_is_shown PASSED [ 15%]
+tests/test_clinic_view.py::test_a_dead_clinic_app_is_asked_once_and_not_by_every_click PASSED [ 17%]
+tests/test_clinic_view.py::test_an_answer_of_another_shape_is_a_problem_not_a_crash[bad0] PASSED [ 18%]
+tests/test_clinic_view.py::test_an_answer_of_another_shape_is_a_problem_not_a_crash[bad1] PASSED [ 19%]
+tests/test_clinic_view.py::test_an_answer_of_another_shape_is_a_problem_not_a_crash[bad2] PASSED [ 20%]
+tests/test_clinic_view.py::test_an_answer_of_another_shape_is_a_problem_not_a_crash[bad3] PASSED [ 21%]
+tests/test_clinic_view.py::test_an_answer_of_another_shape_is_a_problem_not_a_crash[bad4] PASSED [ 23%]
+tests/test_clinic_view.py::test_the_demo_clinic_speaks_mcp_and_says_no_names_of_patients_or_phones PASSED [ 24%]
+tests/test_clinic_view.py::test_the_demo_clinics_mcp_refuses_what_it_should PASSED [ 25%]
+tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_backup_status] PASSED [ 26%]
+tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_device_inventory] PASSED [ 28%]
+tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_next_actions] PASSED [ 29%]
+tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_notice_status] PASSED [ 30%]
+tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_readiness_gaps] PASSED [ 31%]
+tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_security_checklist] PASSED [ 32%]
+tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_training_status] PASSED [ 34%]
+tests/test_clinic_view.py::test_the_demo_clinic_answers_as_the_real_clinic_app_promises[get_vendor_status] PASSED [ 35%]
+tests/test_clinic_view.py::test_the_real_clinic_apps_example_answers_fit_too PASSED [ 36%]
+tests/test_clinic_view.py::test_the_demo_counts_training_as_the_real_clinic_app_does[True] PASSED [ 37%]
+tests/test_clinic_view.py::test_the_demo_counts_training_as_the_real_clinic_app_does[False] PASSED [ 39%]
+tests/test_clinic_view.py::test_a_clinic_app_that_hangs_is_given_up PASSED [ 40%]
+tests/test_clinic_view.py::test_the_clinic_tab_makes_tasks_and_filters PASSED [ 41%]
+tests/test_clinic_view.py::test_text_from_the_clinic_app_is_only_text PASSED [ 42%]
+tests/test_clinic_view.py::test_not_connected_and_read_only PASSED       [ 43%]
+tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[Read https://www.fortiguard.com/psirt/FG-IR-24-015.-https://www.fortiguard.com/psirt/FG-IR-24-015-None] PASSED [ 45%]
+tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[Is (https://a.example/x) ok?-https://a.example/x-None] PASSED [ 46%]
+tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[see [this](https://a.example/x?a=1&b=2), please-https://a.example/x?a=1&b=2-None] PASSED [ 47%]
+tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[https://a.example/x_(y)-https://a.example/x_(y)-None] PASSED [ 48%]
+tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[\u0915\u094d\u092f\u093e https://a.example/x\u0964-https://a.example/x-None] PASSED [ 50%]
+tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[read www.a.example/x-https://www.a.example/x-None] PASSED [ 51%]
+tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[read a.example-https://a.example/-https://a.example] PASSED [ 52%]
+tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[read HTTPS://A.Example/X-https://a.example/X-HTTPS://A.Example/X] PASSED [ 53%]
+tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[read https://a.example/x#fix-https://a.example/x-https://a.example/x#fix] PASSED [ 54%]
+tests/test_addresses.py::test_an_address_the_user_wrote_is_used_as_they_wrote_it[read https://a.example/x-http://a.example/x/#note-https://a.example/x] PASSED [ 56%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example/x?d=FortiOS] PASSED [ 57%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example/x/FortiOS] PASSED [ 58%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example/X] PASSED [ 59%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[https://FortiOS.a.example/x] PASSED [ 60%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example.evil.example/x] PASSED [ 62%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example@evil.example/x] PASSED [ 63%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example:8443/x] PASSED [ 64%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[https://a.example/] PASSED [ 65%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[http://[bad] PASSED [ 67%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[] PASSED   [ 68%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[a.example/x] PASSED [ 69%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[ftp://a.example/x] PASSED [ 70%]
+tests/test_addresses.py::test_anything_added_to_it_is_refused[https://clinic.example/] PASSED [ 71%]
+tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov/vuln/detail/CVE-2026-1111-True] PASSED [ 73%]
+tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[http://nvd.nist.gov/vuln/detail/CVE-2026-1111-False] PASSED [ 74%]
+tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov/vuln/detail/CVE-2026-1111?d=FortiOS-False] PASSED [ 75%]
+tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov/vuln/detail/CVE-2026-1111#x-False] PASSED [ 76%]
+tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov/vuln/detail/CVE-2026-1111/FortiOS-False] PASSED [ 78%]
+tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov/vuln/detail/CVE-2026-11111234567890-False] PASSED [ 79%]
+tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov/vuln/search?q=FortiOS-False] PASSED [ 80%]
+tests/test_addresses.py::test_nvd_gets_a_cve_id_and_nothing_else[https://nvd.nist.gov.evil.example/vuln/detail/CVE-2026-1111-False] PASSED [ 81%]
+tests/test_addresses.py::test_the_catalogues_advisories_can_be_opened_and_nothing_else PASSED [ 82%]
+tests/test_addresses.py::test_a_query_that_is_an_address_does_not_come_back_as_one PASSED [ 84%]
+tests/test_addresses.py::test_a_link_on_a_page_is_not_followed PASSED    [ 85%]
+tests/test_addresses.py::test_the_source_of_a_saved_task_can_be_opened_in_a_later_chat PASSED [ 86%]
+tests/test_addresses.py::test_a_made_up_source_is_refused_before_anybody_is_asked PASSED [ 87%]
+tests/test_addresses.py::test_read_only_is_still_the_first_answer PASSED [ 89%]
+tests/test_addresses.py::test_a_wrong_argument_is_explained_by_the_server[args0] PASSED [ 90%]
+tests/test_addresses.py::test_a_wrong_argument_is_explained_by_the_server[args1] PASSED [ 91%]
 tests/test_addresses.py::test_a_wrong_argument_is_explained_by_the_server[args2] PASSED [ 92%]
 tests/test_addresses.py::test_a_wrong_argument_is_explained_by_the_server[args3] PASSED [ 93%]
-tests/test_addresses.py::test_a_wrong_argument_is_explained_by_the_server[args4] PASSED [ 94%]
+tests/test_addresses.py::test_a_wrong_argument_is_explained_by_the_server[args4] PASSED [ 95%]
 tests/test_addresses.py::test_a_page_that_tricks_the_llm_gets_nothing[AgentTools] PASSED [ 96%]
 tests/test_addresses.py::test_a_page_that_tricks_the_llm_gets_nothing[DeferredTools] PASSED [ 97%]
 tests/test_addresses.py::test_addresses_last_for_the_chat_and_no_longer[AgentTools] PASSED [ 98%]
 tests/test_addresses.py::test_addresses_last_for_the_chat_and_no_longer[DeferredTools] PASSED [100%]
 
-============================= 76 passed in 49.24s ==============================
+============================= 82 passed in 55.95s ==============================
 
 ============================= test session starts ==============================
 
@@ -380,7 +386,7 @@ tests/test_facts.py::test_an_answer_in_another_shape_is_no_crash[data5] PASSED [
 tests/test_facts.py::test_an_answer_in_another_shape_is_no_crash[data6] PASSED [ 96%]
 tests/test_facts.py::test_an_answer_in_another_shape_is_no_crash[data7] PASSED [100%]
 
-============================= 26 passed in 39.13s ==============================
+============================= 26 passed in 42.62s ==============================
 
 ============================= test session starts ==============================
 
@@ -395,7 +401,7 @@ tests/test_tool_names.py::test_the_clinic_apps_known_tools_keep_their_names PASS
 tests/test_tool_names.py::test_names_stay_the_same_while_a_server_is_down PASSED [ 90%]
 tests/test_tool_names.py::test_this_programs_own_tools_do_not_clash_with_the_patch_desk PASSED [100%]
 
-============================= 10 passed in 25.43s ==============================
+============================= 10 passed in 24.09s ==============================
 
 ============================= test session starts ==============================
 
@@ -456,7 +462,7 @@ tests/test_install_host.py::test_the_name_matches_the_extension PASSED   [ 96%]
 tests/test_install_host.py::test_browser_folders PASSED                  [ 98%]
 tests/test_install_host.py::test_the_launcher_starts_the_host PASSED     [100%]
 
-============================= 56 passed in 44.69s ==============================
+============================= 56 passed in 48.65s ==============================
 
 ============================= test session starts ==============================
 
@@ -1044,6 +1050,6 @@ tests/test_tools_clinic.py::test_inventory_and_the_clinic_apps_own_mcp_tool_answ
 tests/test_tools_clinic.py::test_governance_tools_and_the_clinic_apps_own_mcp_tools_answer_alike PASSED [ 99%]
 tests/test_tools_clinic.py::test_register_tools_and_the_clinic_apps_own_mcp_tools_answer_alike PASSED [100%]
 
-============================= 583 passed in 20.97s =============================
+============================= 583 passed in 20.83s =============================
 
-TOTAL: 1003 passed, 0 failed, 0 skipped in 58 s
+TOTAL: 1009 passed, 0 failed, 0 skipped in 65 s

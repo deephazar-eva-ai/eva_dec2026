@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT))
 
 from clinic_agent.clinic_mcp import ClinicMcp  # noqa: E402
 from clinic_agent.clinic_view import ClinicView  # noqa: E402
-from clinic_agent.config import PROVIDERS, clinic_mcp, llm_settings, tool_loading  # noqa: E402
+from clinic_agent.config import PROVIDERS, clinic_mcp, llm_settings, tool_loading, why_not_connected  # noqa: E402
 from clinic_agent.examples import EXAMPLES, by_number, run_questions  # noqa: E402
 from clinic_agent.llm import LLMError, make_llm  # noqa: E402
 from clinic_agent.mcp_tools import McpToolbox  # noqa: E402
@@ -111,7 +111,7 @@ def main(argv=None) -> int:
         clinic_app = ClinicMcp(*token) if token else None
         mcp = McpToolbox(read_only=a.read_only or bool(example and example.read_only), data_dir=folder.name if folder else None)
         ui = UiHost(mcp, on_change=lambda n, args, ok, text: print(f"🖱 On the dashboard: {n} {json.dumps(args, ensure_ascii=False)} → {'ok' if ok else text}", flush=True),
-                    on_message=lambda text: print(f"💬 From the dashboard: {text}", flush=True), fill=ClinicView(lambda c=clinic_app: c).fill)
+                    on_message=lambda text: print(f"💬 From the dashboard: {text}", flush=True), fill=ClinicView(lambda c=clinic_app: c, lambda: why_not_connected(clinic)).fill)
 
         def show(tool, args, result):
             url = ui.show(tool, args, result)

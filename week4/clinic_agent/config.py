@@ -123,6 +123,30 @@ def clinic_mcp(clinic_url: str) -> tuple[str, str] | None:
     return (url, token) if place == _here(clinic_url) else None
 
 
+def why_not_connected(clinic_url: str) -> str:
+    """For the person, when the agent has no connection to the clinic app at clinic_url: what is missing, and what to do."""
+    try:
+        if clinic_mcp(clinic_url):
+            return "week4/.env has a token for this clinic app now, but the agent has not read it yet. Close the side panel and open it again."
+    except ValueError as e:
+        return str(e)
+    values = read_env_file()
+    if not lookup("CLINIC_MCP_TOKEN", values).strip():
+        return ("The agent has no token for the clinic app. The clinic's owner makes one there, under Governance, AI programs; it goes into week4/.env as CLINIC_MCP_TOKEN, "
+                "with the clinic app's address as CLINIC_MCP_URL.")
+    has, asked = _here(lookup("CLINIC_MCP_URL", values).strip() or CLINIC_MCP_URL), _here(clinic_url)
+    return (f"The agent's token is for the clinic app at {_shown(has)}, but the clinic address in the panel's Settings is {_shown(asked)}. "
+            f"To use the first one, change the address in Settings to {_shown(has)}. To use the other one, put its own token and address into week4/.env (CLINIC_MCP_TOKEN and CLINIC_MCP_URL).")
+
+
+def _shown(place: tuple[str, int] | None) -> str:
+    """Built from the parts, so that nothing else from the setting can get onto the page."""
+    if place is None:
+        return "not one on this computer"
+    host, port = place
+    return f"http://{f'[{host}]' if ':' in host else host}:{port}"
+
+
 def tool_loading() -> str:
     """search: the LLM loads tools when it needs them. all: it gets every declaration with every call."""
     how = (lookup("TOOL_LOADING") or "search").strip().lower()

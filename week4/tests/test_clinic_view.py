@@ -15,6 +15,8 @@ import pytest
 from chrome import CHROME, Chrome
 from clinic_agent.clinic_mcp import ClinicMcp
 from clinic_agent.clinic_view import ClinicView, _updates
+from clinic_agent.config import why_not_connected
+from clinic_agent.host import Host
 from clinic_agent.mcp_tools import McpToolbox
 from clinic_agent.rules import IST
 from clinic_agent.ui_host import UiHost
@@ -56,9 +58,37 @@ ACTIONS = {"counts": {"now": 1, "this_week": 0, "this_month": 1}, "could_not_be_
 
 # ---- What the agent makes of the answers ------------------------------------------------------------
 
-def test_without_a_token_the_tab_says_how_to_connect():
-    v = view(None)
-    assert v["connected"] is False and "CLINIC_MCP_TOKEN" in v["problem"]
+REAL, DEMO = "http://127.0.0.1:8790", "http://127.0.0.1:8795"
+
+
+@pytest.mark.parametrize("settings, says", [
+    ({}, ["has no token", "Governance, AI programs", "CLINIC_MCP_TOKEN", "CLINIC_MCP_URL"]),
+    ({"CLINIC_MCP_TOKEN": "cmt_SECRET", "CLINIC_MCP_URL": DEMO + "/mcp"}, [f"token is for the clinic app at {DEMO}", f"Settings is {REAL}", f"change the address in Settings to {DEMO}"]),
+    ({"CLINIC_MCP_TOKEN": "cmt_SECRET", "CLINIC_MCP_URL": "http://192.168.1.5:8790/mcp"}, ["must be an http address on this computer"]),
+    ({"CLINIC_MCP_TOKEN": "cmt_SECRET"}, ["has not read it yet", "open it again"]),   # added while the panel was open; without an address it is for 8790
+])
+def test_without_a_connection_the_tab_says_what_to_change(monkeypatch, tmp_path, settings, says):
+    """Through the real host, so the address is the one from the panel's Settings, and the reason is the one of this moment."""
+    env = tmp_path / "test.env"
+    monkeypatch.setenv("CLINIC_AGENT_ENV_FILE", str(env))
+    for name in ("CLINIC_MCP_TOKEN", "CLINIC_MCP_URL"):
+        monkeypatch.delenv(name, raising=False)
+    host = Host(None, trace_path=tmp_path / "trace.jsonl", logs_dir=tmp_path, mcp=McpToolbox(data_dir=tmp_path))
+    host.settings = {"clinic_url": REAL}
+    env.write_text("".join(f"{k}={v}\n" for k, v in settings.items()))
+    d = {"tasks": []}
+    host.ui.fill(d)
+    assert d["clinic"]["connected"] is False and all(x in d["clinic"]["problem"] for x in says), d["clinic"]["problem"]
+    assert "SECRET" not in d["clinic"]["problem"]
+
+
+@pytest.mark.parametrize("address, shown", [("http://user:pass@127.0.0.1:8790", "not one on this computer"), ("", "not one on this computer"), ("http://[::1]:8790/x?<b>", "http://[::1]:8790.")])
+def test_only_the_address_itself_gets_onto_the_page(monkeypatch, tmp_path, address, shown):
+    monkeypatch.setenv("CLINIC_AGENT_ENV_FILE", str(tmp_path / "no.env"))
+    monkeypatch.setenv("CLINIC_MCP_TOKEN", "cmt_SECRET")
+    monkeypatch.setenv("CLINIC_MCP_URL", DEMO + "/mcp")
+    text = why_not_connected(address)
+    assert shown in text and not any(x in text for x in ("pass", "<b>", "SECRET"))
 
 
 def test_actions_become_tasks_that_the_register_accepts():

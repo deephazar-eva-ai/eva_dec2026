@@ -17,8 +17,6 @@ from .rules import IST
 
 KEEP_SECONDS = 20   # every button reloads the page's data; the clinic app allows 60 calls a minute and records each one
 LEVELS = {"now": ("Now", "critical"), "this_week": ("This week", "high"), "this_month": ("This month", "medium")}
-HOW = ("The agent has no token for the clinic app. The clinic's owner makes one there, under Governance, AI programs; it goes into week4/.env "
-       "as CLINIC_MCP_TOKEN. The address in the panel's Settings must be that clinic app.")
 
 
 def _text(value: Any, most: int = 400) -> str:
@@ -91,17 +89,18 @@ def _updates(inventory: dict) -> list[dict]:
 
 
 class ClinicView:
-    """fill(d) puts the clinic app's answers into the dashboard's data. `clinic` gives the ClinicMcp of this moment, or None."""
+    """fill(d) puts the clinic app's answers into the dashboard's data. `clinic` gives the ClinicMcp of this moment, or None.
+    `why` then says what is missing."""
 
-    def __init__(self, clinic: Callable[[], Any], *, now: Callable[[], datetime] = lambda: datetime.now(IST)):
-        self.clinic, self.now = clinic, now
+    def __init__(self, clinic: Callable[[], Any], why: Callable[[], str] = lambda: "The agent is not connected to the clinic app.", *, now: Callable[[], datetime] = lambda: datetime.now(IST)):
+        self.clinic, self.why, self.now = clinic, why, now
         self._lock = threading.Lock()
         self._kept: tuple[Any, float, dict] | None = None
 
     def fill(self, d: dict) -> None:
         source = self.clinic()
         if source is None:
-            d["clinic"] = {"connected": False, "problem": HOW}
+            d["clinic"] = {"connected": False, "problem": self.why()}
             return
         with self._lock:
             if not self._kept or self._kept[0] is not source or time.monotonic() - self._kept[1] > KEEP_SECONDS:
