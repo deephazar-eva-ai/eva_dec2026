@@ -211,3 +211,10 @@ def test_a_server_without_prompts_and_rules_still_works(tmp_path):
 
 def test_a_server_that_can_not_start_has_no_rules(tmp_path):
     assert AgentTools(McpToolbox(module="patch_desk.nothing", data_dir=tmp_path), Person()).notes() == []
+
+
+def test_every_due_date_comes_with_its_weekday(box):
+    tools = AgentTools(box, Person(True))
+    tools.run("create_task", {**NEW, "due_date": "2028-02-29"}, None)
+    for r in (tools.run("get_task", {"task_id": "T-001"}, None)["data"], tools.run("list_tasks", {}, None)["data"]["tasks"][0]):
+        assert (r["due_date"], r["due_date_text"]) == ("2028-02-29", "Tue 29 Feb 2028")

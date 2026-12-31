@@ -24,6 +24,7 @@ from mcp.shared.exceptions import MCPError
 
 from . import tools as local
 from .addresses import Addresses
+from .rules import with_weekdays
 
 ROOT = Path(__file__).resolve().parent.parent
 RULES = "policy://patch-rules"
@@ -334,6 +335,9 @@ class AgentTools:
 
     def run(self, name: str, args: dict | None, env) -> dict:
         """Never raises, except when the user stops the run or closes the panel."""
+        return with_weekdays(self._run(name, args, env))
+
+    def _run(self, name: str, args: dict | None, env) -> dict:
         if any(t["name"] == name for t in self.own_tools()):
             return local.run_tool(name, args, env)
         if self._from_clinic(name):
