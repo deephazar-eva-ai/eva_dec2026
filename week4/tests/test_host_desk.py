@@ -138,3 +138,24 @@ def test_a_question_that_is_far_too_long(host):
     hello(host)
     host.send({"type": "ask", "question": "x" * 30_000})
     assert "the limit is 20,000" in host.until("error")[-1]["message"]
+
+
+def test_only_addresses_from_this_chats_questions_are_passed_on(host, host_env, fake_gemini):
+    """The server refuses this address too, but for another reason: so the error tells who refused."""
+    mine, other = "http://127.0.0.1:8795/mine", "http://127.0.0.1:8795/other"
+
+    def error(url, question):
+        fake_gemini.call("fetch_advisory", {"url": url})
+        fake_gemini.text("No.")
+        host.send({"type": "ask", "question": question})
+        return next(m["step"]["result"]["error"] for m in host.until("done", 30) if m["type"] == "step" and m["step"]["kind"] == "tool_result")
+
+    hello(host)
+    assert "normal web ports" in error(mine, f"Read {mine}") and "The page was not opened" in error(other, "Go on")
+    with open(host_env["CLINIC_AGENT_ENV_FILE"], "a") as f:   # another way of loading tools, in the middle of the chat
+        f.write("\nTOOL_LOADING=all\n")
+    assert hello(host)["tool_loading"] == "all"
+    assert "normal web ports" in error(mine, "Read it again")
+    host.send({"type": "new_chat"})
+    host.until("cleared")
+    assert "The page was not opened" in error(mine, "And now?")

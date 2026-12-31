@@ -22,6 +22,7 @@ from typing import Any, Callable
 from mcp import Client, StdioServerParameters
 
 from . import tools as local
+from .addresses import Addresses
 
 ROOT = Path(__file__).resolve().parent.parent
 READ, WRITE = "desk:read", "desk:read desk:write"
@@ -242,13 +243,16 @@ class AgentTools:
         self.changed = self.page_shown = False
         self._allow_new = False
         self.problem = ""
+        self.addresses = Addresses()   # the web addresses this conversation may use
 
-    def new_question(self) -> None:
-        """"Allow all" lasts for one question."""
+    def new_question(self, question: str) -> None:
+        """"Allow all" lasts for one question. The addresses in it may be opened until the next chat."""
         self.changed = self.page_shown = self._allow_new = False
+        self.addresses.from_user(question)
 
     def new_chat(self) -> None:
         """The conversation starts again from nothing."""
+        self.addresses.clear()
 
     def own_tools(self) -> list[dict]:
         """The tools in this process."""
@@ -312,6 +316,10 @@ class AgentTools:
             if not isinstance(args or {}, dict):
                 return local.fail(f"The arguments of {name} must be an object. Correct them and call it again.")
             args = args or {}
+            if self.mcp.is_read(name) or not self.mcp.read_only:
+                args, refused = self.addresses.check(name, args)
+                if refused:
+                    return local.fail(refused)
             # Read only: ask the server anyway, it refuses. Asking the person about it would be pointless.
             if not self.mcp.is_read(name) and not self.mcp.read_only:
                 refusal, version = self._ask_person(name, args)
@@ -323,6 +331,8 @@ class AgentTools:
         except ServerDown as e:
             return local.fail(str(e))
         out = to_agent(result)
+        if out["ok"]:
+            self.addresses.from_result(name, out["data"])
         if out["ok"] and not self.mcp.is_read(name):
             self.changed = True
         if out["ok"] and self.mcp.page_uri(name) and self.on_page:

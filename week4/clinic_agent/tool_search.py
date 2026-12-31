@@ -85,6 +85,7 @@ class DeferredTools(AgentTools):
         self._loaded: set[str] = set()   # whose schema is already in this conversation
 
     def new_chat(self) -> None:
+        super().new_chat()
         self._loaded.clear()
 
     def declarations(self) -> list[dict]:

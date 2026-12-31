@@ -39,7 +39,7 @@ More pictures: [the clinic app's tab](screenshots/clinic.png), [threats](screens
 |---|---|---|---|
 | `check_clinic_software` | internet | Checks the clinic's software list against the live catalogue: most urgent first, who looks after it, what already has a task | no |
 | `search_exploited_vulnerabilities` | internet | Searches the catalogue for any product, vendor or CVE id | no |
-| `fetch_advisory` | internet | Reads one public web page, such as a vendor's advisory. For a CVE page of NVD it reads NVD's data service: severity and affected versions | no |
+| `fetch_advisory` | internet | Reads one public web page, such as a vendor's advisory, but [only at an address it was given](#which-web-pages-it-can-open). For a CVE page of NVD it reads NVD's data service: severity and affected versions | no |
 | `create_task` | local file | Saves a task: title, software, priority, owner, due date, CVE ids, source. Without a priority, the catalogue decides: critical if ransomware uses one of the CVEs, high if attackers use one | **yes** |
 | `list_tasks` | local file | Lists tasks, with filters | no |
 | `get_task` | local file | Reads one task with its notes and version | no |
@@ -144,6 +144,16 @@ There are two locks, and neither depends on the prompt.
 
 A click on the dashboard is your own decision, so it has no second question. A delete there asks for a reason.
 
+## Which web pages it can open
+
+A web address can carry text to whoever owns it, and a web page can try to trick the LLM into sending clinic facts that way. So the program, and not the prompt, decides which addresses may be used ([`clinic_agent/addresses.py`](clinic_agent/addresses.py)):
+
+- an address you wrote in a question of this chat;
+- the advisory address of an entry in the CISA catalogue, or the source of a task in the register;
+- NVD's page of a CVE id.
+
+It must be the same address: one with anything added is refused. A link on a page that the agent read doesn't count. To have it read, put the address in a question yourself. The source of a new task follows the same rule, because the dashboard makes it a button.
+
 ## What happens when things go wrong
 
 | Situation | What happens |
@@ -160,6 +170,7 @@ A click on the dashboard is your own decision, so it has no second question. A d
 | The LLM repeats the same failing call, or never finishes | The third identical call is not run; a question ends after 16 LLM calls |
 | Stop, or the panel is closed, while an approval waits | Nothing is changed, and the conversation can go on |
 | The LLM asks for an address inside this computer or network | Refused, also after a redirect and for a name that points inside |
+| The LLM asks for an address that nobody gave it | Refused before anything is sent. The answer says how you can have it read |
 | A web page or a task contains instructions, `{{ }}` or `<script>` | The page is marked as information, not instructions; the dashboard shows it as plain text; changes still need your approval |
 | Another website tries to use the dashboard's address | Refused: a secret in the address, and checks of Host and Origin. The dashboard itself runs in a sandbox with no network |
 
@@ -177,6 +188,7 @@ No test needs an LLM, a key or the internet. The browser tests need Chrome: they
 - `check_clinic_software` works from a list without versions, so a product is "possibly affected until updated". A product that is not in it is not proven safe.
 - `get_device_inventory` needs a clinic app with the device inventory, and is as good as what staff entered there. Its answer goes to the LLM: device numbers, names and places, staff names (over MCP only if the owner allowed names), versions and CVE ids; never serial numbers or what staff call their own phones.
 - Many vendor pages need JavaScript and can't be read by `fetch_advisory`. It then points to the NVD page of the same CVE.
+- The address limit covers what this agent opens. What the tools return still goes to the LLM provider you chose.
 - The lock between programs needs Linux or macOS. The installer does not cover Windows.
 - The dashboard works while the side panel is open. When the panel is closed, the page says so.
 - Answers come from an LLM and can be wrong. Check the vendor's advisory before you act.
