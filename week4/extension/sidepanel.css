@@ -45,8 +45,12 @@ details summary { cursor: pointer; font-size: 12px; color: #4a5462; }
 .step.watch.alert { border-left-color: #c8443b; background: #fdf3f2; font-size: 13px; }
 .examples { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 12px; }
 .examples { align-items: center; }
-.examples select { font: inherit; font-size: 12px; padding: 3px 4px; border: 1px solid #c5ccd6; border-radius: 6px; background: #eef2f8; }
+.examples select { max-width: 100%; font: inherit; font-size: 12px; padding: 3px 4px; border: 1px solid #c5ccd6; border-radius: 6px; background: #eef2f8; }
 .examples .hint { flex: 1 1 100%; }
+#prompt-box[hidden], #prompt-form[hidden] { display: none; }
+#prompt-form { display: flex; flex-direction: column; gap: 4px; flex: 1 1 100%; font-size: 12px; }
+#prompt-form input { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 4px 6px; }
+#prompt-form button { align-self: flex-start; }
 .status { font-size: 11px; font-weight: 500; color: #6a7482; margin-left: 6px; }
 .status.ok { color: #1f7a45; }
 .status.bad { color: #c8443b; }

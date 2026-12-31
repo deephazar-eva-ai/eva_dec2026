@@ -187,3 +187,27 @@ def test_the_schemas_reach_both_providers_whole(box):
     llm = GeminiLLM("k", post=lambda url, headers, body: sent.append(json.loads(body)) or (200, b'{"candidates": [{"content": {"parts": [{"text": "hi"}]}}]}'))
     llm(system="s", contents=[], tools=[d])
     assert "input_schema" not in json.dumps(sent[0])
+
+
+# ---- Prompts for the person, rules for the program ---------------------------------------------------
+
+def test_the_llm_is_always_told_the_rules(box):
+    tools = AgentTools(box, Person())
+    assert any("critical 2, high 7, medium 30, low 90" in n for n in tools.notes())   # also before anything else has started the server
+    assert "policy://" not in json.dumps(tools.declarations()) and "weekly_patch_review" not in json.dumps(tools.declarations())   # not the LLM's to pick
+
+
+def test_a_server_without_prompts_and_rules_still_works(tmp_path):
+    (tmp_path / "small_server.py").write_text("from fastmcp import FastMCP\nm = FastMCP('s')\n@m.tool\ndef hi() -> str:\n    'Says hi.'\n    return 'hi'\nm.run(show_banner=False)\n")
+    m = McpToolbox(module="small_server", env={"PYTHONPATH": str(tmp_path)})
+    try:
+        tools = AgentTools(m, Person())
+        assert tools.notes() == [] and m.prompts == {} and "hi" in m.tools and tools.problem == ""
+        with pytest.raises(ValueError, match="no longer"):
+            m.prompt("weekly_patch_review", {})
+    finally:
+        m.stop()
+
+
+def test_a_server_that_can_not_start_has_no_rules(tmp_path):
+    assert AgentTools(McpToolbox(module="patch_desk.nothing", data_dir=tmp_path), Person()).notes() == []

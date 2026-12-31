@@ -4,6 +4,8 @@
     Local file create_task, list_tasks, get_task, update_task, delete_task
     Interface  show_patch_dashboard   (refresh_dashboard is for the dashboard's own buttons)
 
+The LLM picks tools. The program picks the resource policy://patch-rules. The person picks a prompt: weekly_patch_review, plan_update, explain_vulnerability.
+
 Settings, all optional:
     DESK_SCOPES    "desk:read" (the default) or "desk:read desk:write". Without desk:write nothing can be changed.
     DESK_DATA_DIR  where patch_register.json and clinic_software.json are (default: the data folder)
@@ -14,6 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import shutil
 import textwrap
 from datetime import timedelta
@@ -22,14 +25,15 @@ from typing import Annotated, Literal
 
 from fastmcp import FastMCP
 from fastmcp.apps import AppConfig
-from fastmcp.exceptions import ToolError, ValidationError as ArgumentError
+from fastmcp.exceptions import PromptError, ToolError, ValidationError as ArgumentError
+from fastmcp.prompts import Prompt
 from fastmcp.server.middleware import Middleware
 from fastmcp.tools import ToolResult
 from mcp_types import ToolAnnotations
 from pydantic import Field, ValidationError
 
 from . import __version__
-from .register import PRIORITIES, STATUSES, Register, RegisterError, clean
+from .register import DAYS_TO_FIX, PRIORITIES, STATUSES, Register, RegisterError, clean
 from .web import Catalogue, WebError, fetch_page, load_software
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,6 +50,7 @@ READS = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 READS_WEB = ToolAnnotations(read_only_hint=True, open_world_hint=True)
 CREATES = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False)
 CHANGES = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=False)
+DAYS = ", ".join(f"{p} {DAYS_TO_FIX[p]}" for p in PRIORITIES)
 FOR_BOTH = AppConfig(visibility=["model", "app"])  # the model may call it, and so may the dashboard's buttons
 
 
@@ -230,7 +235,7 @@ def _priority_of(cve_ids: list[str]) -> str:
 def create_task(
     title: Annotated[str, Field(description="What must be done, such as 'Update FortiOS on the clinic firewall' (5 to 120 characters)")],
     software: Annotated[str, Field(description="The software or device, as check_clinic_software names it")],
-    priority: Annotated[Priority | None, Field(description="critical: ransomware or fix within 2 days; high: a week; medium: a month; low: 3 months. Leave empty to let the CVE ids decide: critical if one is used for ransomware, high if attackers use one, otherwise medium.")] = None,
+    priority: Annotated[Priority | None, Field(description=f"Days to fix: {DAYS}. Leave empty to let the CVE ids decide: critical if one is used for ransomware, high if attackers use one, otherwise medium.")] = None,
     owner: Annotated[str, Field(description="Who will do it: the person who looks after the device in the clinic app's inventory, the suggested_owner, or a name the user gave. Leave empty if unknown.")] = "",
     due_date: DueDate = None,
     cve_ids: CveIds = None,
@@ -251,7 +256,7 @@ def list_tasks(
     overdue_only: bool = False,
     search: Annotated[str, Field(max_length=100, description="Words in the title, software, owner or CVE id")] = "",
 ) -> dict:
-    """List the tasks in the patch register, the most urgent first. Notes are left out; get_task returns them."""
+    """List the tasks saved in the patch register: which work is still open, overdue or done, the most urgent first. Notes are left out; get_task returns them."""
     tasks = register().all()
     words = clean(search, "search", most=100).casefold().split()
     found = [t for t in tasks if (status == "all" or t["status"] == status or (status == "not_done" and t["status"] != "done"))
@@ -389,6 +394,64 @@ def show_patch_dashboard(
 def refresh_dashboard() -> dict:
     """The dashboard's own data, read again. Only the dashboard calls this."""
     return dashboard_state()
+
+
+# ---- 4. For the program and for the person --------------------------------------------------------
+
+@mcp.resource("policy://patch-rules", title="Patch rules", mime_type="text/plain")
+def patch_rules() -> str:
+    """How fast a weakness must be fixed, and how its priority is chosen. For the program to load at the start."""
+    return (f"Days to fix, by priority: {DAYS}. Without a due date, create_task counts these days from today. "
+            "Without a priority, it is critical if ransomware uses one of the CVE ids, high if attackers use one, otherwise medium. "
+            "A task that is not done after its due date is overdue.")
+
+
+def template(title: str, **arguments: str):
+    """A prompt: a question that the person picks and fills in. `arguments` says what each one is, in the person's words."""
+    def add(fn):
+        p = Prompt.from_function(fn, title=title)
+        for a in p.arguments or []:
+            a.description = arguments[a.name]
+        mcp.add_prompt(p)
+        return fn
+    return add
+
+
+def _filled(value: str, what: str, most: int = 80) -> str:
+    try:
+        return clean(value, what, least=2, most=most)
+    except RegisterError:
+        raise PromptError(f"{what} must be 2 to {most} characters long.") from None
+
+
+@template("Weekly patch review")
+def weekly_patch_review() -> str:
+    """What is late, what is new, and what to do this week. Changes nothing."""
+    return ("Do this week's patch review. Check which tasks in the patch register are overdue or due within 7 days, which exploited vulnerabilities in our software from the last "
+            "7 days have no task yet, and which of our devices need an update. Then give me the three most important things to do this week, with who should do each and by when. "
+            "Do not save or change anything: tell me which tasks you would add.")
+
+
+@template("Plan an update", software="Which software or device? For example: FortiGate firewall")
+def plan_update(software: str) -> str:
+    """Steps to update one product safely, and a task for it."""
+    name = _filled(software, "The software")
+    # It starts from the devices: with "the newest advisory" the LLM planned for a weakness that our version may not have, and forgot the one it has.
+    return (f"Plan the update of this software: {name}. Start with our devices: which of them have it, in which version, which vulnerabilities affect that version, and what it must be updated to. "
+            "Read the advisory of the most serious of those. If the device inventory is not available, take the exploited vulnerabilities of this software instead, and say that our version was not compared. "
+            "Then write short steps for a small clinic: a backup first, a time when no patients are there, the update, and how to check that it worked. "
+            "Say which vulnerabilities the new version fixes, and which newer ones we should check with the vendor. "
+            "Save one task with the CVE ids that affect our devices, if the register does not have one yet.")
+
+
+@template("Explain a vulnerability", cve_id="Which CVE id? For example: CVE-2024-21762")
+def explain_vulnerability(cve_id: str) -> str:
+    """One vulnerability in plain words, and whether it concerns the clinic. Changes nothing."""
+    cve = _filled(cve_id, "The CVE id", 20).upper()
+    if not re.fullmatch(r"CVE-\d{4}-\d{4,7}", cve):
+        raise PromptError("The CVE id must look like CVE-2024-21762.")
+    return (f"Explain {cve} to somebody who is not technical: what it is, what an attacker could do with it in a clinic, and whether attackers use it now. "
+            "Then say whether our software or devices could have it, and what to do. Do not save or change anything.")
 
 
 def main() -> None:

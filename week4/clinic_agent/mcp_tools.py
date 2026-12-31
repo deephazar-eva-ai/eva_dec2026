@@ -20,11 +20,13 @@ from pathlib import Path
 from typing import Any, Callable
 
 from mcp import Client, StdioServerParameters
+from mcp.shared.exceptions import MCPError
 
 from . import tools as local
 from .addresses import Addresses
 
 ROOT = Path(__file__).resolve().parent.parent
+RULES = "policy://patch-rules"
 READ, WRITE = "desk:read", "desk:read desk:write"
 CALL_SECONDS = 45
 START_SECONDS = 30
@@ -43,6 +45,7 @@ class McpToolbox:
 
     label = "The patch desk server"
     start_seconds = START_SECONDS
+    offers_more = True   # also ask for its prompts and its rules
 
     def __init__(self, *, read_only: bool = False, data_dir: Path | str | None = None, module: str = "patch_desk.server",
                  env: dict | None = None, timeout: float = CALL_SECONDS):
@@ -50,6 +53,8 @@ class McpToolbox:
         self.extra_env = env or {}
         self.stopped: Callable[[], bool] = lambda: False   # did the user press Stop, in the question this thread works on?
         self.tools: dict[str, Any] = {}
+        self.prompts: dict[str, Any] = {}   # questions for the person to pick
+        self.rules = ""                     # what this program always tells the LLM
         self._client: Client | None = None
         self._stop: asyncio.Event | None = None
         self._task = None
@@ -83,6 +88,8 @@ class McpToolbox:
         try:
             async with Client(self._connection()) as client:
                 self.tools = {t.name: t for t in (await client.list_tools()).tools}
+                if self.offers_more:
+                    await self._more(client)
                 self._client = client
                 if not ready.done():
                     ready.set_result(None)
@@ -92,6 +99,15 @@ class McpToolbox:
                 ready.set_exception(ServerDown(self._why(e)))
         finally:
             self._client = None
+
+    async def _more(self, client: Client) -> None:
+        """The tools work without these, so a server that has none is fine."""
+        self.prompts, self.rules = {}, ""
+        try:
+            self.prompts = {p.name: p for p in (await client.list_prompts()).prompts}
+            self.rules = (await client.read_resource(RULES)).contents[0].text
+        except (MCPError, IndexError, AttributeError):
+            pass
 
     def start(self) -> None:
         with self._lock:
@@ -200,6 +216,17 @@ class McpToolbox:
                     slow = isinstance(e, (TimeoutError, asyncio.TimeoutError))
                     raise ServerDown(f"The patch desk server {'took too long' if slow else 'is not answering'}. Tell the user, and do not guess the answer.") from None
 
+    def prompt(self, name: str, args: dict[str, str]) -> str:
+        """A template, filled in by the server. Raises ValueError with what the person must correct."""
+        self.start()
+        if name not in self.prompts:
+            raise ValueError("The patch desk no longer has this question.")
+        try:
+            found = self._ask(lambda c: c.get_prompt(name, args))
+        except MCPError as e:
+            raise ValueError(str(e)) from None
+        return "\n\n".join(m.content.text for m in found.messages if getattr(m.content, "text", None))
+
     def page_html(self, uri: str) -> str:
         self.start()
         return self._ask(lambda c: c.read_resource(uri)).contents[0].text
@@ -282,9 +309,14 @@ class AgentTools:
 
     def notes(self) -> list[str]:
         """What the LLM must know about these tools, for the system prompt."""
+        try:
+            self.mcp.start()
+            rules = [f"The clinic's patch rules: {self.mcp.rules}"] if self.mcp.rules else []
+        except ServerDown:
+            rules = []   # catalogue() reports it
         if not self.clinic:
-            return []
-        return ["get_next_actions gives what the clinic should fix first, in the clinic app's own order: use it first for broad questions such as what is urgent, and keep "
+            return rules
+        return [*rules, "get_next_actions gives what the clinic should fix first, in the clinic app's own order: use it first for broad questions such as what is urgent, and keep "
                 "its order: the first action in it comes first in your answer, also when it is not about software and when the user asks for other things as well. get_backup_status is about backups. If an answer says that names were left out, do not say that nobody is assigned: say that the agent "
                 "may not see names, and leave the owner of a task empty unless the user names one."]
 

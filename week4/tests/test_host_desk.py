@@ -159,3 +159,22 @@ def test_only_addresses_from_this_chats_questions_are_passed_on(host, host_env, 
     host.send({"type": "new_chat"})
     host.until("cleared")
     assert "The page was not opened" in error(mine, "And now?")
+
+
+def test_the_panel_gets_the_servers_prompts(host, fake_gemini):
+    ready = hello(host)
+    assert [(p["title"], len(p["arguments"])) for p in ready["prompts"]] == [("Weekly patch review", 0), ("Plan an update", 1), ("Explain a vulnerability", 1)]
+    host.send({"type": "get_prompt", "name": "plan_update", "arguments": {"software": "Chrome"}})
+    assert "this software: Chrome." in host.until("prefill")[-1]["text"]
+    for bad in ({"name": "explain_vulnerability", "arguments": {"cve_id": "x1"}}, {"name": "nope"}, {"name": "plan_update", "arguments": [1]}, {}):
+        host.send({"type": "get_prompt", **bad})
+        assert host.until("notice")[-1]["text"]
+    assert fake_gemini.requests == []   # the person has not pressed Ask
+
+
+def test_the_rules_are_in_every_llm_call(host, fake_gemini):
+    hello(host)
+    fake_gemini.text("Two days.")
+    host.send({"type": "ask", "question": "How fast?"})
+    host.until("done")
+    assert "critical 2, high 7, medium 30, low 90" in str(fake_gemini.requests[0]["body"])

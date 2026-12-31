@@ -2,7 +2,9 @@
 
 Checked on 31 December 2026, at commit `16b0c3d`, against all 11 parts of the [session 4 notes](https://github.com/deephazar-eva-ai/eva_dec2026_classnotes/blob/main/week4/docs/session4-mcp-enterprise-integrations.md).
 
-**Result:** the core lessons are in the agent. MCP prompts and data resources are not, and there are three smaller gaps. The work is in the [to-do list](todo.md). The assignment asks for none of it.
+**Result:** the core lessons were in the agent. MCP prompts and data resources were not, and there were three smaller gaps. The assignment asks for none of them.
+
+**Since then:** gaps 1, 2 and 3 were closed on the same day. The table and the gaps below say what was found at that commit; [what was done](#what-was-done-about-it) is at the end. Gaps 4 and 5 are still open, in the [to-do list](todo.md).
 
 ## Part by part
 
@@ -53,3 +55,9 @@ The notes say that contract tests can't judge a description. But since tools are
 ## Not checked
 
 Whether the LLM picks the right tools. That needs an evaluation set, which is the subject of session 7.
+
+## What was done about it
+
+- **Gap 1:** the server offers three prompts, and the side panel lists what the server offers ([README](../README.md#what-the-person-and-the-program-pick)). The first wording of `plan_update` said "the newest advisory", and in a run with Gemini the task then missed the weakness that the firewall really had. It now starts from the devices; two runs after that were right.
+- **Gap 2:** the resource `policy://patch-rules`, made from the numbers that `create_task` uses. The agent gives it to the LLM with every call.
+- **Gap 3:** the three breaks now each make a test fail. The new test also found a real fault: a search for "what work is still open in the patch register" did not find `list_tasks`. Its description has better words now.

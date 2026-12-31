@@ -37,7 +37,7 @@ from .clinic_view import ClinicView
 from .config import KEY_NAMES, clinic_mcp, keys_available, llm_settings, tool_loading
 from .llm import LLMError, make_llm
 from .logs import write_logs
-from .mcp_tools import AgentTools, McpToolbox, Stopped
+from .mcp_tools import AgentTools, McpToolbox, ServerDown, Stopped
 from .messaging import Channel
 from .rules import IST
 from .tool_search import DeferredTools
@@ -161,6 +161,8 @@ class Host:
             self.watch_message(kind, msg)
         elif kind in ("clinic_result", "approval_result", "stop"):
             log.warning("%s with nothing waiting for it: %s", kind, msg.get("id"))
+        elif kind == "get_prompt":
+            self.fill_prompt(msg)
         elif kind == "open_dashboard":
             self.open_dashboard()
         else:
@@ -194,6 +196,9 @@ class Host:
             "clinic_via": "mcp" if self.tools.clinic else "tab", "problem": " ".join(x for x in (wrong, self.tools.problem) if x), "version": __version__, "trace": str(self.trace_path), "run": self.tracer.run,
             "provider": chosen.provider, "provider_label": chosen.label, "model": chosen.model,
             "key_from": self.settings["key_from"], "keys_in_env": keys_available(),
+            "prompts": [{"name": p.name, "title": p.title or p.name, "description": p.description or "",
+                         "arguments": [{"name": x.name, "description": x.description or x.name, "required": bool(x.required)} for x in p.arguments or []]}
+                        for p in self.mcp.prompts.values()],
             "examples": [
                 {"number": e.number, "title": e.title, "questions": list(e.questions), "role": e.role, "shows": e.shows, "read_only": e.read_only}
                 for e in EXAMPLES
@@ -351,6 +356,18 @@ class Host:
         except Exception as e:  # noqa: BLE001
             log.exception("the dashboard could not be opened")
             self.channel.send({"type": "notice", "text": f"The dashboard could not be opened: {e}"})
+
+    def fill_prompt(self, msg: dict) -> None:
+        """The person picked one of the server's prompts. It goes into the question box: they read it, and press Ask."""
+        args = msg.get("arguments")
+        try:
+            text = self.mcp.prompt(str(msg.get("name")), {str(k): str(v) for k, v in args.items()} if isinstance(args, dict) else {})
+            self.channel.send({"type": "prefill", "text": text})
+        except (ValueError, ServerDown) as e:
+            self.channel.send({"type": "notice", "text": str(e)})
+        except Exception as e:  # noqa: BLE001
+            log.exception("the prompt could not be filled in")
+            self.channel.send({"type": "notice", "text": f"The question could not be filled in ({type(e).__name__})."})
 
     def refresh_page(self) -> None:
         try:
