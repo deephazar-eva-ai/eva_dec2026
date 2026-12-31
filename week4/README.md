@@ -16,7 +16,7 @@ The [week 3 agent](../week3/README.md) told a small clinic that it was not ready
 
 <img src="screenshots/approval.png" alt="The side panel asks before a task is saved" width="330"> <img src="screenshots/panel.png" alt="The answer in the side panel" width="330">
 
-More pictures: [threats](screenshots/threats.png), [board](screenshots/board.png), [one task](screenshots/task.png).
+More pictures: [the clinic app's tab](screenshots/clinic.png), [threats](screenshots/threats.png), [board](screenshots/board.png), [one task](screenshots/task.png).
 
 ## The assignment, point by point
 
@@ -30,6 +30,7 @@ More pictures: [threats](screenshots/threats.png), [board](screenshots/board.png
 | 3. Permission | **Both ways.** A read-only caller is refused by the server ([example 2](logs/example-2-read-only.md)). With write access, the agent asks you before every change ([example 3](logs/example-3-declined.md): declined) |
 | 3. Errors tell the model what to do next | [Example 4](logs/example-4-wrong-id.md) (a task that does not exist), [example 6](logs/example-6-unsafe-address.md) (an unsafe address) |
 | 3. Contract tests without an LLM | [`tests/test_contract.py`](tests/test_contract.py): permission, errors, all three kinds of tool. [Output of all tests](docs/test-output.txt) |
+| Class notes, part 9 | Tools are [loaded when needed](#tools-are-loaded-when-they-are-needed), and the agent uses [a second MCP server](#the-clinic-apps-mcp-tools), over HTTP with a token ([example 8](logs/example-8-clinic-app.md)) |
 | LLM logs | [`logs/`](logs/): Markdown to read, JSON with the exact history, and the raw requests and responses with the key removed |
 
 ## The tools of the MCP server
@@ -39,24 +40,67 @@ More pictures: [threats](screenshots/threats.png), [board](screenshots/board.png
 | `check_clinic_software` | internet | Checks the clinic's software list against the live catalogue: most urgent first, who looks after it, what already has a task | no |
 | `search_exploited_vulnerabilities` | internet | Searches the catalogue for any product, vendor or CVE id | no |
 | `fetch_advisory` | internet | Reads one public web page, such as a vendor's advisory. For a CVE page of NVD it reads NVD's data service: severity and affected versions | no |
-| `create_task` | local file | Saves a task: title, software, priority, owner, due date, CVE ids, source | **yes** |
+| `create_task` | local file | Saves a task: title, software, priority, owner, due date, CVE ids, source. Without a priority, the catalogue decides: critical if ransomware uses one of the CVEs, high if attackers use one | **yes** |
 | `list_tasks` | local file | Lists tasks, with filters | no |
 | `get_task` | local file | Reads one task with its notes and version | no |
 | `update_task` | local file | Changes status, priority, owner, date or title, or adds a note | **yes** |
-| `delete_task` | local file | Deletes one task; needs a reason, which stays in the history | **yes** |
+| `delete_task` | local file | Deletes one task, if it has not changed since it was read; needs a reason, which stays in the history | **yes** |
 | `show_patch_dashboard` | Prefab UI | Opens the dashboard | no |
 | `refresh_dashboard` | Prefab UI | New data for the dashboard. Only the dashboard can call it; the LLM never sees it | no |
 
-The nine clinic tools of week 3 are still there, so one question can use both ([example 7](logs/example-7-rule-6.md)). `save_report` was removed: the register does that job.
+The clinic tools and calculators of week 3 are still there, so one question can use both ([example 7](logs/example-7-rule-6.md)). `save_report` was removed: the register does that job.
 
 One was added since: `get_device_inventory` reads the clinic app's inventory of devices and software: which device has which version, and what must be updated where. The inventory is kept, and the versions are compared, in the clinic app (`dataprotection-onprem`); this agent only reads the result. [How it works](docs/softwarevulnerability/README.md).
+
+## The clinic app's MCP tools
+
+The clinic app (`dataprotection-onprem`) has its own MCP server, and this agent is its client: the clinic app is not opened to other AI programs. With a token, the clinic tools come from there and no longer through the browser tab. The clinic app picks the fields of each answer, never sends patient data, and records every call.
+
+| | With a token | Without one (the demo clinic, for example) |
+|---|---|---|
+| Clinic tools | The ones the clinic's owner chose, out of eight. Two are new: `get_next_actions` (what to fix first) and `get_backup_status` | The seven of week 3 and since |
+| How | HTTP on this computer, with the token | GET requests in the signed-in clinic tab |
+| Names of staff and vendors | Only if the owner included them. Without them the agent leaves a task's owner empty | Yes |
+| `list_open_deadlines` and the deadline watch | Through the signed-in tab: the clinic app has no MCP tool for them yet | Through the signed-in tab |
+
+To connect it:
+
+1. In the clinic app, the owner opens **Governance → AI programs**, names this agent, chooses the tools and makes a token.
+2. Put it in `week4/.env` as `CLINIC_MCP_TOKEN=…`, and run `chmod 600 .env`: it is a secret.
+3. In the panel's **Settings**, set the clinic address to `http://127.0.0.1:8790` and save. The panel should say "clinic app over MCP".
+
+**To try it without the clinic app:** the demo clinic has the same eight tools at `/mcp`, with fictional data. `uv run python cli/run.py --example 8 --demo --fresh --open` needs no other setting. For Chrome, `uv run python -m demo_clinic.server` prints the two lines for `.env`.
+
+**On the dashboard:** the Clinic tab shows what the clinic app says to do first and which devices need which version. One click makes a task of either, with the owner, the date and the CVE ids. The agent reads this itself, without the LLM, and puts it into the page: the patch desk never gets the token.
+
+![The Clinic tab](screenshots/clinic.png)
+
+The token is only used for the address in `CLINIC_MCP_URL`, which must be on this computer. If the clinic app refuses the token or a tool, the agent says so; it does not try the tab instead, because the owner decides what it may read.
+
+## Tools are loaded when they are needed
+
+Every tool's description is sent again with each LLM call. So the LLM starts with two tools ([class notes, part 9](https://github.com/deephazar-eva-ai/eva_dec2026_classnotes/tree/main/week4)): `search_tools` finds others and returns their input schemas, and `call_tool` runs one. The code is [`clinic_agent/tool_search.py`](clinic_agent/tool_search.py).
+
+One run of each question with 21 tools, `gemini-2.5-flash` and a made-up clinic:
+
+| Question | Input tokens, all tools up front | Loaded when needed |
+|---|---|---|
+| What should our clinic do first, and which device needs an update to which version? | 17,239 in 3 LLM calls | 8,905 in 4 |
+| Are our vendor contracts in order? | 11,320 in 2 LLM calls | 6,821 in 4 |
+
+It costs one or two more LLM calls, so the answer takes a little longer. `TOOL_LOADING=all` in `.env`, or `--all-tools` on the command line, sends every tool as before.
+
+- **The rules are about the real tool.** `call_tool` is unwrapped first, so the approval card, Read only, the limit on repeated calls, the panel and the log all name `create_task`, not `call_tool`.
+- **A guess is not run.** If the LLM calls a tool it has not loaded with arguments that don't fit, it gets the schema back, before you are asked to approve anything.
+- **The LLM always sees the tools' names,** in the description of `search_tools`, so a tool can't be missed only because a search used other words.
 
 ## How it fits together
 
 ```
  Chrome side panel ──native messaging──► Python host: the week 3 agent loop ──► Gemini or OpenRouter
    │  approval cards, Stop, Read only        │
-   │                                         ├─ week 3's clinic tools (through the clinic tab)
+   │                                         ├─ calculators; clinic tools through the clinic tab if there is no token
+   │                                         ├─ MCP client ──HTTP + token──► the clinic app (/mcp), read only
    │                                         └─ MCP client ──stdio──► patch_desk (our MCP server)
    │                                               ▲                    ├─ CISA catalogue, advisories
    ▼                                               │                    ├─ data/patch_register.json
@@ -66,7 +110,7 @@ One was added since: `get_device_inventory` reads the clinic app's inventory of 
 
 The dashboard is a standard MCP App: a `ui://` page that talks to its host with JSON-RPC over `postMessage`. [`clinic_agent/ui_host.py`](clinic_agent/ui_host.py) is that host, about 200 lines.
 
-**What the dashboard can do.** Five tabs (overview with charts, board, tasks, threats, history). Start, finish, edit, create and delete tasks. Turn a live threat into a task with one click. Open advisories. Send a question to the agent's question box. A change made there is written to the same file, appears in the side panel, and is told to the LLM with your next question.
+**What the dashboard can do.** Six tabs (overview with charts, clinic, board, tasks, threats, history). Start, finish, edit, create and delete tasks. Turn a live threat into a task with one click. Open advisories. Send a question to the agent's question box. A change made there is written to the same file, appears in the side panel, and is told to the LLM with your next question.
 
 ## Run it
 
@@ -82,10 +126,10 @@ uv run python host/install_host.py       # lets Chrome start the Python agent
 If week 4 has no `.env`, the one of week 3 is used. Then, in Chrome:
 
 1. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select `week4/extension`.
-2. Click the extension's icon. The panel should say "connected … 19 tools".
+2. Click the extension's icon. The panel should say "connected … 19 tools, loaded when needed" (up to 21 with [the clinic app's token](#the-clinic-apps-mcp-tools)).
 3. Choose example 1 under **Run an example…**, or type your own question.
 
-Only example 7 needs the week 3 demo clinic: run `uv run python -m demo_clinic.server`, open http://127.0.0.1:8795 and sign in as the owner.
+Examples 7 and 8 need a clinic app. To use the demo clinic, run `uv run python -m demo_clinic.server`, open http://127.0.0.1:8795 and sign in as the owner.
 
 Without the extension: `uv run python cli/run.py --example 1 --open` asks for approval in the terminal and opens the dashboard in your browser. Add `--fresh` to use an empty register that is thrown away.
 
@@ -96,7 +140,7 @@ Your own software list: edit `data/clinic_software.json` (made from the example 
 There are two locks, and neither depends on the prompt.
 
 - **In the server.** It gets its scopes when it starts: `desk:read`, or `desk:read desk:write`. Without `desk:write`, every change is refused. No scope given means read only. The **Read only** switch in the panel restarts the server with fewer rights, so an old dashboard tab is refused too.
-- **In the agent.** Before `create_task`, `update_task` or `delete_task`, the panel shows what will happen and waits. For an update or delete it reads the task from the register first, so you see its real title and not what the LLM says. Only an explicit yes counts. "Approve all new tasks" lasts for one answer and never covers a change or a delete. If the task changes while you decide, the update is refused.
+- **In the agent.** Before `create_task`, `update_task` or `delete_task`, the panel shows what will happen and waits. For an update or delete it reads the task from the register first, so you see its real title and not what the LLM says. Only an explicit yes counts. "Approve all new tasks" lasts for one answer and never covers a change or a delete. If the task changes while you decide, the update or delete is refused.
 
 A click on the dashboard is your own decision, so it has no second question. A delete there asks for a reason.
 
@@ -110,7 +154,9 @@ A click on the dashboard is your own decision, so it has no second question. A d
 | Full disk, no permission, power cut during a write | The old file stays whole |
 | The MCP server crashes | It is started again. A read is repeated; a change is not, and the model is told to check first |
 | The MCP server can't start | The clinic tools still work, and the panel says why |
-| The LLM is busy (429, 503) | The panel shows the wait and tries again; Stop ends it at once |
+| The clinic app is not running, or its token was cancelled or has expired | The other tools still work. The panel and the answer say why, and nothing is guessed |
+| The LLM is busy (429, 503) | The panel shows the wait, as long as Gemini asks for, and tries again. If the limit for the day is used up, it says so at once |
+| The LLM, a website or the clinic app does not answer | Stop ends the wait at once. A change that has already been sent is waited for, so its result is known |
 | The LLM repeats the same failing call, or never finishes | The third identical call is not run; a question ends after 16 LLM calls |
 | Stop, or the panel is closed, while an approval waits | Nothing is changed, and the conversation can go on |
 | The LLM asks for an address inside this computer or network | Refused, also after a redirect and for a name that points inside |
@@ -129,7 +175,7 @@ No test needs an LLM, a key or the internet. The browser tests need Chrome: they
 ## Limits
 
 - `check_clinic_software` works from a list without versions, so a product is "possibly affected until updated". A product that is not in it is not proven safe.
-- `get_device_inventory` needs a clinic app with the device inventory, and is as good as what staff entered there. Its answer goes to the LLM: device numbers, names and places, staff names, versions and CVE ids; never serial numbers or what staff call their own phones.
+- `get_device_inventory` needs a clinic app with the device inventory, and is as good as what staff entered there. Its answer goes to the LLM: device numbers, names and places, staff names (over MCP only if the owner allowed names), versions and CVE ids; never serial numbers or what staff call their own phones.
 - Many vendor pages need JavaScript and can't be read by `fetch_advisory`. It then points to the NVD page of the same CVE.
 - The lock between programs needs Linux or macOS. The installer does not cover Windows.
 - The dashboard works while the side panel is open. When the panel is closed, the page says so.

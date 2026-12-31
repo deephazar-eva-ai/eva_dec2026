@@ -7,7 +7,8 @@
     uv run python cli/run.py --log my-run "First question" ["Follow-up question" ...]
 
 The LLM and its key come from week4/.env, or from week3/.env if week 4 has none (LLM_PROVIDER, GEMINI_API_KEY, OPENROUTER_API_KEY, ...).
-Week 3's clinic tools need the clinic app: start `uv run python -m demo_clinic.server`, or add --demo.
+With CLINIC_MCP_TOKEN there, --clinic http://127.0.0.1:8790 reads the real clinic app over MCP.
+Without it, week 3's clinic tools need the clinic app: start `uv run python -m demo_clinic.server`, or add --demo, which has an MCP server of its own.
 """
 
 from __future__ import annotations
@@ -24,7 +25,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from clinic_agent.config import PROVIDERS, llm_settings  # noqa: E402
+from clinic_agent.clinic_mcp import ClinicMcp  # noqa: E402
+from clinic_agent.clinic_view import ClinicView  # noqa: E402
+from clinic_agent.config import PROVIDERS, clinic_mcp, llm_settings, tool_loading  # noqa: E402
 from clinic_agent.examples import EXAMPLES, by_number, run_questions  # noqa: E402
 from clinic_agent.llm import LLMError, make_llm  # noqa: E402
 from clinic_agent.mcp_tools import McpToolbox  # noqa: E402
@@ -74,7 +77,8 @@ def main(argv=None) -> int:
     ap.add_argument("--open", action="store_true", help="open the dashboard in your browser and keep it running until Enter")
     ap.add_argument("--fresh", action="store_true", help="use an empty register in a temporary folder")
     ap.add_argument("--clinic", default="http://127.0.0.1:8795", help="the clinic app")
-    ap.add_argument("--demo", action="store_true", help="start a demo clinic for this run")
+    ap.add_argument("--demo", action="store_true", help="start a demo clinic for this run, and read it over MCP")
+    ap.add_argument("--all-tools", action="store_true", help="send every tool with every LLM call, instead of loading them when needed")
     ap.add_argument("--provider", choices=PROVIDERS)
     ap.add_argument("--model")
     a = ap.parse_args(argv)
@@ -83,6 +87,8 @@ def main(argv=None) -> int:
         ap.error("give --example N, or at least one question")
     try:
         chosen = llm_settings(a.provider, None, a.model)
+        loading = "all" if a.all_tools else tool_loading()
+        token = None if a.demo else clinic_mcp(a.clinic)
         todo = [] if not a.example else EXAMPLES if a.example == "all" else [by_number(int(n)) for n in a.example.split(",")]
     except (ValueError, KeyError) as e:
         ap.error(str(e))
@@ -90,19 +96,22 @@ def main(argv=None) -> int:
 
     clinic = a.clinic.rstrip("/")
     if a.demo:
+        from demo_clinic.mcp import DEMO_TOKEN
         from demo_clinic.server import make_server
         srv = make_server(0, quiet=True)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         clinic = f"http://127.0.0.1:{srv.server_address[1]}"
+        token = (f"{clinic}/mcp", DEMO_TOKEN)
 
     folder = tempfile.TemporaryDirectory() if a.fresh else None
     failed = 0
     runs = [(e, e.questions, e.role, e.name) for e in todo] or [(None, tuple(a.questions), "owner", a.log)]
     for example, questions, role, name in runs:
         run = name or "cli"
+        clinic_app = ClinicMcp(*token) if token else None
         mcp = McpToolbox(read_only=a.read_only or bool(example and example.read_only), data_dir=folder.name if folder else None)
         ui = UiHost(mcp, on_change=lambda n, args, ok, text: print(f"🖱 On the dashboard: {n} {json.dumps(args, ensure_ascii=False)} → {'ok' if ok else text}", flush=True),
-                    on_message=lambda text: print(f"💬 From the dashboard: {text}", flush=True))
+                    on_message=lambda text: print(f"💬 From the dashboard: {text}", flush=True), fill=ClinicView(lambda c=clinic_app: c).fill)
 
         def show(tool, args, result):
             url = ui.show(tool, args, result)
@@ -115,7 +124,8 @@ def main(argv=None) -> int:
         print(f"\n===== {run} · {model} · trace → {tracer.path} =====\n", flush=True)
         try:
             result = run_questions(questions, llm=make_llm(chosen, tracer=tracer, wait=wait), clinic_url=clinic, role=role, logs_dir=ROOT / "logs" if name else None, log_name=name,
-                                   model=model, mcp=mcp, approve=approve, on_page=show, example=example, on_step=print_step)
+                                   model=model, mcp=mcp, approve=approve, on_page=show, example=example, on_step=print_step,
+                                   clinic=clinic_app, loading=loading)
             print(f"Tools used: {', '.join(result.tools) or 'none'}")
             for p in result.log_paths:
                 print(f"Saved {p.relative_to(ROOT)}")
@@ -133,6 +143,8 @@ def main(argv=None) -> int:
         finally:
             ui.close()
             mcp.stop()
+            if clinic_app:
+                clinic_app.stop()
     if folder:
         folder.cleanup()
     return 1 if failed else 0

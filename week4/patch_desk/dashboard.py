@@ -12,7 +12,7 @@ from prefab_ui.actions import OpenLink, SetState, ShowToast
 from prefab_ui.actions.mcp import CallTool, SendMessage
 from prefab_ui.app import PrefabApp
 from prefab_ui.components import (
-    Alert, AlertDescription, AlertTitle, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Column, DataTable, DataTableColumn,
+    Accordion, AccordionItem, Alert, AlertDescription, AlertTitle, Badge, Button, ButtonGroup, Card, CardContent, CardDescription, CardHeader, CardTitle, Column, DataTable, DataTableColumn,
     Field, FieldTitle, Grid, Heading, Input, Metric, Muted, Ring, Row, Select, SelectOption, Small, Tab, Tabs, Text, Textarea,
 )
 from prefab_ui.components.charts import BarChart, ChartSeries, PieChart
@@ -42,7 +42,7 @@ def priority_badge(expression: str) -> None:
 
 def build(title: str, tab: str, state: dict) -> PrefabApp:
     initial = {
-        "d": state, "page_title": title, "tab": tab, "sel": None, "edit": {}, "confirm": False, "reason": "",
+        "d": state, "page_title": title, "tab": tab, "sel": None, "edit": {}, "confirm": False, "reason": "", "level": "all",
         "new": {"title": "", "software": "", "priority": "medium", "owner": "", "due": "", "note": ""},
     }
     with PrefabApp(title="Clinic patch desk", state=initial, css_class="p-6 max-w-6xl mx-auto") as app:
@@ -60,6 +60,8 @@ def build(title: str, tab: str, state: dict) -> PrefabApp:
             with Tabs(name="tab", value=tab):
                 with Tab("Overview", value="overview"):
                     overview()
+                with Tab("Clinic", value="clinic"):
+                    clinic()
                 with Tab("Board", value="board"):
                     board()
                 with Tab("Tasks", value="tasks"):
@@ -138,6 +140,90 @@ def overview() -> None:
                     ChartSeries(data_key="uncovered", label="No task yet", color=COLOURS["critical"]), ChartSeries(data_key="covered", label="Has a task", color="#1f7a45")])
             with Else():
                 Muted("None found.")
+
+
+def save_or_saved(fields: tuple[str, ...]) -> None:
+    """A button that makes a task of this item, or the number of the task it already has."""
+    with If("$item.task"):
+        Badge("In the register: {{ $item.task }}", variant="success")
+    with Else():
+        with If("d.can_write"):
+            Button("Create a task", icon="plus", size="sm", css_class="self-start", on_click=change("create_task", {k: f"{{{{ $item.new_task.{k} }}}}" for k in fields}, "Created"))
+
+
+def clinic() -> None:
+    """What the clinic app found. The page's host fills d.clinic (clinic_agent/clinic_view.py)."""
+    with If("!d.clinic.connected"):
+        with Alert(icon="plug"):
+            AlertTitle("The clinic app is not connected")
+            AlertDescription("{{ d.clinic.problem }}")
+    with Else():
+        with Column(gap=5):
+            with If("d.clinic.problem"):
+                with Alert(variant="warning", icon="wifi-off"):
+                    AlertTitle("Not everything could be read from the clinic app")
+                    AlertDescription("{{ d.clinic.problem }}")
+            with Grid(min_column_width="11rem", gap=4):
+                for label, value, about in [("Do now", "{{ d.clinic.now }}", "things the clinic app found"), ("This week", "{{ d.clinic.week }}", "to do after those"),
+                                            ("This month", "{{ d.clinic.month }}", "can wait a little")]:
+                    with Card(css_class="p-4"):
+                        Metric(label=label, value=value, description=about)
+                with If("d.clinic.backup"):
+                    with Card(css_class="p-4"):
+                        with Column(gap=2):
+                            Muted("Backups")
+                            Badge("{{ d.clinic.backup_ok ? 'In order' : 'Needs attention' }}", variant="{{ d.clinic.backup_ok ? 'success' : 'destructive' }}")
+                            Muted("{{ d.clinic.backup }}")
+            with If("d.clinic.updates.length > 0"):
+                Heading("Devices that need an update", level=3)
+                Muted("The clinic app compared the versions. {{ d.clinic.devices_checked }} devices checked.")
+                with Grid(min_column_width="22rem", gap=4):
+                    with ForEach("d.clinic.updates"):
+                        with Card(css_class="p-4"):
+                            with Column(gap=2):
+                                with Row(justify="between", align="center", css_class="gap-2"):
+                                    Text("{{ $item.software }}", css_class="font-semibold break-words")
+                                    Badge("{{ $item.where }}", variant="secondary")
+                                Text("{{ $item.versions }}{{ $item.to ? ' → ' + $item.to + ' or later' : '' }}", css_class="font-mono text-sm break-words")
+                                with Row(gap=2, css_class="flex-wrap"):
+                                    Badge("{{ $item.state }}", variant="{{ $item.sure ? 'destructive' : 'warning' }}")
+                                    with If("$item.ransomware"):
+                                        Badge("Used for ransomware", variant="destructive")
+                                Muted("Looked after by: {{ $item.owner }}")
+                                save_or_saved(("title", "software", "priority", "owner", "cve_ids", "note"))
+            with Row(justify="between", align="center", css_class="flex-wrap gap-3"):
+                Heading("What to do first", level=3)
+                with ButtonGroup(aria_label="Which actions to show"):
+                    for level, label in (("all", "All"), ("now", "Now"), ("this_week", "This week"), ("this_month", "This month")):
+                        Button(label, size="sm", variant=f"{{{{ level == '{level}' ? 'default' : 'outline' }}}}", on_click=SetState("level", level))
+            Muted("In the clinic app's own order, read {{ d.clinic.checked }}.")
+            with If("d.clinic.actions.length == 0"):
+                Text("Nothing was found by these checks. That does not prove that the clinic is safe.")
+            with ForEach("d.clinic.actions"):
+                with If("level == 'all' || level == $item.level"):
+                    with Card(css_class="p-4"):
+                        with Column(gap=2):
+                            with Row(gap=2, align="center", css_class="flex-wrap"):
+                                Badge("{{ $item.level_text }}", variant="{{ $item.level == 'now' ? 'destructive' : $item.level == 'this_week' ? 'warning' : 'info' }}")
+                                Text("{{ $item.what }}", css_class="font-semibold break-words")
+                            Text("{{ $item.why }}", css_class="text-sm break-words")
+                            Muted("{{ $item.page }}{{ $item.rule ? ' · ' + $item.rule : '' }}{{ $item.who ? ' · ' + $item.who : '' }}{{ $item.due_text ? ' · ' + $item.due_text : '' }}",
+                                  css_class="{{ $item.overdue ? 'text-destructive' : '' }}")
+                            with If("$item.points.length + $item.steps.length > 0"):
+                                with Accordion(collapsible=True):
+                                    with AccordionItem("How to do it"):
+                                        with Column(gap=1):
+                                            with ForEach("$item.points"):
+                                                Text("• {{ $item }}", css_class="text-sm break-words")
+                                            with ForEach("$item.steps"):
+                                                Text("{{ $index + 1 }}. {{ $item }}", css_class="text-sm break-words")
+                            with Row(gap=2, align="center"):
+                                save_or_saved(("title", "software", "priority", "owner", "due_date", "cve_ids", "note"))
+                                Button("Ask the agent", icon="message-circle", size="sm", variant="outline", on_click=SendMessage(
+                                    "Help me with this from the clinic app: {{ $item.what }}. What exactly do I do, and what do I need for it?",
+                                    on_success=ShowToast("The question is in the side panel: press Ask there."), on_error=SHOW_ERROR))
+            with ForEach("d.clinic.notes"):
+                Muted("{{ $item }}")
 
 
 def board() -> None:
@@ -238,7 +324,7 @@ def details() -> None:
                         with Row(gap=2):
                             Input(name="reason", placeholder="Why? (needed)", max_length=300, aria_label="Reason for deleting")
                             Button("Delete", variant="destructive", disabled="{{ reason.length < 5 }}", on_click=change(
-                                "delete_task", {"task_id": "{{ sel.id }}", "reason": "{{ reason }}"}, "Deleted", SetState("sel", None), SetState("confirm", False)))
+                                "delete_task", {"task_id": "{{ sel.id }}", "reason": "{{ reason }}", "expected_version": "{{ sel.version }}"}, "Deleted", SetState("sel", None), SetState("confirm", False)))
                             Button("Keep it", variant="outline", on_click=SetState("confirm", False))
                 with Else():
                     with Row(gap=2):

@@ -78,7 +78,8 @@ def wait_for(predicate, timeout: float = 5.0, step: float = 0.02) -> bool:
     return predicate()
 
 
-PROVIDER_VARS = ["LLM_PROVIDER", "GEMINI_API_KEY", "GEMINI_MODEL", "OPENROUTER_API_KEY", "OPENROUTER_MODEL"]
+PROVIDER_VARS = ["LLM_PROVIDER", "GEMINI_API_KEY", "GEMINI_MODEL", "OPENROUTER_API_KEY", "OPENROUTER_MODEL",
+                 "CLINIC_MCP_TOKEN", "CLINIC_MCP_URL", "TOOL_LOADING"]
 
 
 @pytest.fixture(autouse=True)
@@ -315,3 +316,127 @@ def host_env(tmp_path, fake_gemini, kev_url):
         "DESK_DATA_DIR": str(tmp_path / "data"),             # never your real register
         "DESK_KEV_URL": kev_url,
     }
+
+
+# ---- The clinic app's MCP server: the same guard and tools as clinicd's, with made-up answers ---
+
+class FakeClinicMcp:
+    """Real MCP over HTTP on a free port. `tokens`: token -> the tools the owner chose for it. `answers`: tool -> its answer."""
+
+    TOKEN = "cmt_TESTTOKEN"
+
+    def __init__(self):
+        import socket
+
+        import uvicorn
+        from fastmcp import FastMCP
+
+        self.answers = {
+            "get_device_inventory": {"devices_checked": 1, "devices": [{"device": "PC-01"}]}, "get_backup_status": {"state": "problem"}, "get_next_actions": {"actions": []},
+            "get_security_checklist": {"controls": []}, "get_readiness_gaps": {"rules": []}, "get_vendor_status": {"vendors": []}, "get_notice_status": {"languages": []},
+            "get_training_status": {"by_role": {}},
+        }
+        self.tokens = {self.TOKEN: set(self.answers)}
+        self.calls: list[tuple[str, dict]] = []
+        self.requests: list[str] = []     # the authorization header of each
+        self.broken = ""                  # a message: every call is refused with it
+        fake, server = self, FastMCP("clinic")
+        read = {"readOnlyHint": True}
+
+        def answer(name, **args):
+            if fake.broken:
+                raise ValueError(fake.broken)
+            fake.calls.append((name, args))
+            return fake.answers[name]
+
+        @server.tool(description="Reads the clinic's inventory of devices: which device, which version, what must be updated.", annotations=read)
+        def get_device_inventory(only_problems: bool) -> dict:
+            return answer("get_device_inventory", only_problems=only_problems)
+
+        @server.tool(description="Reads whether the clinic's backups are in order, and when the last good backup was made.", annotations=read)
+        def get_backup_status() -> dict:
+            return answer("get_backup_status")
+
+        @server.tool(description="Reads what the clinic should fix first: what is urgent or overdue.", annotations=read)
+        def get_next_actions(level: str) -> dict:
+            return answer("get_next_actions", level=level)
+
+        @server.tool(description="Reads the Rule 6 security safeguards checklist.", annotations=read)
+        def get_security_checklist(only_open: bool) -> dict:
+            return answer("get_security_checklist", only_open=only_open)
+
+        @server.tool(description="Reads the readiness checklist: is the clinic ready for each Rule.", annotations=read)
+        def get_readiness_gaps(only_gaps: bool) -> dict:
+            return answer("get_readiness_gaps", only_gaps=only_gaps)
+
+        @server.tool(description="Reads the vendors: agreements, contract clauses and reviews.", annotations=read)
+        def get_vendor_status(only_problems: bool) -> dict:
+            return answer("get_vendor_status", only_problems=only_problems)
+
+        @server.tool(description="Reads the state of the privacy notice and its languages.", annotations=read)
+        def get_notice_status(only_problems: bool) -> dict:
+            return answer("get_notice_status", only_problems=only_problems)
+
+        @server.tool(description="Reads staff training as counts.", annotations=read)
+        def get_training_status(only_overdue: bool) -> dict:
+            return answer("get_training_status", only_overdue=only_overdue)
+
+        @server.tool(description="Not marked as only reading, so the agent must never offer it.")
+        def erase_everything() -> dict:
+            return answer("erase_everything")
+
+        self.tokens[self.TOKEN].add("erase_everything")
+        inner = server.http_app(path="/mcp", stateless_http=True, json_response=True)
+
+        async def app(scope, receive, send):
+            if scope["type"] != "http":
+                return await inner(scope, receive, send)
+            auth = dict(scope["headers"]).get(b"authorization", b"").decode()
+            fake.requests.append(auth)
+            allowed = fake.tokens.get(auth.removeprefix("Bearer "))
+            if allowed is None:
+                raw = b'{"message": "This token is not valid."}'
+                await send({"type": "http.response.start", "status": 401, "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(raw)).encode())]})
+                return await send({"type": "http.response.body", "body": raw})
+            parts = []
+
+            async def keep(message):   # tools/list shows only the token's tools, as clinicd does
+                if message["type"] == "http.response.start":
+                    parts.append(message)
+                    return
+                parts.append(message)
+                if message.get("more_body"):
+                    return
+                raw = b"".join(m.get("body", b"") for m in parts[1:])
+                try:
+                    j = json.loads(raw)
+                    if "tools" in (j.get("result") or {}):
+                        j["result"]["tools"] = [t for t in j["result"]["tools"] if t["name"] in allowed]
+                        raw = json.dumps(j).encode()
+                except (ValueError, AttributeError):
+                    pass
+                head = [(k, v) for k, v in parts[0]["headers"] if k.lower() != b"content-length"] + [(b"content-length", str(len(raw)).encode())]
+                await send({**parts[0], "headers": head})
+                await send({"type": "http.response.body", "body": raw})
+
+            await inner(scope, receive, keep)
+
+        sock = socket.socket()
+        sock.bind(("127.0.0.1", 0))
+        self.place = f"http://127.0.0.1:{sock.getsockname()[1]}"
+        self.url = f"{self.place}/mcp"
+        self.server = uvicorn.Server(uvicorn.Config(app, log_level="error", lifespan="on"))
+        self.thread = threading.Thread(target=self.server.run, kwargs={"sockets": [sock]}, daemon=True)
+        self.thread.start()
+        assert wait_for(lambda: self.server.started, 15)
+
+    def close(self):
+        self.server.should_exit = True
+        self.thread.join(10)
+
+
+@pytest.fixture
+def clinic_app():
+    c = FakeClinicMcp()
+    yield c
+    c.close()

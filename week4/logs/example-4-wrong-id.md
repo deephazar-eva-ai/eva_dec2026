@@ -1,8 +1,8 @@
 # Log: example-4-wrong-id (Error: a task that does not exist)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-29 21:18 IST  
-MCP server: patch_desk over MCP (stdio), read and write  
+Run at: 2026-12-31 12:54 IST  
+MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-4-wrong-id.trace.jsonl](example-4-wrong-id.trace.jsonl)
 
 ## 🧑 Question
@@ -11,18 +11,236 @@ Mark task T-999 as done.
 
 ### LLM call 1 (sent the whole history: 1 item)
 
-🤖 **LLM:** I am about to update task T-999 to mark it as done.
-
-🔧 **Tool call:** `update_task`
+🔧 **Tool call:** `search_tools`
 
 ```json
 {
-  "status": "done",
+  "query": "update_task get_task list_tasks"
+}
+```
+
+📦 **Tool result** (`search_tools`, ok)
+
+```json
+{
+  "ok": true,
+  "data": {
+    "tools": [
+      {
+        "name": "list_tasks",
+        "description": "List the tasks in the patch register, the most urgent first. Notes are left out; get_task returns them.",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "in_progress",
+                    "blocked",
+                    "done"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "not_done",
+                    "all"
+                  ],
+                  "type": "string"
+                }
+              ],
+              "default": "all",
+              "description": "not_done: everything that still needs work"
+            },
+            "priority": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "critical",
+                    "high",
+                    "medium",
+                    "low"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Only this priority"
+            },
+            "overdue_only": {
+              "default": false,
+              "type": "boolean"
+            },
+            "search": {
+              "default": "",
+              "description": "Words in the title, software, owner or CVE id",
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "get_task",
+        "description": "Read one task in full, with its notes and its version.",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "task_id": {
+              "description": "The id of a task, such as T-001",
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id"
+          ]
+        }
+      },
+      {
+        "name": "update_task",
+        "description": "Change one task in the patch register. Give only the fields that change. To finish a task, set status to done.",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "task_id": {
+              "description": "The id of a task, such as T-001",
+              "type": "string"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "in_progress",
+                    "blocked",
+                    "done"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "priority": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "critical",
+                    "high",
+                    "medium",
+                    "low"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "owner": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "A new owner; an empty text removes the owner"
+            },
+            "due_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "YYYY-MM-DD, today or later"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "software": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "A note to add. Earlier notes are kept."
+            },
+            "expected_version": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The version you read. If the task has changed since, the update is refused."
+            }
+          },
+          "required": [
+            "task_id"
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+### LLM call 2 (sent the whole history: 3 items)
+
+🔧 **Tool call:** `get_task`
+
+```json
+{
   "task_id": "T-999"
 }
 ```
 
-📦 **Tool result** (`update_task`, error)
+📦 **Tool result** (`get_task`, error)
 
 ```json
 {
@@ -31,16 +249,12 @@ Mark task T-999 as done.
 }
 ```
 
-### LLM call 2 (sent the whole history: 3 items)
-
-🤖 **LLM:** I am about to list all tasks in the patch register to find the correct task ID.
+### LLM call 3 (sent the whole history: 5 items)
 
 🔧 **Tool call:** `list_tasks`
 
 ```json
-{
-  "status": "all"
-}
+{}
 ```
 
 📦 **Tool result** (`list_tasks`, ok)
@@ -54,12 +268,27 @@ Mark task T-999 as done.
     "tasks": [
       {
         "id": "T-001",
-        "title": "Update iOS and iPadOS on clinic devices",
+        "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
+        "software": "Fortinet FortiGate (FortiOS)",
+        "priority": "critical",
+        "status": "open",
+        "owner": "Ravi Kumar",
+        "due_date": "2027-01-02",
+        "days_left": 2,
+        "overdue": false,
+        "cves": [
+          "CVE-2024-21762"
+        ],
+        "version": 1
+      },
+      {
+        "id": "T-002",
+        "title": "Update iPhones and iPads",
         "software": "iPhones and iPads",
         "priority": "high",
         "status": "open",
-        "owner": "Dr Meera Rao",
-        "due_date": "2027-01-05",
+        "owner": "Ravi Kumar",
+        "due_date": "2027-01-07",
         "days_left": 7,
         "overdue": false,
         "cves": [
@@ -69,36 +298,14 @@ Mark task T-999 as done.
           "CVE-2024-27834"
         ],
         "version": 1
-      },
-      {
-        "id": "T-002",
-        "title": "Update Microsoft Windows on desk computers",
-        "software": "Microsoft Windows",
-        "priority": "high",
-        "status": "open",
-        "owner": "Ravi Kumar",
-        "due_date": "2027-01-05",
-        "days_left": 7,
-        "overdue": false,
-        "cves": [
-          "CVE-2026-145705",
-          "CVE-2026-105519",
-          "CVE-2026-96951"
-        ],
-        "version": 1
       }
     ]
   }
 }
 ```
 
-### LLM call 3 (sent the whole history: 5 items)
+### LLM call 4 (sent the whole history: 7 items)
 
 ### ✅ Final answer
 
-There is no task with the ID T-999. The available tasks in the patch register are:
-
-- **T-001**: Update iOS and iPadOS on clinic devices (Owner: Dr Meera Rao, Status: open)
-- **T-002**: Update Microsoft Windows on desk computers (Owner: Ravi Kumar, Status: open)
-
-Please let me know if you would like to update either of these tasks instead.
+There is no task T-999; the available tasks are T-001 and T-002.

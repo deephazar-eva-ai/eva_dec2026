@@ -25,7 +25,9 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from clinic_agent.env import CliEnv  # noqa: E402
 from clinic_agent.rules import IST, case_deadlines, case_sla, incident_deadlines, iso_utc  # noqa: E402
+from demo_clinic.mcp import DEMO_TOKEN, handle as handle_mcp  # noqa: E402
 
 HOUR = timedelta(hours=1)
 DAY = timedelta(days=1)
@@ -357,6 +359,17 @@ def make_server(port: int = 8795, host: str = "127.0.0.1", *, quiet: bool = Fals
         def do_POST(self):
             url = urlsplit(self.path)
             length = int(self.headers.get("content-length") or 0)
+            if url.path == "/mcp":
+                if not 0 <= length <= 64 * 1024:
+                    return self._send(413, {"message": "That is too much text."})
+                inside = secrets.token_hex(16)   # a session of its own for this one request: its tools read this same server
+                sessions[inside] = "owner"
+                try:
+                    status, answer = handle_mcp(self.headers.get("authorization") or "", self.rfile.read(length),
+                                                CliEnv(f"http://127.0.0.1:{self.server.server_address[1]}", f"demo_session={inside}"), started)
+                finally:
+                    del sessions[inside]
+                return self._send(status, b"" if answer is None else answer)
             form = parse_qs(self.rfile.read(length).decode()) if length else {}
             if url.path.startswith("/api/"):
                 return self._send(405, {"error": "This demo is read-only."})
@@ -382,6 +395,7 @@ def main() -> None:
     port = int(os.environ.get("PORT", "8795"))
     srv = make_server(port)
     print(f"Demo clinic (fictional data) on http://127.0.0.1:{port}", flush=True)
+    print(f"To let the agent read it over MCP, put this in week4/.env:\n  CLINIC_MCP_URL=http://127.0.0.1:{port}/mcp\n  CLINIC_MCP_TOKEN={DEMO_TOKEN}", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

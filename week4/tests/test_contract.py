@@ -179,3 +179,16 @@ def test_the_dashboard_still_opens_without_internet(desk, monkeypatch):
     r = desk("show_patch_dashboard")
     assert "could not be downloaded" in data(r)["problem"]
     server._catalogues.clear()
+
+
+@pytest.mark.parametrize("cves, priority, days", [(["CVE-2026-1111", "CVE-2026-2222"], "critical", 2), (["cve-2026-2222"], "high", 7), (["CVE-2020-9999"], "medium", 30), ([], "medium", 30)])
+def test_without_a_priority_the_catalogue_decides(desk, cves, priority, days):
+    """A model that forgets the priority must not turn a ransomware hole into work for next month."""
+    data(desk("check_clinic_software"))
+    t = data(desk("create_task", title="Update something", software="Something", cve_ids=cves))["created"]
+    assert (t["priority"], t["days_left"]) == (priority, days)
+
+
+def test_the_given_priority_is_kept_and_no_catalogue_means_careful(desk):
+    assert data(desk("create_task", title="Update one", software="One", cve_ids=["CVE-2026-1111"], priority="low"))["created"]["priority"] == "low"
+    assert data(desk("create_task", title="Update two", software="Two", cve_ids=["CVE-2026-1111"]))["created"]["priority"] == "high"

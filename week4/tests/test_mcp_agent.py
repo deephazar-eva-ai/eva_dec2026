@@ -102,6 +102,17 @@ def test_the_approval_is_for_the_task_as_it_was_shown(box):
     assert not r["ok"] and "changed by somebody else" in r["error"]
 
 
+def test_a_delete_is_for_the_task_as_it_was_shown_too(box):
+    AgentTools(box, Person(True)).run("create_task", NEW, None)
+
+    def slow_person(request):
+        box.call("update_task", {"task_id": "T-001", "title": "Something important now"})
+        return {"ok": True}
+
+    r = AgentTools(box, slow_person).run("delete_task", {"task_id": "T-001", "reason": "not needed"}, None)
+    assert not r["ok"] and "changed by somebody else" in r["error"] and len(saved(box)) == 1
+
+
 def test_read_only_the_server_refuses_and_nobody_is_asked(box):
     box.set_read_only(True)
     person = Person()
@@ -170,7 +181,7 @@ def test_the_server_never_gets_the_llm_key(box, monkeypatch):
 
 def test_the_schemas_reach_both_providers_whole(box):
     d = next(x for x in AgentTools(box, Person()).declarations() if x["name"] == "create_task")
-    assert gemini_declaration(d)["parametersJsonSchema"]["properties"]["priority"]["enum"] == ["critical", "high", "medium", "low"]
+    assert gemini_declaration(d)["parametersJsonSchema"]["properties"]["priority"]["anyOf"][0]["enum"] == ["critical", "high", "medium", "low"]
     assert openai_function(d)["parameters"] is d["input_schema"]
     sent = []
     llm = GeminiLLM("k", post=lambda url, headers, body: sent.append(json.loads(body)) or (200, b'{"candidates": [{"content": {"parts": [{"text": "hi"}]}}]}'))

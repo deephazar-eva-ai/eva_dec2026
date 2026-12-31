@@ -1,8 +1,8 @@
 # Log: example-5-life-of-a-task (Create, read, update, delete)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-29 21:16 IST  
-MCP server: patch_desk over MCP (stdio), read and write  
+Run at: 2026-12-31 12:54 IST  
+MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-5-life-of-a-task.trace.jsonl](example-5-life-of-a-task.trace.jsonl)
 
 ## 🧑 Question
@@ -11,18 +11,140 @@ Create a low priority task: replace the old Wi-Fi router in the waiting room. Th
 
 ### LLM call 1 (sent the whole history: 1 item)
 
-🤖 **LLM:** I am going to create a low priority task in the patch register to replace the old waiting room Wi-rio router, assigning it to Ravi.
+🔧 **Tool call:** `search_tools`
+
+```json
+{
+  "queries": [
+    "create_task"
+  ]
+}
+```
+
+📦 **Tool result** (`search_tools`, error)
+
+```json
+{
+  "ok": false,
+  "error": "query must be a few words, or the names of tools."
+}
+```
+
+### LLM call 2 (sent the whole history: 3 items)
+
+🔧 **Tool call:** `search_tools`
+
+```json
+{
+  "query": "create_task"
+}
+```
+
+📦 **Tool result** (`search_tools`, ok)
+
+```json
+{
+  "ok": true,
+  "data": {
+    "tools": [
+      {
+        "name": "create_task",
+        "description": "Save a new task in the clinic's patch register, a file on this computer. Use one task per piece of software, with all its CVE ids together.\nWithout due_date, a date that fits the priority is chosen.",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "description": "What must be done, such as 'Update FortiOS on the clinic firewall' (5 to 120 characters)",
+              "type": "string"
+            },
+            "software": {
+              "description": "The software or device, as check_clinic_software names it",
+              "type": "string"
+            },
+            "priority": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "critical",
+                    "high",
+                    "medium",
+                    "low"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "critical: ransomware or fix within 2 days; high: a week; medium: a month; low: 3 months. Leave empty to let the CVE ids decide: critical if one is used for ransomware, high if attackers use one, otherwise medium."
+            },
+            "owner": {
+              "default": "",
+              "description": "Who will do it: the person who looks after the device in the clinic app's inventory, the suggested_owner, or a name the user gave. Leave empty if unknown.",
+              "type": "string"
+            },
+            "due_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "YYYY-MM-DD, today or later"
+            },
+            "cve_ids": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "CVE ids that a tool returned, such as [\"CVE-2026-12345\"]"
+            },
+            "source_url": {
+              "default": "",
+              "description": "Where the information came from, such as the advisory",
+              "type": "string"
+            },
+            "note": {
+              "default": "",
+              "description": "Anything the owner should know (up to 500 characters)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "software"
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+### LLM call 3 (sent the whole history: 5 items)
 
 🔧 **Tool call:** `create_task`
 
 ```json
 {
-  "note": "Replace the old Wi-Fi router in the waiting room",
-  "due_date": "2027-03-29",
+  "owner": "Ravi",
+  "software": "Wi-Fi router",
   "title": "Replace the old Wi-Fi router in the waiting room",
-  "priority": "low",
-  "software": "Wi-Fi router (waiting room)",
-  "owner": "Ravi"
+  "note": "Replace the old Wi-Fi router in the waiting room",
+  "priority": "low"
 }
 ```
 
@@ -35,24 +157,24 @@ Create a low priority task: replace the old Wi-Fi router in the waiting room. Th
   "ok": true,
   "data": {
     "created": {
-      "id": "T-001",
+      "id": "T-003",
       "title": "Replace the old Wi-Fi router in the waiting room",
-      "software": "Wi-Fi router (waiting room)",
+      "software": "Wi-Fi router",
       "cves": [],
       "priority": "low",
       "status": "open",
       "owner": "Ravi",
-      "due_date": "2027-03-29",
+      "due_date": "2027-03-31",
       "source_url": "",
       "notes": [
         {
-          "at": "2026-12-29T21:15:35+05:30",
+          "at": "2026-12-31T12:54:14+05:30",
           "text": "Replace the old Wi-Fi router in the waiting room"
         }
       ],
       "version": 1,
-      "created_at": "2026-12-29T21:15:35+05:30",
-      "updated_at": "2026-12-29T21:15:35+05:30",
+      "created_at": "2026-12-31T12:54:14+05:30",
+      "updated_at": "2026-12-31T12:54:14+05:30",
       "days_left": 90,
       "overdue": false
     }
@@ -60,37 +182,193 @@ Create a low priority task: replace the old Wi-Fi router in the waiting room. Th
 }
 ```
 
-### LLM call 2 (sent the whole history: 3 items)
+### LLM call 4 (sent the whole history: 7 items)
 
 ### ✅ Final answer
 
-**Task Created (T-001)**
-- **Title:** Replace the old Wi-Fi router in the waiting room
-- **Software:** Wi-Fi router (waiting room)
-- **Priority:** Low
-- **Owner:** Ravi
-- **Due Date:** 29 Mar 2027
-- **Status:** Open
+I am about to create the task in the patch register.Low priority task T-003 has been created for Ravi to replace the old Wi-Fi router in the waiting room (due by 2027-03-31).
 
 ## 🧑 Question
 
 Set that task to in progress and note that the new router was ordered. Then read it back to me.
 
-### LLM call 1 (sent the whole history: 5 items)
+### LLM call 1 (sent the whole history: 9 items)
 
-🤖 **LLM:** I am going to update task T-001 to set its status to in progress and add a note that the new router has been ordered.
+🔧 **Tool call:** `search_tools`
+
+```json
+{
+  "query": "update_task get_task"
+}
+```
+
+📦 **Tool result** (`search_tools`, ok)
+
+```json
+{
+  "ok": true,
+  "data": {
+    "tools": [
+      {
+        "name": "get_task",
+        "description": "Read one task in full, with its notes and its version.",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "task_id": {
+              "description": "The id of a task, such as T-001",
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id"
+          ]
+        }
+      },
+      {
+        "name": "update_task",
+        "description": "Change one task in the patch register. Give only the fields that change. To finish a task, set status to done.",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "task_id": {
+              "description": "The id of a task, such as T-001",
+              "type": "string"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "in_progress",
+                    "blocked",
+                    "done"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "priority": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "critical",
+                    "high",
+                    "medium",
+                    "low"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "owner": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "A new owner; an empty text removes the owner"
+            },
+            "due_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "YYYY-MM-DD, today or later"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "software": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "A note to add. Earlier notes are kept."
+            },
+            "expected_version": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The version you read. If the task has changed since, the update is refused."
+            }
+          },
+          "required": [
+            "task_id"
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+### LLM call 2 (sent the whole history: 11 items)
+
+🤖 **LLM:** I am about to update task T-003 to set its status to in progress and add a note that the new router was ordered.
 
 🔧 **Tool call:** `update_task`
 
 ```json
 {
-  "task_id": "T-001",
-  "note": "New router ordered",
+  "task_id": "T-003",
+  "note": "New router was ordered",
+  "expected_version": 1,
   "status": "in_progress"
 }
 ```
 
-👍 **Approval:** Approved: update_task on T-001: Replace the old Wi-Fi router in the waiting room (low, open, owner Ravi, due 2027-03-29)
+👍 **Approval:** Approved: update_task on T-003: Replace the old Wi-Fi router in the waiting room (low, open, owner Ravi, due 2027-03-31)
 
 📦 **Tool result** (`update_task`, ok)
 
@@ -99,28 +377,28 @@ Set that task to in progress and note that the new router was ordered. Then read
   "ok": true,
   "data": {
     "updated": {
-      "id": "T-001",
+      "id": "T-003",
       "title": "Replace the old Wi-Fi router in the waiting room",
-      "software": "Wi-Fi router (waiting room)",
+      "software": "Wi-Fi router",
       "cves": [],
       "priority": "low",
       "status": "in_progress",
       "owner": "Ravi",
-      "due_date": "2027-03-29",
+      "due_date": "2027-03-31",
       "source_url": "",
       "notes": [
         {
-          "at": "2026-12-29T21:15:35+05:30",
+          "at": "2026-12-31T12:54:14+05:30",
           "text": "Replace the old Wi-Fi router in the waiting room"
         },
         {
-          "at": "2026-12-29T21:15:44+05:30",
-          "text": "New router ordered"
+          "at": "2026-12-31T12:54:20+05:30",
+          "text": "New router was ordered"
         }
       ],
       "version": 2,
-      "created_at": "2026-12-29T21:15:35+05:30",
-      "updated_at": "2026-12-29T21:15:44+05:30",
+      "created_at": "2026-12-31T12:54:14+05:30",
+      "updated_at": "2026-12-31T12:54:20+05:30",
       "days_left": 90,
       "overdue": false
     }
@@ -128,15 +406,15 @@ Set that task to in progress and note that the new router was ordered. Then read
 }
 ```
 
-### LLM call 2 (sent the whole history: 7 items)
+### LLM call 3 (sent the whole history: 13 items)
 
-🤖 **LLM:** I am going to read task T-001 in full to confirm the changes.
+🤖 **LLM:** I am about to read back task T-003 to show its current details and notes.
 
 🔧 **Tool call:** `get_task`
 
 ```json
 {
-  "task_id": "T-001"
+  "task_id": "T-003"
 }
 ```
 
@@ -146,67 +424,185 @@ Set that task to in progress and note that the new router was ordered. Then read
 {
   "ok": true,
   "data": {
-    "id": "T-001",
+    "id": "T-003",
     "title": "Replace the old Wi-Fi router in the waiting room",
-    "software": "Wi-Fi router (waiting room)",
+    "software": "Wi-Fi router",
     "cves": [],
     "priority": "low",
     "status": "in_progress",
     "owner": "Ravi",
-    "due_date": "2027-03-29",
+    "due_date": "2027-03-31",
     "source_url": "",
     "notes": [
       {
-        "at": "2026-12-29T21:15:35+05:30",
+        "at": "2026-12-31T12:54:14+05:30",
         "text": "Replace the old Wi-Fi router in the waiting room"
       },
       {
-        "at": "2026-12-29T21:15:44+05:30",
-        "text": "New router ordered"
+        "at": "2026-12-31T12:54:20+05:30",
+        "text": "New router was ordered"
       }
     ],
     "version": 2,
-    "created_at": "2026-12-29T21:15:35+05:30",
-    "updated_at": "2026-12-29T21:15:44+05:30",
+    "created_at": "2026-12-31T12:54:14+05:30",
+    "updated_at": "2026-12-31T12:54:20+05:30",
     "days_left": 90,
     "overdue": false
   }
 }
 ```
 
-### LLM call 3 (sent the whole history: 9 items)
+### LLM call 4 (sent the whole history: 15 items)
 
 ### ✅ Final answer
 
-**Task T-001 Details:**
+**Task T-003 Details:**
 - **Title:** Replace the old Wi-Fi router in the waiting room
-- **Software:** Wi-Fi router (waiting room)
+- **Software:** Wi-Fi router
 - **Status:** In progress
 - **Priority:** Low
 - **Owner:** Ravi
-- **Due Date:** 29 Mar 2027
+- **Due Date:** 2027-03-31
 - **Notes:** 
-  - Replace the old Wi-Fi router in the waiting room
-  - New router ordered
+  - Replace the old Wi-Fi router in the waiting room (Thu 31 Dec 2026, 12:54 IST)
+  - New router was ordered (Thu 31 Dec 2026, 12:54 IST)
 
 ## 🧑 Question
 
 We are not doing it after all: delete that task, the clinic is moving. Then list what is left.
 
-### LLM call 1 (sent the whole history: 11 items)
+### LLM call 1 (sent the whole history: 17 items)
 
-🤖 **LLM:** I am going to delete task T-001 from the patch register because the clinic is moving.
+🔧 **Tool call:** `search_tools`
+
+```json
+{
+  "query": "delete_task list_tasks"
+}
+```
+
+📦 **Tool result** (`search_tools`, ok)
+
+```json
+{
+  "ok": true,
+  "data": {
+    "tools": [
+      {
+        "name": "list_tasks",
+        "description": "List the tasks in the patch register, the most urgent first. Notes are left out; get_task returns them.",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "in_progress",
+                    "blocked",
+                    "done"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "not_done",
+                    "all"
+                  ],
+                  "type": "string"
+                }
+              ],
+              "default": "all",
+              "description": "not_done: everything that still needs work"
+            },
+            "priority": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "critical",
+                    "high",
+                    "medium",
+                    "low"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Only this priority"
+            },
+            "overdue_only": {
+              "default": false,
+              "type": "boolean"
+            },
+            "search": {
+              "default": "",
+              "description": "Words in the title, software, owner or CVE id",
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "delete_task",
+        "description": "Delete one task from the patch register for ever. Only when the user asked to delete that task: finished work is status done, not deleted.",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "task_id": {
+              "description": "The id of a task, such as T-001",
+              "type": "string"
+            },
+            "reason": {
+              "description": "Why, for the history (at least 5 characters)",
+              "type": "string"
+            },
+            "expected_version": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The version you read. If the task has changed since, nothing is deleted."
+            }
+          },
+          "required": [
+            "task_id",
+            "reason"
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+### LLM call 2 (sent the whole history: 19 items)
+
+🤖 **LLM:** I am about to delete task T-003 because the clinic is moving.
 
 🔧 **Tool call:** `delete_task`
 
 ```json
 {
-  "reason": "Clinic is moving",
-  "task_id": "T-001"
+  "reason": "The clinic is moving",
+  "task_id": "T-003",
+  "expected_version": 2
 }
 ```
 
-👍 **Approval:** Approved: delete_task on T-001: Replace the old Wi-Fi router in the waiting room (low, in progress, owner Ravi, due 2027-03-29)
+👍 **Approval:** Approved: delete_task on T-003: Replace the old Wi-Fi router in the waiting room (low, in progress, owner Ravi, due 2027-03-31)
 
 📦 **Tool result** (`delete_task`, ok)
 
@@ -214,22 +610,22 @@ We are not doing it after all: delete that task, the clinic is moving. Then list
 {
   "ok": true,
   "data": {
-    "deleted": "T-001",
+    "deleted": "T-003",
     "title": "Replace the old Wi-Fi router in the waiting room",
     "note": "The history keeps the reason."
   }
 }
 ```
 
-### LLM call 2 (sent the whole history: 13 items)
+### LLM call 3 (sent the whole history: 21 items)
 
-🤖 **LLM:** I am going to list all remaining tasks in the patch register.
+🤖 **LLM:** I am about to list all remaining tasks in the patch register.
 
 🔧 **Tool call:** `list_tasks`
 
 ```json
 {
-  "status": "not_done"
+  "status": "all"
 }
 ```
 
@@ -239,16 +635,52 @@ We are not doing it after all: delete that task, the clinic is moving. Then list
 {
   "ok": true,
   "data": {
-    "tasks_in_register": 0,
-    "found": 0,
-    "tasks": [],
-    "hint": "The register is empty. Nothing has been saved yet."
+    "tasks_in_register": 2,
+    "found": 2,
+    "tasks": [
+      {
+        "id": "T-001",
+        "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
+        "software": "Fortinet FortiGate (FortiOS)",
+        "priority": "critical",
+        "status": "open",
+        "owner": "Ravi Kumar",
+        "due_date": "2027-01-02",
+        "days_left": 2,
+        "overdue": false,
+        "cves": [
+          "CVE-2024-21762"
+        ],
+        "version": 1
+      },
+      {
+        "id": "T-002",
+        "title": "Update iPhones and iPads",
+        "software": "iPhones and iPads",
+        "priority": "high",
+        "status": "open",
+        "owner": "Ravi Kumar",
+        "due_date": "2027-01-07",
+        "days_left": 7,
+        "overdue": false,
+        "cves": [
+          "CVE-2026-145459",
+          "CVE-2022-32793",
+          "CVE-2022-26771",
+          "CVE-2024-27834"
+        ],
+        "version": 1
+      }
+    ]
   }
 }
 ```
 
-### LLM call 3 (sent the whole history: 15 items)
+### LLM call 4 (sent the whole history: 23 items)
 
 ### ✅ Final answer
 
-Task T-001 has been deleted. The patch register is now empty with no remaining open tasks.
+Task T-003 has been deleted. Here are the remaining tasks in the patch register:
+
+1. **T-001** (Critical) - Update Fortinet FortiGate (FortiOS) on FW-01 (Owner: Ravi Kumar, Due: 2027-01-02)
+2. **T-002** (High) - Update iPhones and iPads (Owner: Ravi Kumar, Due: 2027-01-07)

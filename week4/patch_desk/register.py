@@ -243,6 +243,12 @@ class Register:
         why = f" It was deleted on {str(gone.get('at'))[:10]}." if gone else ""
         raise RegisterError(f"There is no task {task_id}.{why} Call list_tasks to see the ids that exist. Do not guess one.")
 
+    @staticmethod
+    def _same_version(t: dict, expected: int | None) -> None:
+        if expected is not None and expected != t["version"]:
+            raise RegisterError(f"{t['id']} was changed by somebody else (it is now version {t['version']}, not {expected}). "
+                                "Nothing was changed. Call get_task to read it again, then decide whether your change still makes sense.")
+
     # ---- read ----------------------------------------------------------------------------
 
     def view(self, t: dict) -> dict:
@@ -300,9 +306,7 @@ class Register:
         with self._locked():
             data = self._load()
             t = self._find(data, task_id)
-            if expected_version is not None and expected_version != t["version"]:
-                raise RegisterError(f"{t['id']} was changed by somebody else (it is now version {t['version']}, not {expected_version}). "
-                                    "Nothing was changed. Call get_task to read it again, then decide whether your change still makes sense.")
+            self._same_version(t, expected_version)
             new = {k: checks[k](v) for k, v in changes.items() if v is not None and k in checks}
             due = changes.get("due_date")
             if due is not None and due != t["due_date"]:  # keeping an old date is fine, choosing a past one is not
@@ -324,11 +328,12 @@ class Register:
             self._save(data)
         return self.view(t)
 
-    def delete(self, task_id, reason: str) -> dict:
+    def delete(self, task_id, reason: str, *, expected_version: int | None = None) -> dict:
         reason = clean(reason, "reason", least=5, most=300)
         with self._locked():
             data = self._load()
             t = self._find(data, task_id)
+            self._same_version(t, expected_version)
             data["tasks"].remove(t)
             self._record(data, t, "deleted", reason)
             self._save(data)

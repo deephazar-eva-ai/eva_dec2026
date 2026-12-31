@@ -32,17 +32,23 @@ from . import trace as tracing
 from .agent import run_agent
 from .env import ChromeEnv, downloads_dir
 from .examples import EXAMPLES
-from .config import KEY_NAMES, keys_available, llm_settings
+from .clinic_mcp import ClinicMcp
+from .clinic_view import ClinicView
+from .config import KEY_NAMES, clinic_mcp, keys_available, llm_settings, tool_loading
 from .llm import LLMError, make_llm
 from .logs import write_logs
 from .mcp_tools import AgentTools, McpToolbox, Stopped
 from .messaging import Channel
 from .rules import IST
+from .tool_search import DeferredTools
 from .tools import ToolError
 from .ui_host import UiHost
 from .watch import DeadlineWatch, summary as watch_summary
 
 log = logging.getLogger("clinic_agent.host")
+
+
+MAX_QUESTION = 20_000
 
 
 class HostClosed(Exception):
@@ -69,10 +75,13 @@ class Host:
         self.watch: DeadlineWatch | None = None
         self.inbox: queue.Queue = queue.Queue()
         self.stopping = threading.Event()
-        self.asking = False
+        self.asking, self._asker = False, 0
         self.mcp = mcp or McpToolbox()
-        self.tools = AgentTools(self.mcp, self.approve, self.show_page)
-        self.ui = UiHost(self.mcp, on_change=self.page_changed, on_message=lambda text: self.channel.send({"type": "prefill", "text": text}))
+        self.loading = "search"
+        self.tools: AgentTools = DeferredTools(self.mcp, self.approve, self.show_page)
+        self.ui = UiHost(self.mcp, on_change=self.page_changed, on_message=lambda text: self.channel.send({"type": "prefill", "text": text}),
+                         fill=ClinicView(lambda: self.tools.clinic).fill)
+        self.mcp.stopped = self.stop_pressed
         self.news: list[str] = []   # what the user changed on the dashboard since the last answer
 
     # ---- the main loop -------------------------------------------------------------------
@@ -97,6 +106,8 @@ class Host:
         finally:
             self.ui.close()
             self.mcp.stop()
+            if self.tools.clinic:
+                self.tools.clinic.stop()
 
     def _read(self) -> None:
         """Reads in its own thread, so Stop works while the agent waits for the LLM."""
@@ -141,6 +152,7 @@ class Host:
             self.ask(str(msg.get("question") or "").strip())
         elif kind == "new_chat":
             self.contents, self.steps, self.news = [], [], []
+            self.tools.new_chat()
             self.tracer.new_chat(_run_name())
             self.channel.send({"type": "cleared", "run": self.tracer.run})
         elif kind == "export_log":
@@ -160,6 +172,7 @@ class Host:
         """Settings from the panel. An empty key or model means: use week4/.env (or the environment)."""
         try:
             chosen = llm_settings(msg.get("provider") or None, msg.get("api_key") or None, msg.get("model") or None)
+            loading = tool_loading()
         except ValueError as e:
             self.channel.send({"type": "error", "message": str(e)})
             return
@@ -169,13 +182,16 @@ class Host:
         if old and old["llm"].provider != chosen.provider and self.contents:
             # The history is kept in the provider's own format: a new provider needs a new chat.
             self.contents, self.steps = [], []
+            self.tools.new_chat()
             self.tracer.new_chat(_run_name())
             self.channel.send({"type": "cleared", "run": self.tracer.run, "why": f"Switched to {chosen.label}: new chat."})
         if self.mcp.set_read_only(bool(msg.get("read_only"))):
             self.refresh_page()
-        names = [t["name"] for t in self.tools.declarations()]
+        wrong = self.connect_clinic(msg.get("clinic_url") or "", loading)
+        names = [t["name"] for t in self.tools.catalogue()]
         self.channel.send({
-            "type": "ready", "read_only": self.mcp.read_only, "tools": len(names), "problem": self.tools.problem, "version": __version__, "trace": str(self.trace_path), "run": self.tracer.run,
+            "type": "ready", "read_only": self.mcp.read_only, "tools": len(names), "tool_loading": self.loading,
+            "clinic_via": "mcp" if self.tools.clinic else "tab", "problem": " ".join(x for x in (wrong, self.tools.problem) if x), "version": __version__, "trace": str(self.trace_path), "run": self.tracer.run,
             "provider": chosen.provider, "provider_label": chosen.label, "model": chosen.model,
             "key_from": self.settings["key_from"], "keys_in_env": keys_available(),
             "examples": [
@@ -184,9 +200,33 @@ class Host:
             ],
         })
 
+    def connect_clinic(self, clinic_url: str, loading: str) -> str:
+        """The clinic app's MCP server if there is a token for it. Returns what is wrong with the settings, if anything."""
+        wrong = ""
+        try:
+            wanted = clinic_mcp(clinic_url)
+        except ValueError as e:
+            wanted, wrong = None, f"{e} Until then the clinic tools use the clinic tab."
+        clinic = self.tools.clinic
+        if not (clinic.same(wanted) if clinic else wanted is None):
+            if clinic:
+                clinic.stop()
+            self.tools.clinic = ClinicMcp(*wanted) if wanted else None
+            if self.tools.clinic:
+                self.tools.clinic.stopped = self.stop_pressed
+            self.refresh_page()
+        if loading != self.loading:
+            self.loading = loading
+            kind = DeferredTools if loading == "search" else AgentTools
+            self.tools = kind(self.mcp, self.approve, self.show_page, clinic=self.tools.clinic)
+        return wrong
+
     def ask(self, question: str) -> None:
         if not question:
             self.channel.send({"type": "error", "message": "The question is empty."})
+            return
+        if len(question) > MAX_QUESTION:
+            self.channel.send({"type": "error", "message": f"The question is {len(question):,} characters long; the limit is {MAX_QUESTION:,}. Shorten it and ask again."})
             return
         if not self.settings:
             self.hello({})  # no settings from the panel yet: use week4/.env
@@ -196,12 +236,14 @@ class Host:
             return
         env = ChromeEnv(self.clinic_get)
         self.stopping.clear()
-        self.asking = True
+        self.asking, self._asker = True, threading.get_ident()
         self.tools.new_question()
         news, self.news = self.news, []
         told = f"[Since the last answer, the user changed this on the dashboard: {'; '.join(news[-20:])}]" if news else ""
         try:
             llm = self.llm_factory(chosen, tracer=self.tracer, wait=self.wait_for_llm)
+            if hasattr(llm, "post"):
+                llm.post = self.until_stopped(llm.post)
             result = run_agent(question, self.contents, llm, env, on_step=self.on_step, tools=self.tools, stopped=self.stopping.is_set, news=told)
         except HostClosed:
             raise
@@ -223,6 +265,34 @@ class Host:
             if self.tools.changed and not self.tools.page_shown:
                 self.refresh_page()
         self.channel.send({"type": "done", "answer": result["answer"], "llm_calls": result["llm_calls"], "run": self.tracer.run})
+
+    def stop_pressed(self) -> bool:
+        """For the servers' connections. The dashboard uses them too, from other threads: Stop is not about those."""
+        return self.asking and self.stopping.is_set() and threading.get_ident() == self._asker
+
+    def until_stopped(self, post):
+        """An LLM can take a minute to answer. Stop must not: the request is left to end by itself, and its answer is dropped."""
+        def run(*a, **k):
+            answer: queue.Queue = queue.Queue()
+
+            def go():
+                try:
+                    answer.put((post(*a, **k), None))
+                except BaseException as e:  # noqa: BLE001 — raised again below, where the caller handles it
+                    answer.put((None, e))
+
+            threading.Thread(target=go, daemon=True, name="llm").start()
+            while True:
+                try:
+                    value, error = answer.get(timeout=0.1)
+                except queue.Empty:
+                    if self.stopping.is_set():
+                        raise Stopped from None
+                    continue
+                if error:
+                    raise error
+                return value
+        return run
 
     def wait_for_llm(self, seconds: float) -> None:
         """The LLM is busy or its limit is reached. The panel says so, and Stop ends the wait."""
