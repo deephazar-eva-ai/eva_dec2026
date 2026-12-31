@@ -108,7 +108,8 @@ look();
 
 class UiHost:
     def __init__(self, mcp: McpToolbox, *, on_change: Callable[[str, dict, bool, str], None] = lambda *a: None,
-                 on_message: Callable[[str], None] = lambda t: None):
+                 on_message: Callable[[str], None] = lambda t: None, fill: Callable[[dict], None] | None = None):
+        self.fill = fill   # puts what only this program knows into the page's data (clinic_view.py)
         self.mcp, self.on_change, self.on_message = mcp, on_change, on_message
         self.view: dict | None = None
         self._html = ""
@@ -123,12 +124,13 @@ class UiHost:
 
     def show(self, name: str, args: dict, result: Any) -> str:
         """Makes this result the page's content and returns the address. An open tab changes by itself."""
+        wire = self._filled(result)
         with self._lock:
             if not self._html:
                 # The renderer is a little wider than the window when there is a scroll bar.
                 self._html = self.mcp.page_html(self.mcp.page_uri(name)).replace(
                     "<head>", "<head><style>html { overflow-x: hidden !important } body { overflow-x: clip !important }</style>", 1)
-            self.view = {"id": (self.view or {}).get("id", 0) + 1, "tool": name, "arguments": args, "result": _wire(result)}
+            self.view = {"id": (self.view or {}).get("id", 0) + 1, "tool": name, "arguments": args, "result": wire}
             if not self._server:
                 self._server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
                 self._server.daemon_threads = True
@@ -156,7 +158,20 @@ class UiHost:
         result = self.mcp.call(name, args)
         if not self.mcp.is_read(name):
             self.on_change(name, args, not result.is_error, text_of(result))
-        return _wire(result)
+        return self._filled(result)
+
+    def _filled(self, result) -> dict:
+        """The result for the page. Its data is under state.d when the page opens, and is the whole answer when it reloads. A server that
+        wants to be helped leaves a place called "clinic" in it."""
+        wire = _wire(result)
+        data = wire.get("structuredContent")
+        data = (data.get("state") or {}).get("d") or data if isinstance(data, dict) else None
+        if self.fill and isinstance(data, dict) and "clinic" in data:
+            try:
+                self.fill(data)
+            except Exception:  # noqa: BLE001 — the rest of the page must still work
+                log.exception("the clinic app's part of the page could not be read")
+        return wire
 
     def _handler(host):  # noqa: N805
         class Handler(BaseHTTPRequestHandler):

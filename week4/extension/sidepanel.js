@@ -58,9 +58,9 @@ async function onMessage(msg) {
   switch (msg.type) {
     case 'ready': {
       const key = msg.key_from ? `key from ${msg.key_from}` : 'no key';
-      setStatus(`connected · ${msg.provider_label} ${msg.model} · ${key} · ${msg.tools} tools${msg.read_only ? ' · read only' : ''}`, msg.key_from && !msg.problem ? 'ok' : 'bad');
+      setStatus(`connected · ${msg.provider_label} ${msg.model} · ${key} · ${msg.tools} tools${msg.tool_loading === 'search' ? ', loaded when needed' : ''}${msg.clinic_via === 'mcp' ? ' · clinic app over MCP' : ''}${msg.read_only ? ' · read only' : ''}`, msg.key_from && !msg.problem ? 'ok' : 'bad');
       $('host-problem').hidden = true;
-      if (msg.problem) showProblem(escapeHtml(msg.problem) + ' The clinic tools still work. See ~/.local/state/clinic-desk/host.log.');
+      if (msg.problem) showProblem(escapeHtml(msg.problem) + ' See ~/.local/state/clinic-desk/host.log.');
       if (msg.examples) fillExamples(msg.examples);
       if (!msg.key_from) {
         $('settings').hidden = false;

@@ -14,6 +14,7 @@ from .env import CliEnv
 from .logs import tools_used, write_logs
 from .mcp_tools import AgentTools, McpToolbox
 from .rules import IST
+from .tool_search import DeferredTools
 from .trace import Tracer
 
 
@@ -28,7 +29,7 @@ class Example:
     role: str | None = "owner"      # demo clinic sign-in; None = signed out
     read_only: bool = False
     approve: str = "yes"            # what cli/run.py answers when the agent asks: yes, or no
-    must_fail: str = ""             # a tool that must return an error in this run
+    must_fail: str = ""             # a tool that must return an error in this run ("a|b": one of them)
     answer_mentions: tuple[str, ...] = ()
 
 
@@ -48,7 +49,7 @@ EXAMPLES: list[Example] = [
             shows="a delete always asks, and shows which task; decline it to see that nothing changes"),
     Example(4, "example-4-wrong-id", "Error: a task that does not exist",
             ("Mark task T-999 as done.",),
-            frozenset({"update_task"}), must_fail="update_task", answer_mentions=("T-999",),
+            frozenset(), must_fail="update_task|get_task", answer_mentions=("T-999",),
             shows="the error tells the model to list the tasks instead of guessing"),
     Example(5, "example-5-life-of-a-task", "Create, read, update, delete",
             ("Create a low priority task: replace the old Wi-Fi router in the waiting room. The owner is Ravi.",
@@ -65,6 +66,11 @@ EXAMPLES: list[Example] = [
              "and the maximum penalty. Then show the dashboard on the threats tab.",),
             frozenset({"get_security_checklist", "check_clinic_software", "dpdp_penalty_lookup", "show_patch_dashboard"}),
             shows="the clinic app (week 3) and the MCP server (week 4) in one answer; the clinic app must be open and signed in"),
+    Example(8, "example-8-clinic-app", "The clinic app's own MCP server, then the register and the dashboard",
+            ("What does our clinic have to do first? Take the most urgent device update from the clinic app's inventory, check on the internet what the weakness does, save it as a task for the person "
+             "who looks after that device, and show me the Clinic tab of the dashboard.",),
+            frozenset({"get_next_actions", "get_device_inventory", "create_task", "show_patch_dashboard"}),
+            shows="two MCP servers in one answer: the clinic app over HTTP with a token, and the patch desk over stdio"),
 ]
 
 
@@ -112,8 +118,8 @@ class RunResult:
         missing = e.expected_tools - set(self.tools)
         if missing:
             problems.append(f"expected tools not called: {', '.join(sorted(missing))}")
-        if e.must_fail and not any(s["kind"] == "tool_result" and s["name"] == e.must_fail and not s["result"]["ok"] for s in self.steps):
-            problems.append(f"{e.must_fail} should have returned an error")
+        if e.must_fail and not any(s["kind"] == "tool_result" and s["name"] in e.must_fail.split("|") and not s["result"]["ok"] for s in self.steps):
+            problems.append(f"{e.must_fail.replace('|', ' or ')} should have returned an error")
         final = (self.answers[-1] if self.answers else "").lower()
         for words in e.answer_mentions:
             if not any(w.lower() in final for w in words.split("|")):
@@ -122,7 +128,7 @@ class RunResult:
 
 
 def run_questions(questions, *, llm, clinic_url: str, role: str | None, logs_dir: Path | str | None, log_name: str | None, model: str,
-                  mcp: McpToolbox, approve: Callable[[dict], dict], on_page=None, example: Example | None = None, on_step=None) -> RunResult:
+                  mcp: McpToolbox, approve: Callable[[dict], dict], on_page=None, example: Example | None = None, on_step=None, clinic=None, loading: str = "search") -> RunResult:
     """Runs the questions one after another in one conversation (one history)."""
     env = CliEnv(clinic_url, sign_in(clinic_url, role) if role else "")
     steps: list[dict] = []
@@ -144,7 +150,7 @@ def run_questions(questions, *, llm, clinic_url: str, role: str | None, logs_dir
             on_page(name, args, result)
         record({"kind": "ui", "text": "The dashboard was shown to the user."})
 
-    tools = AgentTools(mcp, asked, page)
+    tools = (DeferredTools if loading == "search" else AgentTools)(mcp, asked, page, clinic=clinic)
     answers = []
     for q in questions:
         tools.new_question()
@@ -154,7 +160,7 @@ def run_questions(questions, *, llm, clinic_url: str, role: str | None, logs_dir
         tracer: Tracer | None = getattr(llm, "tracer", None)
         meta = {
             "title": f"Log: {log_name}" + (f" ({example.title})" if example else ""), "model": model, "at": datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"),
-            "server": f"patch_desk over MCP (stdio), {'read only' if mcp.read_only else 'read and write'}",
+            "server": f"patch_desk over MCP (stdio), {'read only' if mcp.read_only else 'read and write'}" + ("; clinic app over MCP (HTTP)" if clinic else ""),
         }
         result.log_paths = write_logs(logs_dir, log_name, steps=steps, contents=contents, meta=meta, trace_entries=tracer.entries if tracer else [])
     return result

@@ -90,3 +90,51 @@ def test_closing_the_panel_while_an_approval_waits(host, fake_gemini, host_env):
     host.close()
     assert host.p.returncode == 0
     assert not os.path.exists(os.path.join(host_env["DESK_DATA_DIR"], "patch_register.json"))
+
+
+def test_stop_does_not_wait_for_a_slow_llm(host_env):
+    """The LLM has the question and says nothing. Stop must work now, not after its time limit."""
+    import socket
+
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    s.listen()
+    h = HostProcess({**host_env, "CLINIC_AGENT_GEMINI_BASE": f"http://127.0.0.1:{s.getsockname()[1]}"})
+    try:
+        hello(h)
+        h.send({"type": "ask", "question": "q"})
+        while h.recv().get("step", {}).get("kind") != "llm_call":
+            pass
+        time.sleep(0.3)
+        started = time.monotonic()
+        h.send({"type": "stop"})
+        assert h.until("done", 10)[-1]["answer"].startswith("Stopped by you") and time.monotonic() - started < 3
+    finally:
+        h.p.kill()
+        s.close()
+
+
+def test_stop_does_not_wait_for_a_slow_tool(host_env, fake_gemini):
+    h = HostProcess({**host_env, "DESK_KEV_URL": "http://10.255.255.1/"})   # an address that never answers
+    try:
+        hello(h)
+        fake_gemini.call("check_clinic_software", {})
+        h.send({"type": "ask", "question": "q"})
+        h.until("step")
+        while h.recv().get("step", {}).get("kind") != "tool_call":
+            pass
+        time.sleep(0.5)
+        started = time.monotonic()
+        h.send({"type": "stop"})
+        assert h.until("done", 20)[-1]["answer"].startswith("Stopped by you") and time.monotonic() - started < 3
+        fake_gemini.text("Fine.")
+        h.send({"type": "ask", "question": "still there?"})
+        assert h.until("done", 20)[-1]["answer"] == "Fine."   # the history is still valid
+    finally:
+        h.p.kill()
+
+
+def test_a_question_that_is_far_too_long(host):
+    hello(host)
+    host.send({"type": "ask", "question": "x" * 30_000})
+    assert "the limit is 20,000" in host.until("error")[-1]["message"]

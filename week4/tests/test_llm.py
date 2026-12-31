@@ -229,3 +229,22 @@ def test_openrouter_trace_counts_the_history_not_the_system_prompt(tmp_path):
     assert req["headers"]["authorization"] == "Bearer sk-o…redacted"
     assert res["finish_reason"] == "tool_calls" and res["usage"]["total_tokens"] == 110
     assert "SECRETSECRET" not in (tmp_path / "t.jsonl").read_text()
+
+
+def _quota(quota: str, delay: str) -> bytes:
+    return json.dumps({"error": {"message": "quota", "details": [{"violations": [{"quotaId": quota}]}, {"retryDelay": delay}]}}).encode()
+
+
+def test_the_wait_is_as_long_as_gemini_asks():
+    answers = [(429, _quota("GenerateRequestsPerMinutePerProjectPerModel-FreeTier", "41.2s")), (429, _quota("x", "9999s")), (429, b'{"error": "odd"}'),
+               (200, b'{"candidates": [{"content": {"parts": [{"text": "hi"}]}}]}')]
+    waits = []
+    assert GeminiLLM("k", post=lambda *a: answers.pop(0), wait=waits.append)(system="s", contents=[], tools=[]).text == "hi"
+    assert waits == [43, 65, 24]
+
+
+def test_the_limit_for_the_day_is_said_at_once():
+    waits = []
+    with pytest.raises(LLMError, match="limit for today is used up"):
+        GeminiLLM("k", post=lambda *a: (429, _quota("GenerateRequestsPerDayPerProjectPerModel-FreeTier", "30s")), wait=waits.append)(system="s", contents=[], tools=[])
+    assert waits == []

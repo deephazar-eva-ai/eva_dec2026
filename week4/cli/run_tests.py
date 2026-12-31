@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs every test (no LLM, no key, no internet), in four groups at the same time, and prints one report.
+"""Runs every test (no LLM, no key, no internet), in groups at the same time, and prints one report.
 
     uv run python cli/run_tests.py                     the report
     uv run python cli/run_tests.py --save              and docs/test-output.txt
@@ -17,6 +17,9 @@ GROUPS = [
     ["tests/test_contract.py", "tests/test_register.py", "tests/test_web.py", "tests/test_ui_host.py", "tests/test_mcp_agent.py"],
     ["tests/test_dashboard_browser.py"],
     ["tests/test_host_desk.py", "tests/test_extension_browser.py"],
+    ["tests/test_clinic_mcp.py", "tests/test_tool_search.py"],
+    ["tests/test_clinic_view.py"],
+    ["tests/test_console.py", "tests/test_host.py", "tests/test_watch.py", "tests/test_trace.py", "tests/test_install_host.py"],
 ]
 
 

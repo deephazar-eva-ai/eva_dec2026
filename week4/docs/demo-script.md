@@ -5,7 +5,7 @@
 1. `cd week4 && uv sync && uv run python host/install_host.py`
 2. Load `week4/extension` in `chrome://extensions`, and pin it.
 3. Start with an empty register: move `data/patch_register.json` somewhere else if it exists.
-4. Open the side panel. It should say "connected … 19 tools". **Read only** is off.
+4. Start the demo clinic: `uv run python -m demo_clinic.server`. Put the two lines it prints into `.env`, open http://127.0.0.1:8795 and sign in as the owner. Then open the side panel. It should say "connected … 21 tools, loaded when needed · clinic app over MCP". **Read only** is off.
 5. Close Settings, `.env` and anything else that shows a key.
 6. Run example 1 once as a rehearsal, then empty the register again.
 
@@ -19,6 +19,7 @@
 | 0:55 | The approval card appears. Read it, press **Approve**. Do the same for the second task | "It may not change my file without asking. This is in the code, not in the prompt." |
 | 1:20 | The dashboard opens. Go through Overview, Board and Threats | "This page is made with Prefab, and it comes from the MCP server." |
 | 1:45 | On Threats, press **Create a task**. On Board, press **Start** | "The buttons call the same MCP tools and change the same file." |
+| 1:55 | Open the **Clinic** tab. Press **Create a task** on the firewall | "This comes from the clinic app's own MCP server, a second one: which device, which version, and who looks after it." |
 | 2:05 | Go back to the panel: the changes are listed there. Ask: "What did I just change?" | "The agent knows what I did on the page." |
 | 2:25 | Ask: "Mark task T-999 as done." | "**A failure.** The error tells the model what to do next: look at the list, and don't guess." |
 | 2:50 | Ask: "Delete task T-001, it was a mistake." Type a reason and press **Decline** | "The card shows the real title from the register. I say no, and nothing changes." |

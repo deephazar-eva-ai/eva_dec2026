@@ -126,6 +126,12 @@ class Catalogue:
             pass  # the copy is only a convenience
         return self.entries
 
+    def known(self, cves: list[str]) -> list[dict]:
+        """The entries with these ids, from what is already here: saving a task must not wait for a download."""
+        if not self.entries:
+            self._read_cache()
+        return [e for e in self.entries if e["cve"] in cves]
+
     def source(self) -> dict:
         out = {"catalogue": "CISA Known Exploited Vulnerabilities", "downloaded_at": self.fetched.isoformat(timespec="minutes") if self.fetched else None}
         if self.stale:

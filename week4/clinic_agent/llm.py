@@ -10,7 +10,9 @@ handed to the tracer, for the LLM console.
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -25,6 +27,20 @@ DEFAULT_MODEL = DEFAULT_MODELS["gemini"]
 BASE_URL = os.environ.get("CLINIC_AGENT_GEMINI_BASE", "https://generativelanguage.googleapis.com/v1beta")
 OPENROUTER_BASE_URL = os.environ.get("CLINIC_AGENT_OPENROUTER_BASE", "https://openrouter.ai/api/v1")
 RETRY_STATUSES = (429, 502, 503)
+MAX_WAIT = 65   # a limit per minute is over by then
+
+
+def _limits(reply) -> tuple[float, bool]:
+    """What Gemini says about a 429: (seconds to wait, is it the limit for the whole day)."""
+    details = ((reply.get("error") or {}).get("details") if isinstance(reply, dict) and isinstance(reply.get("error"), dict) else None) or []
+    seconds, day = 0.0, False
+    for d in details if isinstance(details, list) else []:
+        if not isinstance(d, dict):
+            continue
+        if m := re.fullmatch(r"(\d+(?:\.\d+)?)s", str(d.get("retryDelay") or "")):
+            seconds = float(m[1])
+        day = day or any("PerDay" in str(v.get("quotaId")) for v in d.get("violations") or [] if isinstance(v, dict))
+    return seconds, day
 
 
 class LLMError(Exception):
@@ -123,15 +139,19 @@ class _HTTPLLM:
                             body=reply if reply is not None else raw.decode("utf-8", "replace")[:2000],
                             finish_reason=finish, usage=usage)
             # Free tiers answer 429 (rate limit), 502 or 503 (busy) at times: wait, then send the same request again.
+            asked, day = _limits(reply)
+            if status == 429 and day:
+                raise LLMError(f"{label}'s limit for today is used up for {self.model}. Try again tomorrow, or choose another model or provider in Settings.")
             if status in RETRY_STATUSES and attempt < self.max_attempts:
-                wait_s = attempt * 8
+                wait_s = max(attempt * 8, min(math.ceil(asked) + 1 if asked else 0, MAX_WAIT))
                 if tr:
                     tr.retry(call=call, attempt=attempt, status=status, wait_s=wait_s)
                 self.wait(wait_s)
                 continue
             if status != 200 or not isinstance(reply, dict):
                 detail = ((reply or {}).get("error") or {}).get("message") if isinstance(reply, dict) else None
-                raise LLMError(f"{label} answered HTTP {status}: {detail or 'no details'}")
+                long = " If this chat has become long, start a new one." if status in (400, 413) and history_items > 20 else ""
+                raise LLMError(f"{label} answered HTTP {status}: {detail or 'no details'}{long}")
             return reply
 
     def _summary(self, reply) -> tuple[str | None, dict | None]:

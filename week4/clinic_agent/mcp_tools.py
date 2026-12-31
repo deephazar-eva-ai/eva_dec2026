@@ -1,7 +1,9 @@
-"""Connects the week 3 agent to the MCP server.
+"""Connects the week 3 agent to its MCP servers.
 
-McpToolbox   starts the server (python -m patch_desk.server), keeps one connection open and calls its tools.
-AgentTools   what the agent loop uses: the clinic tools in this process and the MCP server's tools, as one list.
+McpToolbox   starts the patch desk (python -m patch_desk.server), keeps one connection open and calls its tools.
+             ClinicMcp (clinic_mcp.py) is the same for the clinic app's server.
+AgentTools   what the agent loop uses: the tools in this process and the MCP servers' tools, as one list.
+             DeferredTools (tool_search.py) puts that list behind search_tools and call_tool.
              It asks the person before a tool changes something. That is code, not a line in the prompt:
              no text the LLM reads (a web page, a task's note) can switch it off.
 """
@@ -9,6 +11,7 @@ AgentTools   what the agent loop uses: the clinic tools in this process and the 
 from __future__ import annotations
 
 import asyncio
+import concurrent.futures
 import json
 import os
 import sys
@@ -37,10 +40,14 @@ class ServerDown(Exception):
 class McpToolbox:
     """One MCP server over stdio. The connection lives in its own thread; every method may be called from any thread."""
 
+    label = "The patch desk server"
+    start_seconds = START_SECONDS
+
     def __init__(self, *, read_only: bool = False, data_dir: Path | str | None = None, module: str = "patch_desk.server",
                  env: dict | None = None, timeout: float = CALL_SECONDS):
         self.read_only, self.data_dir, self.module, self.timeout = read_only, data_dir, module, timeout
         self.extra_env = env or {}
+        self.stopped: Callable[[], bool] = lambda: False   # did the user press Stop, in the question this thread works on?
         self.tools: dict[str, Any] = {}
         self._client: Client | None = None
         self._stop: asyncio.Event | None = None
@@ -61,11 +68,19 @@ class McpToolbox:
             env["DESK_KEV_URL"] = os.environ["DESK_KEV_URL"]
         return StdioServerParameters(command=sys.executable, args=["-m", self.module], env={**env, **self.extra_env}, cwd=str(ROOT))
 
+    def _connection(self):
+        """What to connect to: here a program to start, over stdio."""
+        return self._parameters()
+
+    def _why(self, error: BaseException) -> str:
+        """Why there is no connection, for the user and the LLM."""
+        return f"{self.label} did not start ({type(error).__name__})."
+
     async def _hold(self, ready: asyncio.Future) -> None:
         """Opens the connection, says so, and closes it in the same task (the SDK needs that)."""
         self._stop = asyncio.Event()
         try:
-            async with Client(self._parameters()) as client:
+            async with Client(self._connection()) as client:
                 self.tools = {t.name: t for t in (await client.list_tools()).tools}
                 self._client = client
                 if not ready.done():
@@ -73,7 +88,7 @@ class McpToolbox:
                 await self._stop.wait()
         except BaseException as e:  # noqa: BLE001
             if not ready.done():
-                ready.set_exception(ServerDown(f"The patch desk server did not start ({type(e).__name__})."))
+                ready.set_exception(ServerDown(self._why(e)))
         finally:
             self._client = None
 
@@ -85,14 +100,14 @@ class McpToolbox:
             async def go():
                 ready = self._loop.create_future()
                 self._task = self._loop.create_task(self._hold(ready))
-                await asyncio.wait_for(ready, START_SECONDS)
+                await asyncio.wait_for(ready, self.start_seconds)
 
             try:
-                asyncio.run_coroutine_threadsafe(go(), self._loop).result(START_SECONDS + 5)
+                asyncio.run_coroutine_threadsafe(go(), self._loop).result(self.start_seconds + 5)
             except ServerDown:
                 raise
             except Exception as e:  # noqa: BLE001
-                raise ServerDown(f"The patch desk server did not start ({type(e).__name__}).") from None
+                raise ServerDown(self._why(e)) from None
 
     def stop(self) -> None:
         with self._lock:
@@ -122,7 +137,8 @@ class McpToolbox:
 
     # ---- using it ----------------------------------------------------------------------------
 
-    def _ask(self, make: Callable[[Client], Any]):
+    def _ask(self, make: Callable[[Client], Any], *, read: bool = True):
+        """Waits for one answer. Stop ends the wait for a read; a change is always waited for, or nobody would know whether it was made."""
         client = self._client
         if client is None:
             raise ServerDown("not connected")
@@ -130,7 +146,16 @@ class McpToolbox:
         async def go():
             return await asyncio.wait_for(make(client), self.timeout)
 
-        return asyncio.run_coroutine_threadsafe(go(), self._loop).result(self.timeout + 5)
+        future = asyncio.run_coroutine_threadsafe(go(), self._loop)
+        while True:
+            try:
+                return future.result(0.1)
+            except concurrent.futures.TimeoutError:
+                if future.done():   # it ended just now, or the answer itself was "too slow"
+                    return future.result()
+                if read and self.stopped():
+                    future.cancel()
+                    raise Stopped from None
 
     def is_read(self, name: str) -> bool:
         hints = getattr(self.tools.get(name), "annotations", None)
@@ -162,7 +187,9 @@ class McpToolbox:
         for attempt in (1, 2):
             try:
                 self.start()
-                return self._ask(lambda c: c.call_tool(name, args or {}))
+                return self._ask(lambda c: c.call_tool(name, args or {}), read=self.is_read(name))
+            except Stopped:
+                raise
             except Exception as e:  # noqa: BLE001 — a dead process shows up as many kinds of exception
                 self.stop()
                 if not self.is_read(name):
@@ -192,10 +219,25 @@ def to_agent(result) -> dict:
         return local.ok(text)
 
 
-class AgentTools:
-    """approve(request) → {"ok": bool, "all": bool, "reason": str}.  on_page(name, args, result) shows a tool's page to the user."""
+def _first_things_first(name: str, result: dict) -> dict:
+    """The model tends to answer with the action it was asked to work on, even when a legal deadline comes before it. So the first one is said apart."""
+    actions = result["data"].get("actions") if name == "get_next_actions" and result["ok"] and isinstance(result["data"], dict) else None
+    if not isinstance(actions, list) or not actions or not isinstance(actions[0], dict):
+        return result
+    return local.ok({"comes_first": actions[0].get("what"), "in_your_answer": "Name what comes_first as the first thing to do, even if the user also asked about something else.", **result["data"]})
 
-    def __init__(self, mcp: McpToolbox, approve: Callable[[dict], dict], on_page: Callable[[str, dict, Any], None] | None = None):
+
+# The clinic app's MCP server has no such tool: requests and incidents wait for a privacy review. It stays on the signed-in tab.
+TAB_ONLY = {"list_open_deadlines"}
+
+
+class AgentTools:
+    """The clinic tools come from the clinic app's MCP server when `clinic` is given, and through the signed-in tab when not. Never
+    from the tab because the server refused: the clinic's owner chooses what the agent may read.
+    approve(request) → {"ok": bool, "all": bool, "reason": str}.  on_page(name, args, result) shows a tool's page to the user."""
+
+    def __init__(self, mcp: McpToolbox, approve: Callable[[dict], dict], on_page: Callable[[str, dict, Any], None] | None = None, clinic=None):
+        self.clinic = clinic   # a ClinicMcp, or None
         self.mcp, self.approve, self.on_page = mcp, approve, on_page
         self.changed = self.page_shown = False
         self._allow_new = False
@@ -205,27 +247,68 @@ class AgentTools:
         """"Allow all" lasts for one question."""
         self.changed = self.page_shown = self._allow_new = False
 
+    def new_chat(self) -> None:
+        """The conversation starts again from nothing."""
+
+    def own_tools(self) -> list[dict]:
+        """The tools in this process."""
+        moved = local.CLINIC_TOOLS - TAB_ONLY if self.clinic else set()
+        return [t for t in local.TOOLS if t["name"] not in moved]
+
+    def catalogue(self) -> list[dict]:
+        """Every tool there is now. If a server can't be reached, the others still work, and `problem` says so."""
+        out, problems = self.own_tools(), []
+        for server, rest in ((self.mcp, "The clinic tools still work."), (self.clinic, "The other tools still work.")):
+            if server is None:
+                continue
+            try:
+                server.start()
+            except ServerDown as e:
+                problems.append(f"{e} {rest}")
+                continue
+            taken = {t["name"] for t in out}
+            out += [{"name": n, "description": server.tools[n].description or n, "input_schema": server.tools[n].input_schema}
+                    for n in server.for_model() if n not in taken]
+        self.problem = " ".join(problems)
+        return out
+
     def declarations(self) -> list[dict]:
-        """Every tool, for the LLM. If the MCP server can't start, the clinic tools still work."""
-        try:
-            self.mcp.start()
-            self.problem = ""
-        except ServerDown as e:
-            self.problem = str(e)
-            return list(local.TOOLS)
-        taken = {t["name"] for t in local.TOOLS}
-        return list(local.TOOLS) + [{"name": n, "description": self.mcp.tools[n].description or n, "input_schema": self.mcp.tools[n].input_schema}
-                                    for n in self.mcp.for_model() if n not in taken]
+        """What the LLM is given."""
+        return self.catalogue()
+
+    def notes(self) -> list[str]:
+        """What the LLM must know about these tools, for the system prompt."""
+        if not self.clinic:
+            return []
+        return ["get_next_actions gives what the clinic should fix first, in the clinic app's own order: use it first for broad questions such as what is urgent, and keep "
+                "its order: the first action in it comes first in your answer, also when it is not about software and when the user asks for other things as well. get_backup_status is about backups. If an answer says that names were left out, do not say that nobody is assigned: say that the agent "
+                "may not see names, and leave the owner of a task empty unless the user names one."]
+
+    def _from_clinic(self, name: str) -> bool:
+        if not self.clinic or name in self.mcp.tools:
+            return False
+        if name in local.CLINIC_TOOLS - TAB_ONLY:
+            return True
+        if not self.clinic.tools:
+            try:
+                self.clinic.start()
+            except ServerDown:
+                return False
+        return name in self.clinic.for_model()
 
     def run(self, name: str, args: dict | None, env) -> dict:
         """Never raises, except when the user stops the run or closes the panel."""
-        if any(t["name"] == name for t in local.TOOLS):
+        if any(t["name"] == name for t in self.own_tools()):
             return local.run_tool(name, args, env)
+        if self._from_clinic(name):
+            if not isinstance(args or {}, dict):
+                return local.fail(f"The arguments of {name} must be an object. Correct them and call it again.")
+            return _first_things_first(name, self.clinic.ask(name, args or {}))
         try:
             self.mcp.start()
             if name not in self.mcp.for_model():
-                names = [t["name"] for t in local.TOOLS] + self.mcp.for_model()
-                return local.fail(f'There is no tool called "{name}". The tools are: {", ".join(names)}.')
+                names = [t["name"] for t in self.catalogue()]
+                return local.fail(f'There is no tool called "{name}". The tools are: {", ".join(names)}.' + (f" Not available now: {self.problem}" if self.problem else ""))
             if not isinstance(args or {}, dict):
                 return local.fail(f"The arguments of {name} must be an object. Correct them and call it again.")
             args = args or {}

@@ -39,7 +39,7 @@ def hello(h, key="AIzaTESTKEY"):
 def test_a_whole_question_with_a_clinic_round_trip(host, fake_gemini, host_env):
     ready = hello(host)
     assert ready["run"].startswith("chat-")
-    assert [e["number"] for e in ready["examples"]] == list(range(1, 8))
+    assert [e["number"] for e in ready["examples"]] == list(range(1, 9))
     fake_gemini.call("get_readiness_gaps", {"only_gaps": True}, text="Reading the checklist.")
     fake_gemini.text("Rule 6 is not ready; Dr Rao owns it.")
     host.send({"type": "ask", "question": "Which rules are not ready?"})

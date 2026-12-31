@@ -1,4 +1,4 @@
-"""Settings from week4/.env: which LLM provider, its key and its model.
+"""Settings from week4/.env: which LLM provider, its key and its model; the clinic app's MCP token; and how tools are loaded.
 
 The .env file holds your own keys and is never committed (see .gitignore). A real environment
 variable that is not empty wins over the same name in .env, so `GEMINI_API_KEY=... python3 cli/run.py`
@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 PROVIDERS = ("gemini", "openrouter")
@@ -88,3 +89,43 @@ def keys_available() -> dict[str, bool]:
     """Which providers have a key in the environment or .env (never the keys themselves)."""
     values = read_env_file()
     return {p: bool(lookup(KEY_NAMES[p], values).strip()) for p in PROVIDERS}
+
+
+# ---- The clinic app's MCP server, and how the LLM gets the tools ----------------------------
+
+CLINIC_MCP_URL = "http://127.0.0.1:8790/mcp"
+TOOL_LOADING = ("search", "all")
+
+
+def _here(url: str) -> tuple[str, int] | None:
+    """(host, port) of an http address on this computer, else None. localhost and 127.0.0.1 are the same place."""
+    try:
+        u = urlsplit(url.strip())
+        host, port = u.hostname, u.port or 80
+    except ValueError:
+        return None
+    if u.scheme != "http" or u.username or host not in ("127.0.0.1", "localhost", "::1"):
+        return None
+    return ("127.0.0.1" if host == "localhost" else host), port
+
+
+def clinic_mcp(clinic_url: str) -> tuple[str, str] | None:
+    """(address, token) when week4/.env has a token for the clinic app at clinic_url, else None: then the clinic tools use the signed-in
+    tab. The token is only ever for its own address, so the demo clinic never gets the real clinic's."""
+    values = read_env_file()
+    token = lookup("CLINIC_MCP_TOKEN", values).strip()
+    if not token:
+        return None
+    url = lookup("CLINIC_MCP_URL", values).strip() or CLINIC_MCP_URL
+    place = _here(url)
+    if place is None:
+        raise ValueError("CLINIC_MCP_URL in week4/.env must be an http address on this computer, such as http://127.0.0.1:8790/mcp: the token must not cross the network.")
+    return (url, token) if place == _here(clinic_url) else None
+
+
+def tool_loading() -> str:
+    """search: the LLM loads tools when it needs them. all: it gets every declaration with every call."""
+    how = (lookup("TOOL_LOADING") or "search").strip().lower()
+    if how not in TOOL_LOADING:
+        raise ValueError(f"Unknown TOOL_LOADING {how!r} in week4/.env: use {' or '.join(TOOL_LOADING)}.")
+    return how
