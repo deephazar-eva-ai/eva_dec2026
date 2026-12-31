@@ -341,6 +341,7 @@ class FakeClinicMcp:
         self.requests: list[str] = []     # the authorization header of each
         self.broken = ""                  # a message: every call is refused with it
         fake, server = self, FastMCP("clinic")
+        self.mcp = server                 # a test may add tools
         read = {"readOnlyHint": True}
 
         def answer(name, **args):

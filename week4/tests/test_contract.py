@@ -6,6 +6,7 @@
 import asyncio
 import json
 
+import jsonschema
 import pytest
 from fastmcp import Client
 
@@ -82,6 +83,75 @@ def test_the_prompts_for_the_person():
 def test_a_prompt_says_what_the_person_must_correct(name, args, says):
     with pytest.raises(Exception, match=says):
         prompt(name, **args)
+
+
+PAGES = {"show_patch_dashboard", "refresh_dashboard"}   # their answer is the dashboard's page
+
+
+def closed(schema):
+    """The schema, but nothing may be in an answer that is not described."""
+    if isinstance(schema, list):
+        return [closed(x) for x in schema]
+    if not isinstance(schema, dict):
+        return schema
+    return {**{k: closed(v) for k, v in schema.items()}, **({"additionalProperties": False} if "properties" in schema else {})}
+
+
+def test_every_result_is_described_field_by_field(desk, monkeypatch):
+    """Both ways: a field that is missing, or that nobody described, fails here and not in somebody's client."""
+    async def go():
+        async with Client(server.mcp) as c:
+            return {t.name: t.output_schema for t in await c.list_tools()}
+
+    schemas = asyncio.run(go())
+    seen = set()
+
+    def fits(tool, **args):
+        r = desk(tool, **args)
+        jsonschema.validate(data(r), closed(schemas[tool]))
+        assert r.structured_content == data(r)
+        seen.add(tool)
+        return data(r)
+
+    assert "hint" in fits("list_tasks")
+    fits("create_task", **TASK, note="After 7 pm")
+    fits("create_task", title="Replace the router", software="Router")
+    fits("get_task", task_id="T-001")
+    fits("update_task", task_id="T-001", status="in_progress", note="Ordered")
+    assert fits("list_tasks")["found"] == 2
+    assert "already_in_register" in fits("check_clinic_software")["software"][0]["newest"][0]
+    assert fits("search_exploited_vulnerabilities", query="Fortinet")["found"]
+    assert "hint" in fits("search_exploited_vulnerabilities", query="Tally Prime")
+    monkeypatch.setattr(server, "software", lambda: [{"name": "Chrome", "vendor": "Google", "products": ["Chrome"], "where": "PCs", "owner": "Meena"}])
+    monkeypatch.setattr(server.Catalogue, "source", lambda self: {"catalogue": "CISA", "downloaded_at": None, "warning": "old"})
+    assert "before_create_task" not in fits("check_clinic_software")
+    monkeypatch.setattr(server, "fetch_page", lambda url: {"url": url, "title": "", "text": "Update to 7.0.14", "shortened": False})
+    fits("fetch_advisory", url="https://fortiguard.example/psirt/1")
+    fits("delete_task", task_id="T-002", reason="Moved away")
+    assert seen == set(schemas) - PAGES
+    for name in seen:
+        assert schemas[name]["properties"] and set(schemas[name]["required"]) <= set(schemas[name]["properties"])
+
+
+def test_what_web_py_returns_is_what_the_page_type_says(monkeypatch):
+    """fetch_page itself is replaced above, so its keys are compared here."""
+    from patch_desk import results, web
+    monkeypatch.setattr(web, "_fetch", lambda url, most=0: {"url": url, "title": "t", "text": "{}", "shortened": False})
+    for url in ("https://a.example/x", "https://nvd.nist.gov/vuln/detail/CVE-2024-21762"):
+        assert set(web.fetch_page(url)) | {"warning"} == set(results.Page.__annotations__)
+
+
+def test_a_note_changed_by_hand_does_not_make_a_saved_change_look_lost(desk):
+    """The client refuses an answer that does not fit its description, and then nobody would know that the change was made."""
+    data(desk("create_task", **TASK))
+    path = server.data_dir() / "patch_register.json"
+    file = json.loads(path.read_text())
+    file["tasks"][0].update(notes=["call Ravi", {"text": 7}, {"at": None}, None], cves=["CVE-2026-1111", 5])
+    path.write_text(json.dumps(file))
+    assert [n["text"] for n in data(desk("get_task", task_id="T-001"))["notes"]] == ["call Ravi", "7", "", "None"]
+    t = data(desk("update_task", task_id="T-001", status="done"))["updated"]
+    assert (t["status"], t["cves"]) == ("done", ["CVE-2026-1111"]) and data(desk("list_tasks"))["found"] == 1
+    assert not desk("show_patch_dashboard").is_error
 
 
 # ---- Permission ------------------------------------------------------------------------------

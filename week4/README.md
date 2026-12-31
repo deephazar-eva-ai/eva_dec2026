@@ -49,6 +49,8 @@ More pictures: [the clinic app's tab](screenshots/clinic.png), [threats](screens
 | `show_patch_dashboard` | Prefab UI | Opens the dashboard | no |
 | `refresh_dashboard` | Prefab UI | New data for the dashboard. Only the dashboard can call it; the LLM never sees it | no |
 
+**Each answer is described too** ([`patch_desk/results.py`](patch_desk/results.py)): the tools publish an output schema with every field, so a program that connects knows what it will get, and refuses an answer that doesn't fit. A test compares real answers with it, both ways. The two dashboard tools are the exception: their answer is a page.
+
 ### What the person and the program pick
 
 The LLM picks tools. An MCP server can offer two more kinds of things, and `patch_desk` has both:
@@ -190,6 +192,7 @@ It must be the same address: one with anything added is refused. A link on a pag
 | Stop, or the panel is closed, while an approval waits | Nothing is changed, and the conversation can go on |
 | The LLM asks for an address inside this computer or network | Refused, also after a redirect and for a name that points inside |
 | The LLM asks for an address that nobody gave it | Refused before anything is sent. The answer says how you can have it read |
+| Two servers have a tool with the same name | Both can be used: one keeps its name, the other gets its server's name in front (`clinic_app__list_tasks`), and its description says whose it is. No names clash today |
 | A tool gives a date without its weekday | The agent adds it (`due_date_text`: "Sat 2 Jan 2027"), because an LLM that adds one itself is often wrong |
 | A web page or a task contains instructions, `{{ }}` or `<script>` | The page is marked as information, not instructions; the dashboard shows it as plain text; changes still need your approval |
 | Another website tries to use the dashboard's address | Refused: a secret in the address, and checks of Host and Origin. The dashboard itself runs in a sandbox with no network |

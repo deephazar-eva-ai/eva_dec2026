@@ -254,7 +254,9 @@ class Register:
     def view(self, t: dict) -> dict:
         """A task with what depends on today: is it overdue, and how many days are left."""
         days = (date.fromisoformat(t["due_date"]) - self.now().date()).days
-        return {**t, "days_left": days, "overdue": t["status"] != "done" and days < 0}
+        # Only a file changed by hand has other things in these two lists. A client refuses an answer with those in it, also after a change was saved.
+        notes = [{"at": str(n.get("at") or ""), "text": str(n.get("text") or "")} if isinstance(n, dict) else {"at": "", "text": str(n)} for n in t["notes"]]
+        return {**t, "cves": [c for c in t["cves"] if isinstance(c, str)], "notes": notes, "days_left": days, "overdue": t["status"] != "done" and days < 0}
 
     def all(self) -> list[dict]:
         tasks = [self.view(t) for t in self._load()["tasks"]]
