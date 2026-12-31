@@ -16,6 +16,7 @@ let port = null;
 let busy = false;
 let queue = []; // the rest of an example's questions
 let examples = [];
+let prompts = []; // the MCP server's own questions
 let approval = null; // the card that waits for an answer
 let dashboardTab = null;
 const watch = { on: false, timer: null };
@@ -62,6 +63,7 @@ async function onMessage(msg) {
       $('host-problem').hidden = true;
       if (msg.problem) showProblem(escapeHtml(msg.problem) + ' See ~/.local/state/clinic-desk/host.log.');
       if (msg.examples) fillExamples(msg.examples);
+      fillPrompts(msg.prompts ?? []);
       if (!msg.key_from) {
         $('settings').hidden = false;
         $('key-hint').textContent = `No ${msg.provider_label} key yet: put it in week4/.env, or type it above. Keys found in .env: ${Object.entries(msg.keys_in_env).filter(([, v]) => v).map(([k]) => k).join(', ') || 'none'}.`;
@@ -84,6 +86,7 @@ async function onMessage(msg) {
       openDashboard(msg.url);
       break;
     case 'prefill':
+      closePromptForm();
       $('question').value = msg.text;
       $('question').focus();
       break;
@@ -350,7 +353,8 @@ function showProblem(html) {
 function ask(question) {
   busy = true;
   $('send').disabled = true;
-  $('examples').disabled = true;
+  $('examples').disabled = $('prompts').disabled = true;
+  closePromptForm();
   $('new-chat').disabled = true;
   $('stop').hidden = false;
   $('stop').disabled = false;
@@ -361,7 +365,7 @@ function ask(question) {
 function finish() {
   busy = false;
   $('send').disabled = false;
-  $('examples').disabled = false;
+  $('examples').disabled = $('prompts').disabled = false;
   $('new-chat').disabled = false;
   $('stop').hidden = true;
   closeApproval('');
@@ -399,6 +403,52 @@ $('examples').addEventListener('change', () => {
   $('example-hint').textContent = `${ex.title}: ${ex.shows}. ${before}`;
   queue = ex.questions.slice(1);
   ask(ex.questions[0]);
+});
+
+// ---- The server's prompts: the person picks one, fills in the gaps, reads it and presses Ask ----
+
+function fillPrompts(list) {
+  prompts = list;
+  closePromptForm();
+  $('prompt-box').hidden = !list.length;
+  const sel = $('prompts');
+  sel.length = 1;
+  for (const p of list) sel.append(new Option(p.title, p.name));
+}
+
+function closePromptForm() {
+  $('prompt-form').replaceChildren();
+  $('prompt-form').hidden = true;
+}
+
+$('prompts').addEventListener('change', () => {
+  const p = prompts.find((x) => x.name === $('prompts').value);
+  $('prompts').value = '';
+  closePromptForm();
+  if (!p || busy) return;
+  $('prompt-hint').textContent = `${p.title}: ${p.description}`;
+  if (!p.arguments.length) return send({ type: 'get_prompt', name: p.name, arguments: {} });
+  const form = $('prompt-form');
+  form.dataset.name = p.name;
+  for (const a of p.arguments) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.name = a.name;
+    input.required = a.required;
+    label.append(a.description, input);
+    form.append(label);
+  }
+  const button = document.createElement('button');
+  button.textContent = 'Fill in the question';
+  form.append(button);
+  form.hidden = false;
+  form.querySelector('input').focus();
+});
+
+$('prompt-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const filled = [...new FormData(e.target)].filter(([, v]) => v.trim());
+  send({ type: 'get_prompt', name: e.target.dataset.name, arguments: Object.fromEntries(filled) });
 });
 
 $('new-chat').addEventListener('click', () => {

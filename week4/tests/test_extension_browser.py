@@ -108,3 +108,29 @@ def test_decline_with_a_reason_then_read_only_then_stop(panel, fake_gemini):
     panel.click("Stop")
     panel.says("Stopped by you")
     assert panel.js("document.querySelector('.approval button') === null && document.querySelector('#stop').hidden")
+
+
+def pick(page, name):
+    page.js(f"(() => {{ const s = document.querySelector('#prompts'); s.value = '{name}'; s.dispatchEvent(new Event('change')); }})()")
+
+
+def test_a_prompt_of_the_server_is_picked_read_and_asked(panel, fake_gemini):
+    assert panel.js("[...document.querySelectorAll('#prompts option')].map(o => o.textContent).join('|')") == "Pick a question…|Weekly patch review|Plan an update|Explain a vulnerability"
+    panel.send("Emulation.setDeviceMetricsOverride", {"width": 340, "height": 800, "deviceScaleFactor": 1, "mobile": False})
+    assert panel.js("document.documentElement.scrollWidth <= document.documentElement.clientWidth")   # nothing sticks out of a narrow panel
+    pick(panel, "weekly_patch_review")
+    panel.wait("document.querySelector('#question').value.startsWith('Do this week')")
+    pick(panel, "explain_vulnerability")
+    panel.says("Which CVE id?")
+    panel.type("#prompt-form input", "the Fortinet one")
+    panel.click("Fill in the question")
+    panel.says("must look like CVE-2024-21762")
+    assert not panel.js("document.querySelector('#prompt-form').hidden")   # still there, to correct it
+    panel.type("#prompt-form input", "CVE-2024-21762")
+    panel.click("Fill in the question")
+    panel.wait("document.querySelector('#question').value.startsWith('Explain CVE-2024-21762')")
+    assert panel.js("document.querySelector('#prompt-form').hidden") and fake_gemini.requests == []
+    fake_gemini.text("It lets attackers in.")
+    panel.click("Ask")
+    panel.says("It lets attackers in.")
+    assert "Explain CVE-2024-21762" in json.dumps(fake_gemini.requests[0]["body"]["contents"])

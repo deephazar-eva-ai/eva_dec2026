@@ -41,6 +41,49 @@ def test_the_tools_are_the_ones_in_the_readme():
         assert len(t.description) > 40 and t.input_schema["type"] == "object"
 
 
+def test_the_rules_say_what_the_server_does(desk):
+    """The program loads this text at the start. It must not promise other dates than create_task gives."""
+    async def go():
+        async with Client(server.mcp) as c:
+            return [str(r.uri) for r in await c.list_resources()], (await c.read_resource("policy://patch-rules"))[0].text
+
+    uris, rules = asyncio.run(go())
+    assert "policy://patch-rules" in uris
+    for p in server.PRIORITIES:
+        t = data(desk("create_task", title=f"Update the {p} one", software=p, priority=p))["created"]
+        assert f"{p} {t['days_left']}" in rules
+
+
+def prompt(name, **args) -> str:
+    async def go():
+        async with Client(server.mcp) as c:
+            return (await c.get_prompt(name, args)).messages[0].content.text
+    return asyncio.run(go())
+
+
+def test_the_prompts_for_the_person():
+    async def go():
+        async with Client(server.mcp) as c:
+            return {p.name: p for p in await c.list_prompts()}
+
+    prompts = asyncio.run(go())
+    assert {n: [(a.name, a.required) for a in p.arguments or []] for n, p in prompts.items()} == {
+        "weekly_patch_review": [], "plan_update": [("software", True)], "explain_vulnerability": [("cve_id", True)]}
+    for p in prompts.values():
+        assert p.title and p.description and not any("JSON" in a.description for a in p.arguments or [])   # a person reads these
+    assert "Do not save or change anything" in prompt("weekly_patch_review")
+    assert "this software: FortiGate firewall." in prompt("plan_update", software=" FortiGate\nfirewall ")
+    assert "Explain CVE-2024-21762 " in prompt("explain_vulnerability", cve_id="cve-2024-21762")
+
+
+@pytest.mark.parametrize("name, args, says", [
+    ("explain_vulnerability", {"cve_id": "the Fortinet one"}, "must look like CVE-2024-21762"), ("explain_vulnerability", {"cve_id": "CVE-2024-21762 and more"}, "2 to 20 characters"),
+    ("plan_update", {"software": " "}, "2 to 80 characters"), ("plan_update", {"software": "x" * 81}, "2 to 80 characters"), ("plan_update", {}, "software")])
+def test_a_prompt_says_what_the_person_must_correct(name, args, says):
+    with pytest.raises(Exception, match=says):
+        prompt(name, **args)
+
+
 # ---- Permission ------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("tool, args", [("create_task", TASK), ("update_task", {"task_id": "T-001", "status": "done"}), ("delete_task", {"task_id": "T-001", "reason": "not needed"})])
@@ -70,6 +113,8 @@ def test_only_the_exact_scope_counts(desk, monkeypatch, scopes):
 
 @pytest.mark.parametrize("tool, args, says", [
     ("update_task", {"task_id": "T-999", "status": "done"}, "Call list_tasks"),
+    ("delete_task", {"task_id": "T-001"}, "reason: is required"),
+    ("delete_task", {"task_id": "T-001", "reason": "  "}, "at least 5 characters"),
     ("get_task", {"task_id": "the firewall one"}, "must look like T-001"),
     ("create_task", {"title": "x", "software": "Chrome"}, "at least 5 characters"),
     ("create_task", {"title": "Update Chrome", "software": "Chrome", "due_date": "2020-01-01"}, "in the past; today is"),

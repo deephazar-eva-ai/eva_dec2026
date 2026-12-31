@@ -25,6 +25,7 @@ class ClinicMcp(McpToolbox):
 
     label = "The clinic app"
     start_seconds = 10
+    offers_more = False   # only tools
 
     def __init__(self, url: str, token: str, *, timeout: float = 15):   # it is on this computer: slower than this means something is wrong
         super().__init__(timeout=timeout)

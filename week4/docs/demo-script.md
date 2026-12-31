@@ -21,6 +21,7 @@
 | 1:45 | On Threats, press **Create a task**. On Board, press **Start** | "The buttons call the same MCP tools and change the same file." |
 | 1:55 | Open the **Clinic** tab. Press **Create a task** on the firewall | "This comes from the clinic app's own MCP server, a second one: which device, which version, and who looks after it." |
 | 2:05 | Go back to the panel: the changes are listed there. Ask: "What did I just change?" | "The agent knows what I did on the page." |
+| 2:15 | Under **Pick a question…**, choose **Explain a vulnerability**, type `CVE-2024-21762`, press **Fill in the question**. Show the text; don't press Ask, and empty the box | "The server also offers questions. I pick these, not the model." |
 | 2:25 | Ask: "Mark task T-999 as done." | "**A failure.** The error tells the model what to do next: look at the list, and don't guess." |
 | 2:50 | Ask: "Delete task T-001, it was a mistake." Type a reason and press **Decline** | "The card shows the real title from the register. I say no, and nothing changes." |
 | 3:10 | Turn on **Read only**. Run example 2 | "Now the server itself refuses. No prompt can get around that." |

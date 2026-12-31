@@ -9,9 +9,9 @@ The clinic app has its own list, in `dataprotection-onprem`. Why each gap matter
 
 ## Gaps against the class notes
 
-- [ ] **Prompts (gap 1):** `patch_desk` offers templates, such as "Weekly patch review", and the side panel lists them for the user to pick. Done when a prompt added to the server appears in the panel without a change to the panel.
-- [ ] **Patch rules as a resource (gap 2):** the days to fix for each priority, at an address such as `policy://patch-rules`, which the agent loads at the start. Done when the resource and the due dates come from the same numbers in the code.
-- [ ] **Three tests (gap 3):** a search with ordinary words must find `fetch_advisory` and `list_tasks` through their descriptions, and `delete_task` must refuse a call without a reason. Done when each of the three breaks makes a test fail.
+- [x] **Prompts (gap 1):** `patch_desk` offers three questions, and the side panel lists them for the user to pick. A new one in the server needs no change to the panel.
+- [x] **Patch rules as a resource (gap 2):** `policy://patch-rules`, which the agent loads at the start. It and the due dates come from the same numbers in the code.
+- [x] **Three tests (gap 3):** a search with ordinary words finds `fetch_advisory` and `list_tasks` through their descriptions, and `delete_task` refuses a call without a reason. Each of the three breaks makes a test fail.
 
 ## Later
 

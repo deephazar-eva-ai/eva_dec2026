@@ -6,7 +6,7 @@ import pytest
 
 from clinic_agent.agent import run_agent
 from clinic_agent.mcp_tools import AgentTools, McpToolbox
-from clinic_agent.tool_search import DeferredTools, search
+from clinic_agent.tool_search import DeferredTools, _words, search
 from conftest import FakeEnv, ScriptedLLM, reply
 
 NEW = {"title": "Update Chrome on all PCs", "software": "Google Chrome"}
@@ -51,6 +51,15 @@ def catalogue(tmp_path_factory):
 ])
 def test_the_search_finds_the_right_tool(catalogue, query, tool):
     assert tool in search(catalogue, query)[:3], search(catalogue, query)
+
+
+@pytest.mark.parametrize("query, tool", [
+    ("which version fixes the problem", "fetch_advisory"), ("what does this web page say", "fetch_advisory"),
+    ("what work is still open in the patch register", "list_tasks"), ("what is saved, and what is overdue", "list_tasks")])
+def test_the_descriptions_alone_find_the_tool(catalogue, query, tool):
+    """No word of the tool's name is in the query, so a useless description would make the tool disappear."""
+    assert not set(_words(query)) & set(_words(tool.replace("_", " ")))
+    assert tool in search(catalogue, query), search(catalogue, query)
 
 
 def test_exact_names_come_first_and_every_one_of_them(catalogue):

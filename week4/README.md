@@ -30,6 +30,7 @@ More pictures: [the clinic app's tab](screenshots/clinic.png), [threats](screens
 | 3. Permission | **Both ways.** A read-only caller is refused by the server ([example 2](logs/example-2-read-only.md)). With write access, the agent asks you before every change ([example 3](logs/example-3-declined.md): declined) |
 | 3. Errors tell the model what to do next | [Example 4](logs/example-4-wrong-id.md) (a task that does not exist), [example 6](logs/example-6-unsafe-address.md) (an unsafe address) |
 | 3. Contract tests without an LLM | [`tests/test_contract.py`](tests/test_contract.py): permission, errors, all three kinds of tool. [Output of all tests](docs/test-output.txt) |
+| Class notes, part 1 | [Tools, a resource and prompts](#what-the-person-and-the-program-pick): each is picked by somebody else |
 | Class notes, part 9 | Tools are [loaded when needed](#tools-are-loaded-when-they-are-needed), and the agent uses [a second MCP server](#the-clinic-apps-mcp-tools), over HTTP with a token ([example 8](logs/example-8-clinic-app.md)) |
 | LLM logs | [`logs/`](logs/): Markdown to read, JSON with the exact history, and the raw requests and responses with the key removed |
 
@@ -47,6 +48,19 @@ More pictures: [the clinic app's tab](screenshots/clinic.png), [threats](screens
 | `delete_task` | local file | Deletes one task, if it has not changed since it was read; needs a reason, which stays in the history | **yes** |
 | `show_patch_dashboard` | Prefab UI | Opens the dashboard | no |
 | `refresh_dashboard` | Prefab UI | New data for the dashboard. Only the dashboard can call it; the LLM never sees it | no |
+
+### What the person and the program pick
+
+The LLM picks tools. An MCP server can offer two more kinds of things, and `patch_desk` has both:
+
+| Kind | Who picks it | Here |
+|---|---|---|
+| Prompt | **You**, under **Pick a question…** in the panel | `weekly_patch_review`, `plan_update` (which software?), `explain_vulnerability` (which CVE?) |
+| Resource | **The program**, at the start | `policy://patch-rules`: the days to fix for each priority, and how a priority is chosen. Every LLM call has it |
+
+The server fills in a prompt and the panel puts it into the question box. You read it, change it if you like, and press Ask. The panel knows none of these questions itself: a new one in the server appears there by itself. The patch rules are made from the numbers that `create_task` uses, so they can't disagree.
+
+<img src="screenshots/prompts.png" alt="A question from the server is filled in before it is asked" width="330">
 
 The clinic tools and calculators of week 3 are still there, so one question can use both ([example 7](logs/example-7-rule-6.md)). `save_report` was removed: the register does that job.
 
@@ -195,4 +209,4 @@ No test needs an LLM, a key or the internet. The browser tests need Chrome: they
 
 ## Where things are
 
-`patch_desk/` the MCP server · `clinic_agent/` the agent · `extension/` the Chrome side panel · `host/` the installer · `cli/` the command line and the test runner · `demo_clinic/` week 3's demo clinic (fictional data) · `tests/` · `logs/` · [`docs/demo-script.md`](docs/demo-script.md) what to show in the video · [`docs/class-notes-check.md`](docs/class-notes-check.md) what the class notes teach and what is still missing · [`docs/todo.md`](docs/todo.md) the to-do list
+`patch_desk/` the MCP server · `clinic_agent/` the agent · `extension/` the Chrome side panel · `host/` the installer · `cli/` the command line and the test runner · `demo_clinic/` week 3's demo clinic (fictional data) · `tests/` · `logs/` · [`docs/demo-script.md`](docs/demo-script.md) what to show in the video · [`docs/class-notes-check.md`](docs/class-notes-check.md) what the class notes teach, and what was missing · [`docs/todo.md`](docs/todo.md) the to-do list

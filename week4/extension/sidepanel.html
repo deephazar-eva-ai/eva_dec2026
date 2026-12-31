@@ -48,6 +48,14 @@
       <span id="watch-status" class="hint">Off. Each check reads the clinic's deadlines without calling the LLM; only a crossing asks the agent.</span>
     </section></details>
 
+    <section class="examples" id="prompt-box" hidden>
+      <select id="prompts" aria-label="Pick a question">
+        <option value="">Pick a question…</option>
+      </select>
+      <span id="prompt-hint" class="hint">From the patch desk. It is put into the question box; nothing is sent until you press Ask.</span>
+      <form id="prompt-form" hidden></form>
+    </section>
+
     <section class="examples">
       <select id="examples" aria-label="Run an example">
         <option value="">Run an example…</option>
