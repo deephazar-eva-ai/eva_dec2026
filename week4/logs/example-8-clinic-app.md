@@ -1,7 +1,7 @@
 # Log: example-8-clinic-app (The clinic app's own MCP server, then the register and the dashboard)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 16:56 IST  
+Run at: 2026-12-31 17:18 IST  
 MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-8-clinic-app.trace.jsonl](example-8-clinic-app.trace.jsonl)
 
@@ -15,7 +15,7 @@ What does our clinic have to do first? Take the most urgent device update from t
 
 ```json
 {
-  "query": "get_next_actions get_device_inventory search_exploited_vulnerabilities check_clinic_software create_task show_patch_dashboard"
+  "query": "get_next_actions get_device_inventory check_clinic_software search_exploited_vulnerabilities create_task show_patch_dashboard"
 }
 ```
 
@@ -258,7 +258,8 @@ What does our clinic have to do first? Take the most urgent device update from t
   "data": {
     "comes_first": "Send 1 incident report to CERT-In",
     "in_your_answer": "Name what comes_first as the first thing to do, even if the user also asked about something else.",
-    "checked_at": "2026-12-31T16:56:00+05:30",
+    "checked_at": "2026-12-31T17:18:00+05:30",
+    "checked_at_text": "Thu 31 Dec 2026, 17:18 IST",
     "total": 7,
     "counts": {
       "now": 3,
@@ -275,7 +276,8 @@ What does our clinic have to do first? Take the most urgent device update from t
           "Send the report form to CERT-In",
           "Write the time you sent it in the incident"
         ],
-        "due": "2026-12-31T18:26:00+05:30",
+        "due": "2026-12-31T18:48:00+05:30",
+        "due_text": "Thu 31 Dec 2026, 18:48 IST",
         "rule": "CERT-In directions, 2022",
         "page_in_the_clinic_app": "Incidents"
       },
@@ -347,7 +349,8 @@ What does our clinic have to do first? Take the most urgent device update from t
       "not_checked": 1,
       "none": 1
     },
-    "vulnerability_lists_of": "2026-12-31T13:56:00+05:30",
+    "vulnerability_lists_of": "2026-12-31T14:18:00+05:30",
+    "vulnerability_lists_of_text": "Thu 31 Dec 2026, 14:18 IST",
     "devices": [
       {
         "device": "FW-01",
@@ -360,7 +363,8 @@ What does our clinic have to do first? Take the most urgent device update from t
         "reached_from_internet": true,
         "status": "in_use",
         "what_to_do": "update now: a weakness in this version is used for ransomware, and the device holds patient data or is reached from the internet",
-        "last_confirmed": "2026-12-11T16:56:00+05:30",
+        "last_confirmed": "2026-12-11T17:18:00+05:30",
+        "last_confirmed_text": "Fri 11 Dec 2026, 17:18 IST",
         "must_be_confirmed_again": false,
         "software": [
           {
@@ -388,7 +392,8 @@ What does our clinic have to do first? Take the most urgent device update from t
         "reached_from_internet": false,
         "status": "in_use",
         "what_to_do": "find out the version: it is unknown or could not be compared",
-        "last_confirmed": "2026-12-11T16:56:00+05:30",
+        "last_confirmed": "2026-12-11T17:18:00+05:30",
+        "last_confirmed_text": "Fri 11 Dec 2026, 17:18 IST",
         "must_be_confirmed_again": false,
         "software": [
           {
@@ -413,7 +418,8 @@ What does our clinic have to do first? Take the most urgent device update from t
         "reached_from_internet": false,
         "status": "in_use",
         "what_to_do": "not checked",
-        "last_confirmed": "2026-12-11T16:56:00+05:30",
+        "last_confirmed": "2026-12-11T17:18:00+05:30",
+        "last_confirmed_text": "Fri 11 Dec 2026, 17:18 IST",
         "must_be_confirmed_again": false,
         "software": []
       }
@@ -446,6 +452,7 @@ What does our clinic have to do first? Take the most urgent device update from t
         "vendor": "Fortinet",
         "product": "FortiOS",
         "added": "2024-02-09",
+        "added_text": "Fri 9 Feb 2024",
         "ransomware": true,
         "what": "Fortinet FortiOS contains an out-of-bound write vulnerability that allows a remote unauthenticated attacker to execute code or commands via specially crafted HTTP requests.",
         "advisory": "https://fortiguard.fortinet.com/psirt/FG-IR-24-015"
@@ -453,7 +460,8 @@ What does our clinic have to do first? Take the most urgent device update from t
     ],
     "source": {
       "catalogue": "CISA Known Exploited Vulnerabilities",
-      "downloaded_at": "2026-12-31T11:26+00:00"
+      "downloaded_at": "2026-12-31T11:48+00:00",
+      "downloaded_at_text": "Thu 31 Dec 2026, 17:18 IST"
     }
   }
 }
@@ -500,6 +508,7 @@ What does our clinic have to do first? Take the most urgent device update from t
             "vendor": "Apple",
             "product": "iOS and iPadOS",
             "added": "2026-12-22",
+            "added_text": "Tue 22 Dec 2026",
             "ransomware": false,
             "what": "Apple iOS and iPadOS contain a SQL injection vulnerability in MobileBackup in which processing a maliciously crafted SQLite database during backup may lead to arbitrary code execution.",
             "advisory": "https://support.apple.com/en-us/150281"
@@ -509,6 +518,7 @@ What does our clinic have to do first? Take the most urgent device update from t
             "vendor": "Apple",
             "product": "Multiple Products",
             "added": "2026-12-16",
+            "added_text": "Wed 16 Dec 2026",
             "ransomware": false,
             "what": "Apple iOS, iPadOS, macOS, tvOS, and watchOS contain an out-of-bounds write vulnerability in the GPU Drivers component that may allow an application to disclose kernel memory.",
             "advisory": "https://support.apple.com/en-us/HT213345"
@@ -518,6 +528,7 @@ What does our clinic have to do first? Take the most urgent device update from t
             "vendor": "Apple",
             "product": "Multiple Products",
             "added": "2026-12-16",
+            "added_text": "Wed 16 Dec 2026",
             "ransomware": false,
             "what": "Apple iOS, iPadOS, watchOS, and tvOS contain a memory corruption vulnerability that could allow a malicious application to execute arbitrary code with kernel privileges. Apple identifies the affected component as …",
             "advisory": "https://support.apple.com/en-us/HT213258"
@@ -542,6 +553,7 @@ What does our clinic have to do first? Take the most urgent device update from t
             "vendor": "Microsoft",
             "product": "Windows",
             "added": "2026-12-16",
+            "added_text": "Wed 16 Dec 2026",
             "ransomware": false,
             "what": "Microsoft Windows contains an out-of-bounds read vulnerability in HTTP.sys that allows an unauthenticated remote attacker to disclose sensitive memory by sending crafted HTTP requests.",
             "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
@@ -551,6 +563,7 @@ What does our clinic have to do first? Take the most urgent device update from t
             "vendor": "Microsoft",
             "product": "Windows",
             "added": "2026-12-10",
+            "added_text": "Thu 10 Dec 2026",
             "ransomware": false,
             "what": "Microsoft Windows Internet Information Services (IIS) contains an improper resolution of path equivalence vulnerability that allows an unauthenticated attacker to execute code over a network. Successful exploitation …",
             "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
@@ -560,6 +573,7 @@ What does our clinic have to do first? Take the most urgent device update from t
             "vendor": "Microsoft",
             "product": "Windows",
             "added": "2026-10-13",
+            "added_text": "Tue 13 Oct 2026",
             "ransomware": false,
             "what": "Microsoft Windows Shell contains a command injection vulnerability that allows an unauthorized attacker to bypass a security feature over a network.",
             "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951"
@@ -583,6 +597,7 @@ What does our clinic have to do first? Take the most urgent device update from t
             "vendor": "Google",
             "product": "Chromium",
             "added": "2026-12-16",
+            "added_text": "Wed 16 Dec 2026",
             "ransomware": false,
             "what": "Google Chromium contains an out-of-bounds write vulnerability in the Compositing component that may allow a remote attacker who has compromised the GPU process to potentially perform a sandbox escape via specific UI …",
             "advisory": "https://chromereleases.googleblog.com/2024/04/stable-channel-update-for-desktop_10.html"
@@ -592,6 +607,7 @@ What does our clinic have to do first? Take the most urgent device update from t
             "vendor": "Google",
             "product": "Chromium",
             "added": "2026-11-10",
+            "added_text": "Tue 10 Nov 2026",
             "ransomware": false,
             "what": "Google Chromium contains a use-after-free vulnerability in the XML component that could allow a remote attacker to execute arbitrary code inside the sandbox via a specially crafted webpage. This vulnerability could …",
             "advisory": "https://chromereleases.googleblog.com/2026/11/stable-channel-update-for-desktop_018223192.html"
@@ -614,6 +630,7 @@ What does our clinic have to do first? Take the most urgent device update from t
             "vendor": "Meta Platforms",
             "product": "WhatsApp",
             "added": "2026-12-09",
+            "added_text": "Wed 9 Dec 2026",
             "ransomware": false,
             "what": "Meta Platforms WhatsApp contains an improper input validation that could have caused a target's device to reveal its IP information to an attacker if an attacker sent media from an attacker-controlled URL when a …",
             "advisory": "https://www.whatsapp.com/security/advisories/2026"
@@ -636,6 +653,7 @@ What does our clinic have to do first? Take the most urgent device update from t
             "vendor": "Microsoft",
             "product": "Office",
             "added": "2026-11-10",
+            "added_text": "Tue 10 Nov 2026",
             "ransomware": false,
             "what": "Microsoft Office Outlook contains a missing user interaction for potentially unsafe action vulnerability that allows an unauthorized attacker to perform spoofing over a network.",
             "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-124194"
@@ -658,6 +676,7 @@ What does our clinic have to do first? Take the most urgent device update from t
             "vendor": "Fortinet",
             "product": "Multiple Products",
             "added": "2026-10-16",
+            "added_text": "Fri 16 Oct 2026",
             "ransomware": false,
             "what": "FortiOS, FortiPAM, FortiProxy, and FortiSwitchManager contain a path traversal vulnerability that may allow an authenticated attacker with admin profile and at least read-write permissions to write or delete arbitrary …",
             "advisory": "https://fortiguard.fortinet.com/psirt/FG-IR-26-122"
@@ -677,7 +696,8 @@ What does our clinic have to do first? Take the most urgent device update from t
     ],
     "source": {
       "catalogue": "CISA Known Exploited Vulnerabilities",
-      "downloaded_at": "2026-12-31T11:26+00:00"
+      "downloaded_at": "2026-12-31T11:48+00:00",
+      "downloaded_at_text": "Thu 31 Dec 2026, 17:18 IST"
     }
   }
 }
@@ -689,16 +709,13 @@ What does our clinic have to do first? Take the most urgent device update from t
 
 ```json
 {
+  "title": "Update FortiOS on FW-01",
   "software": "Fortinet FortiGate (FortiOS)",
-  "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
   "cve_ids": [
     "CVE-2024-21762"
   ],
   "source_url": "https://fortiguard.fortinet.com/psirt/FG-IR-24-015",
-  "owner": "Ravi Kumar",
-  "priority": "critical",
-  "note": "Firewall FortiOS 7.0.13 needs update to 7.0.14 or later to fix CVE-2024-21762 (ransomware vulnerability).",
-  "due_date": "2027-01-02"
+  "owner": "Ravi Kumar"
 }
 ```
 
@@ -712,7 +729,7 @@ What does our clinic have to do first? Take the most urgent device update from t
   "data": {
     "created": {
       "id": "T-001",
-      "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
+      "title": "Update FortiOS on FW-01",
       "software": "Fortinet FortiGate (FortiOS)",
       "cves": [
         "CVE-2024-21762"
@@ -721,16 +738,14 @@ What does our clinic have to do first? Take the most urgent device update from t
       "status": "open",
       "owner": "Ravi Kumar",
       "due_date": "2027-01-02",
+      "due_date_text": "Sat 2 Jan 2027",
       "source_url": "https://fortiguard.fortinet.com/psirt/FG-IR-24-015",
-      "notes": [
-        {
-          "at": "2026-12-31T16:56:56+05:30",
-          "text": "Firewall FortiOS 7.0.13 needs update to 7.0.14 or later to fix CVE-2024-21762 (ransomware vulnerability)."
-        }
-      ],
+      "notes": [],
       "version": 1,
-      "created_at": "2026-12-31T16:56:56+05:30",
-      "updated_at": "2026-12-31T16:56:56+05:30",
+      "created_at": "2026-12-31T17:18:36+05:30",
+      "created_at_text": "Thu 31 Dec 2026, 17:18 IST",
+      "updated_at": "2026-12-31T17:18:36+05:30",
+      "updated_at_text": "Thu 31 Dec 2026, 17:18 IST",
       "days_left": 2,
       "overdue": false
     }
@@ -781,10 +796,8 @@ What does our clinic have to do first? Take the most urgent device update from t
 
 ### ✅ Final answer
 
-1. **Send 1 incident report to CERT-In** (Due: Wed 31 Dec 2026, 18:26 IST) — *Rule/Guideline:* CERT-In directions, 2022. *Why:* A cyber incident must be reported within 6 hours of noticing it.
-2. **Update Fortinet FortiGate (FortiOS) on FW-01** (Due: Fri 2 Jan 2027) — *Rule:* Rule 6. *Why:* Attackers use a weakness in version 7.0.13 (CVE-2024-21762: an out-of-bound write vulnerability allowing remote unauthenticated code execution) for ransomware, and the firewall is reached from the internet.
-3. **Make a backup: the last good one is 9 days old** (Overdue) — *Rule:* Rule 6. *Why:* If the computer fails today, nine days of records are gone.
+1. **Send 1 incident report to CERT-In** (due Thu 31 Dec 2026, 18:48 IST, under Incidents).
+2. **Update FortiOS on FW-01** (Fortinet FortiGate, version 7.0.13 to 7.0.14 or later, assigned to Ravi Kumar).
+   - **Weakness (CVE-2024-21762):** An out-of-bound write vulnerability in FortiOS that allows a remote unauthenticated attacker to execute code or commands via specially crafted HTTP requests. This is actively exploited by ransomware and affects internet-facing firewall devices.
 
-* **Weakness details (CVE-2024-21762):** FortiOS contains an out-of-bound write vulnerability that allows a remote unauthenticated attacker to execute code or commands via specially crafted HTTP requests.
-* **Task created:** Saved as task **T-001** for **Ravi Kumar** (assigned via the device inventory for **FW-01**), with a critical priority due on **2027-01-02**.
-* **Dashboard:** The **Clinic** tab of the dashboard has been opened.
+The task has been saved in the patch register, and the **Clinic** tab of the dashboard is now open.

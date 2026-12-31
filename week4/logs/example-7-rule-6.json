@@ -1,10 +1,11 @@
 {
   "title": "Log: example-7-rule-6 (Week 3 and week 4 tools together)",
   "model": "Gemini: gemini-2.5-flash",
-  "at": "2026-12-31 16:54 IST",
+  "at": "2026-12-31 17:18 IST",
   "server": "patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)",
   "tools_used": [
     "search_tools",
+    "get_next_actions",
     "get_security_checklist",
     "check_clinic_software",
     "dpdp_penalty_lookup",
@@ -14,22 +15,22 @@
     {
       "kind": "question",
       "text": "How far are we with the security safeguards of Rule 6, and which exploited vulnerabilities make that worse? Check our security checklist, our software, and the maximum penalty. Then show the dashboard on the threats tab.",
-      "at": "2026-12-31T16:54:26+05:30"
+      "at": "2026-12-31T17:16:25+05:30"
     },
     {
       "kind": "llm_call",
       "n": 1,
       "history_items": 1,
-      "at": "2026-12-31T16:54:26+05:30"
+      "at": "2026-12-31T17:16:25+05:30"
     },
     {
       "kind": "tool_call",
       "n": 1,
       "name": "search_tools",
       "args": {
-        "query": "get_security_checklist check_clinic_software search_exploited_vulnerabilities dpdp_penalty_lookup show_patch_dashboard"
+        "query": "get_security_checklist check_clinic_software search_exploited_vulnerabilities dpdp_penalty_lookup show_patch_dashboard get_next_actions"
       },
-      "at": "2026-12-31T16:54:29+05:30"
+      "at": "2026-12-31T17:16:26+05:30"
     },
     {
       "kind": "tool_result",
@@ -155,6 +156,27 @@
               }
             },
             {
+              "name": "get_next_actions",
+              "description": "Reads from the clinic app what the clinic should fix first: one ordered list from incident reports, privacy requests, devices, vendors, training, the security checklist and backups, each with why, how, and by when. The clinic app decides the order by fixed rules: keep it. Use it first for broad questions, such as what to do next, what is urgent or what is overdue. An empty list means only that these checks found nothing, not that the clinic is safe or compliant.",
+              "input_schema": {
+                "type": "object",
+                "required": [
+                  "level"
+                ],
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "now",
+                      "this_week",
+                      "all"
+                    ],
+                    "description": "now: only what is needed now. this_week: that and what is needed this week. all: that and what is needed this month."
+                  }
+                }
+              }
+            },
+            {
               "name": "get_security_checklist",
               "description": "Reads the clinic's Rule 6 security safeguards checklist from the clinic app: each control (two-step sign-in, device encryption, backups, paper records, staff phishing awareness, and so on), whether it is done, partly done, not done or not answered, and whether its review is overdue. Use it to explain a Rule 6 gap or to check the clinic's security.",
               "input_schema": {
@@ -173,26 +195,118 @@
           ]
         }
       },
-      "at": "2026-12-31T16:54:29+05:30"
+      "at": "2026-12-31T17:16:26+05:30"
     },
     {
       "kind": "llm_call",
       "n": 2,
       "history_items": 3,
-      "at": "2026-12-31T16:54:29+05:30"
+      "at": "2026-12-31T17:16:26+05:30"
     },
     {
       "kind": "tool_call",
       "n": 2,
-      "name": "get_security_checklist",
+      "name": "get_next_actions",
       "args": {
-        "only_open": false
+        "level": "now"
       },
-      "at": "2026-12-31T16:54:32+05:30"
+      "at": "2026-12-31T17:16:27+05:30"
     },
     {
       "kind": "tool_result",
       "n": 2,
+      "name": "get_next_actions",
+      "result": {
+        "ok": true,
+        "data": {
+          "comes_first": "Send 1 incident report to CERT-In",
+          "in_your_answer": "Name what comes_first as the first thing to do, even if the user also asked about something else.",
+          "checked_at": "2026-12-31T17:14:00+05:30",
+          "checked_at_text": "Thu 31 Dec 2026, 17:14 IST",
+          "total": 7,
+          "counts": {
+            "now": 3,
+            "this_week": 2,
+            "this_month": 2
+          },
+          "actions": [
+            {
+              "level": "now",
+              "what": "Send 1 incident report to CERT-In",
+              "why": "A cyber incident must be reported within 6 hours of noticing it.",
+              "steps": [
+                "Open the incident and check the facts",
+                "Send the report form to CERT-In",
+                "Write the time you sent it in the incident"
+              ],
+              "due": "2026-12-31T18:44:00+05:30",
+              "due_text": "Thu 31 Dec 2026, 18:44 IST",
+              "rule": "CERT-In directions, 2022",
+              "page_in_the_clinic_app": "Incidents"
+            },
+            {
+              "level": "now",
+              "what": "Update Fortinet FortiGate (FortiOS) on FW-01",
+              "why": "Attackers use a weakness in version 7.0.13 for ransomware, and the firewall is reached from the internet.",
+              "steps": [
+                "Make a copy of the firewall's settings",
+                "Install version 7.0.14 or later, outside opening hours",
+                "Write the new version in the inventory"
+              ],
+              "who": "Ravi Kumar",
+              "rule": "Rule 6",
+              "page_in_the_clinic_app": "Governance, Devices"
+            },
+            {
+              "level": "now",
+              "what": "Make a backup: the last good one is 9 days old",
+              "why": "If the computer fails today, nine days of records are gone.",
+              "steps": [
+                "Connect the backup disk",
+                "Press Back up now",
+                "Unplug the disk and keep it somewhere else"
+              ],
+              "overdue": true,
+              "rule": "Rule 6",
+              "page_in_the_clinic_app": "Governance, Backups"
+            }
+          ],
+          "notes": [
+            "Which incidents and privacy requests these are is never shared with an AI program. The clinic app shows it.",
+            "Less urgent actions were left out: counts has how many. Ask for level all to see them."
+          ],
+          "could_not_be_checked": [],
+          "checked": [
+            "Incidents",
+            "Privacy requests",
+            "Devices",
+            "Vendors",
+            "Training",
+            "Security checklist",
+            "Backups"
+          ]
+        }
+      },
+      "at": "2026-12-31T17:16:27+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 3,
+      "history_items": 5,
+      "at": "2026-12-31T17:16:27+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 3,
+      "name": "get_security_checklist",
+      "args": {
+        "only_open": false
+      },
+      "at": "2026-12-31T17:16:28+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 3,
       "name": "get_security_checklist",
       "result": {
         "ok": true,
@@ -212,6 +326,7 @@
               "label": "Two-step sign-in on clinic email, cloud storage and WhatsApp Business",
               "status": "done",
               "next_review": "2027-05-20",
+              "next_review_text": "Thu 20 May 2027",
               "review_overdue": false
             },
             {
@@ -219,6 +334,7 @@
               "label": "Everyone has their own login everywhere; passwords kept in a password manager",
               "status": "partial",
               "next_review": "2027-05-20",
+              "next_review_text": "Thu 20 May 2027",
               "review_overdue": false
             },
             {
@@ -226,6 +342,7 @@
               "label": "Automatic updates for computers, phones and browsers",
               "status": "done",
               "next_review": "2026-12-11",
+              "next_review_text": "Fri 11 Dec 2026",
               "review_overdue": true
             },
             {
@@ -233,6 +350,7 @@
               "label": "Licensed antivirus on every computer",
               "status": "done",
               "next_review": "2027-05-20",
+              "next_review_text": "Thu 20 May 2027",
               "review_overdue": false
             },
             {
@@ -240,6 +358,7 @@
               "label": "Laptops encrypted; phones locked with a PIN",
               "status": "not_done",
               "next_review": "2027-05-20",
+              "next_review_text": "Thu 20 May 2027",
               "review_overdue": false
             },
             {
@@ -254,6 +373,7 @@
               "label": "No pen drives for patient files (secure links instead)",
               "status": "done",
               "next_review": "2027-05-20",
+              "next_review_text": "Thu 20 May 2027",
               "review_overdue": false
             },
             {
@@ -268,6 +388,7 @@
               "label": "Paper records in locked cabinets; shredding for disposal",
               "status": "done",
               "next_review": "2027-05-20",
+              "next_review_text": "Thu 20 May 2027",
               "review_overdue": false
             },
             {
@@ -275,6 +396,7 @@
               "label": "Visitor register; patients don’t see screens or files of others",
               "status": "not_applicable",
               "next_review": "2027-05-20",
+              "next_review_text": "Thu 20 May 2027",
               "review_overdue": false
             },
             {
@@ -282,6 +404,7 @@
               "label": "Clean desk and screen lock when away",
               "status": "done",
               "next_review": "2027-05-20",
+              "next_review_text": "Thu 20 May 2027",
               "review_overdue": false
             },
             {
@@ -294,24 +417,26 @@
           ]
         }
       },
-      "at": "2026-12-31T16:54:32+05:30"
+      "at": "2026-12-31T17:16:28+05:30"
     },
     {
       "kind": "llm_call",
-      "n": 3,
-      "history_items": 5,
-      "at": "2026-12-31T16:54:32+05:30"
+      "n": 4,
+      "history_items": 7,
+      "at": "2026-12-31T17:16:28+05:30"
     },
     {
       "kind": "tool_call",
-      "n": 3,
+      "n": 4,
       "name": "check_clinic_software",
-      "args": {},
-      "at": "2026-12-31T16:54:34+05:30"
+      "args": {
+        "days": 90
+      },
+      "at": "2026-12-31T17:18:03+05:30"
     },
     {
       "kind": "tool_result",
-      "n": 3,
+      "n": 4,
       "name": "check_clinic_software",
       "result": {
         "ok": true,
@@ -336,30 +461,33 @@
                   "vendor": "Apple",
                   "product": "iOS and iPadOS",
                   "added": "2026-12-22",
+                  "added_text": "Tue 22 Dec 2026",
                   "ransomware": false,
                   "what": "Apple iOS and iPadOS contain a SQL injection vulnerability in MobileBackup in which processing a maliciously crafted SQLite database during backup may lead to arbitrary code execution.",
                   "advisory": "https://support.apple.com/en-us/150281",
-                  "already_in_register": "T-002"
+                  "already_in_register": "T-001"
                 },
                 {
                   "cve": "CVE-2022-32793",
                   "vendor": "Apple",
                   "product": "Multiple Products",
                   "added": "2026-12-16",
+                  "added_text": "Wed 16 Dec 2026",
                   "ransomware": false,
                   "what": "Apple iOS, iPadOS, macOS, tvOS, and watchOS contain an out-of-bounds write vulnerability in the GPU Drivers component that may allow an application to disclose kernel memory.",
                   "advisory": "https://support.apple.com/en-us/HT213345",
-                  "already_in_register": "T-002"
+                  "already_in_register": "T-001"
                 },
                 {
                   "cve": "CVE-2022-26771",
                   "vendor": "Apple",
                   "product": "Multiple Products",
                   "added": "2026-12-16",
+                  "added_text": "Wed 16 Dec 2026",
                   "ransomware": false,
                   "what": "Apple iOS, iPadOS, watchOS, and tvOS contain a memory corruption vulnerability that could allow a malicious application to execute arbitrary code with kernel privileges. Apple identifies the affected component as …",
                   "advisory": "https://support.apple.com/en-us/HT213258",
-                  "already_in_register": "T-002"
+                  "already_in_register": "T-001"
                 }
               ]
             },
@@ -369,39 +497,41 @@
               "suggested_owner": "",
               "count": 3,
               "ransomware": 0,
-              "not_in_register": 3,
-              "cve_ids_without_a_task": [
-                "CVE-2026-145705",
-                "CVE-2026-105519",
-                "CVE-2026-96951"
-              ],
+              "not_in_register": 0,
+              "cve_ids_without_a_task": [],
               "newest": [
                 {
                   "cve": "CVE-2026-145705",
                   "vendor": "Microsoft",
                   "product": "Windows",
                   "added": "2026-12-16",
+                  "added_text": "Wed 16 Dec 2026",
                   "ransomware": false,
                   "what": "Microsoft Windows contains an out-of-bounds read vulnerability in HTTP.sys that allows an unauthenticated remote attacker to disclose sensitive memory by sending crafted HTTP requests.",
-                  "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
+                  "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705",
+                  "already_in_register": "T-002"
                 },
                 {
                   "cve": "CVE-2026-105519",
                   "vendor": "Microsoft",
                   "product": "Windows",
                   "added": "2026-12-10",
+                  "added_text": "Thu 10 Dec 2026",
                   "ransomware": false,
                   "what": "Microsoft Windows Internet Information Services (IIS) contains an improper resolution of path equivalence vulnerability that allows an unauthenticated attacker to execute code over a network. Successful exploitation …",
-                  "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
+                  "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
+                  "already_in_register": "T-002"
                 },
                 {
                   "cve": "CVE-2026-96951",
                   "vendor": "Microsoft",
                   "product": "Windows",
                   "added": "2026-10-13",
+                  "added_text": "Tue 13 Oct 2026",
                   "ransomware": false,
                   "what": "Microsoft Windows Shell contains a command injection vulnerability that allows an unauthorized attacker to bypass a security feature over a network.",
-                  "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951"
+                  "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951",
+                  "already_in_register": "T-002"
                 }
               ]
             },
@@ -422,6 +552,7 @@
                   "vendor": "Google",
                   "product": "Chromium",
                   "added": "2026-12-16",
+                  "added_text": "Wed 16 Dec 2026",
                   "ransomware": false,
                   "what": "Google Chromium contains an out-of-bounds write vulnerability in the Compositing component that may allow a remote attacker who has compromised the GPU process to potentially perform a sandbox escape via specific UI …",
                   "advisory": "https://chromereleases.googleblog.com/2024/04/stable-channel-update-for-desktop_10.html"
@@ -431,6 +562,7 @@
                   "vendor": "Google",
                   "product": "Chromium",
                   "added": "2026-11-10",
+                  "added_text": "Tue 10 Nov 2026",
                   "ransomware": false,
                   "what": "Google Chromium contains a use-after-free vulnerability in the XML component that could allow a remote attacker to execute arbitrary code inside the sandbox via a specially crafted webpage. This vulnerability could …",
                   "advisory": "https://chromereleases.googleblog.com/2026/11/stable-channel-update-for-desktop_018223192.html"
@@ -453,6 +585,7 @@
                   "vendor": "Meta Platforms",
                   "product": "WhatsApp",
                   "added": "2026-12-09",
+                  "added_text": "Wed 9 Dec 2026",
                   "ransomware": false,
                   "what": "Meta Platforms WhatsApp contains an improper input validation that could have caused a target's device to reveal its IP information to an attacker if an attacker sent media from an attacker-controlled URL when a …",
                   "advisory": "https://www.whatsapp.com/security/advisories/2026"
@@ -475,6 +608,7 @@
                   "vendor": "Microsoft",
                   "product": "Office",
                   "added": "2026-11-10",
+                  "added_text": "Tue 10 Nov 2026",
                   "ransomware": false,
                   "what": "Microsoft Office Outlook contains a missing user interaction for potentially unsafe action vulnerability that allows an unauthorized attacker to perform spoofing over a network.",
                   "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-124194"
@@ -497,6 +631,7 @@
                   "vendor": "Fortinet",
                   "product": "Multiple Products",
                   "added": "2026-10-16",
+                  "added_text": "Fri 16 Oct 2026",
                   "ransomware": false,
                   "what": "FortiOS, FortiPAM, FortiProxy, and FortiSwitchManager contain a path traversal vulnerability that may allow an authenticated attacker with admin profile and at least read-write permissions to write or delete arbitrary …",
                   "advisory": "https://fortiguard.fortinet.com/psirt/FG-IR-26-122"
@@ -516,30 +651,31 @@
           ],
           "source": {
             "catalogue": "CISA Known Exploited Vulnerabilities",
-            "downloaded_at": "2026-12-31T11:21+00:00"
+            "downloaded_at": "2026-12-31T11:44+00:00",
+            "downloaded_at_text": "Thu 31 Dec 2026, 17:14 IST"
           }
         }
       },
-      "at": "2026-12-31T16:54:34+05:30"
+      "at": "2026-12-31T17:18:03+05:30"
     },
     {
       "kind": "llm_call",
-      "n": 4,
-      "history_items": 7,
-      "at": "2026-12-31T16:54:34+05:30"
+      "n": 5,
+      "history_items": 9,
+      "at": "2026-12-31T17:18:03+05:30"
     },
     {
       "kind": "tool_call",
-      "n": 4,
+      "n": 5,
       "name": "dpdp_penalty_lookup",
       "args": {
         "obligation": "security_safeguards"
       },
-      "at": "2026-12-31T16:54:35+05:30"
+      "at": "2026-12-31T17:18:06+05:30"
     },
     {
       "kind": "tool_result",
-      "n": 4,
+      "n": 5,
       "name": "dpdp_penalty_lookup",
       "result": {
         "ok": true,
@@ -554,32 +690,32 @@
           "source": "Digital Personal Data Protection Act, 2023, the Schedule (section 33)."
         }
       },
-      "at": "2026-12-31T16:54:35+05:30"
+      "at": "2026-12-31T17:18:06+05:30"
     },
     {
       "kind": "llm_call",
-      "n": 5,
-      "history_items": 9,
-      "at": "2026-12-31T16:54:35+05:30"
+      "n": 6,
+      "history_items": 11,
+      "at": "2026-12-31T17:18:06+05:30"
     },
     {
       "kind": "tool_call",
-      "n": 5,
+      "n": 6,
       "name": "show_patch_dashboard",
       "args": {
-        "tab": "threats",
-        "title": "Clinic patch desk"
+        "title": "Clinic patch desk",
+        "tab": "threats"
       },
-      "at": "2026-12-31T16:54:36+05:30"
+      "at": "2026-12-31T17:18:10+05:30"
     },
     {
       "kind": "ui",
       "text": "The dashboard was shown to the user.",
-      "at": "2026-12-31T16:54:36+05:30"
+      "at": "2026-12-31T17:18:10+05:30"
     },
     {
       "kind": "tool_result",
-      "n": 5,
+      "n": 6,
       "name": "show_patch_dashboard",
       "result": {
         "ok": true,
@@ -588,10 +724,9 @@
           "tasks": 2,
           "not_done": 2,
           "overdue": 0,
-          "critical": 1,
-          "vulnerabilities_without_a_task": 8,
+          "critical": 0,
+          "vulnerabilities_without_a_task": 5,
           "in_these_products": [
-            "Microsoft Windows",
             "Google Chrome",
             "WhatsApp Business",
             "Microsoft Office",
@@ -601,38 +736,38 @@
           "note": "The user can see the dashboard now. Do not repeat all of it: mention the most important point."
         }
       },
-      "at": "2026-12-31T16:54:36+05:30"
+      "at": "2026-12-31T17:18:10+05:30"
     },
     {
       "kind": "llm_call",
-      "n": 6,
-      "history_items": 11,
-      "at": "2026-12-31T16:54:36+05:30"
+      "n": 7,
+      "history_items": 13,
+      "at": "2026-12-31T17:18:10+05:30"
     },
     {
       "kind": "answer",
-      "n": 6,
-      "text": "### Rule 6 Safeguards & Security Gaps\n* **Done (6):** Two-step sign-in, automatic updates, antivirus, no pen drives, paper records, clean desk.\n* **Partial (1):** Unique logins and password manager use (`unique_logins`).\n* **Not Done / Open (2):** Device encryption (`device_encryption`) and remote wipe (`remote_wipe` is unanswered).\n* **Other (3):** Offline backup and staff phishing training are unanswered; visitor register is not applicable.\n* **Review Overdue:** Automatic updates review was due by `Thu 11 Dec 2026`.\n\n### Exploited Vulnerabilities (CISA KEV)\nSix software categories have vulnerabilities that attackers are actively exploiting:\n* **Microsoft Windows:** CVE-2026-145705, CVE-2026-105519, CVE-2026-96951\n* **Google Chrome:** CVE-2024-3157, CVE-2026-125350\n* **WhatsApp Business:** CVE-2026-23871\n* **Microsoft Office:** CVE-2026-124194\n* **FortiGate firewall:** CVE-2025-61624\n* **Apple iPhones/iPads:** CVE-2026-145459, CVE-2022-32793, CVE-2022-26771 (already in register under `T-002`)\n\n### Maximum Penalty\n* **Rule 6 / Section 8(5):** Failure to take reasonable security safeguards carries a maximum penalty of **up to ₹250 crore**.\n\n*The patch dashboard is now open on the threats tab.*",
+      "n": 7,
+      "text": "Here is the clinic's security safeguards status under Rule 6:\n\n1. **Next action first**: Send 1 incident report to CERT-In (due Thu 31 Dec 2026, 18:44 IST).\n2. **Rule 6 checklist status**: 6 controls done (two-step sign-in, antivirus, no pen drives, paper records, clean desk, automatic updates), 1 partial (unique logins), 1 not done (device encryption), 3 not answered (remote wipe, offline backup, phishing training), and 1 not applicable. One review (automatic updates) is overdue.\n3. **Exploited vulnerabilities making it worse**: 6 software products have vulnerabilities in CISA's catalogue (Google Chrome, WhatsApp Business, Microsoft Office, FortiGate firewall, iPhones/iPads, and Microsoft Windows), with 5 specific CVE IDs not yet in the patch register. Notably, FW-01 requires an urgent firewall update (FortiOS version 7.0.14 or later) as attackers use a weakness in version 7.0.13 for ransomware.\n4. **Maximum penalty**: Up to ₹250 crore under Section 8(5) and the Schedule (Item 1) of the DPDP Act for failing to take reasonable security safeguards.\n\nThe patch dashboard is now open on the **threats** tab.",
       "usage": {
-        "promptTokenCount": 5824,
-        "candidatesTokenCount": 407,
-        "totalTokenCount": 6231,
-        "cachedContentTokenCount": 3650,
+        "promptTokenCount": 7056,
+        "candidatesTokenCount": 294,
+        "totalTokenCount": 7350,
+        "cachedContentTokenCount": 4884,
         "promptTokensDetails": [
           {
             "modality": "TEXT",
-            "tokenCount": 5824
+            "tokenCount": 7056
           }
         ],
         "cacheTokensDetails": [
           {
             "modality": "TEXT",
-            "tokenCount": 3650
+            "tokenCount": 4884
           }
         ],
         "serviceTier": "standard"
       },
-      "at": "2026-12-31T16:54:38+05:30"
+      "at": "2026-12-31T17:18:14+05:30"
     }
   ],
   "contents": [
@@ -650,11 +785,11 @@
           "functionCall": {
             "name": "search_tools",
             "args": {
-              "query": "get_security_checklist check_clinic_software search_exploited_vulnerabilities dpdp_penalty_lookup show_patch_dashboard"
+              "query": "get_security_checklist check_clinic_software search_exploited_vulnerabilities dpdp_penalty_lookup show_patch_dashboard get_next_actions"
             },
-            "id": "call_5594406864967178897"
+            "id": "call_5837071740938186370"
           },
-          "thoughtSignature": "EqMBCqABAVjVB3uEUdf/f28D3YrBV6R6dvjKfb8f+VYDf7zIJl6aPOeK8Or+Z0dqnAugwrIvOr9Y+/En5MJzBPcZk43SmDoap2wntcaNfZ67/P4aU9KgnZPO+FOy9qG3KtEO8yZRDw4fqlU/19bDhodPwhtGZ2I6lorvyEUhSYXR04h/XpUOjfYUv3TmuHvsn5Wz4/eEYPhr4wQfmqbLU4cPWT6fmQ=="
+          "thoughtSignature": "EqMBCqABAVjVB3vaPDekv2htlC6QBi8jvMyTdqA0Bxmbvv9YX62YUdRuPI27iiqk5heYq1kM6zVvhTPf613f06sgd9H640qQlFhawKJI+QClWGEB1+ZaKz8Sbp2a020+osdOiETLFN4iPyXCytIGRO8FDkt59MDnru/FmXZ+gNWrDGibcunQ4KidWkbFIH9tTmrkKgL8dGsF/TfLKZ7NTHdILIs8lw=="
         }
       ],
       "role": "model"
@@ -664,7 +799,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_5594406864967178897",
+            "id": "call_5837071740938186370",
             "name": "search_tools",
             "response": {
               "ok": true,
@@ -786,6 +921,27 @@
                     }
                   },
                   {
+                    "name": "get_next_actions",
+                    "description": "Reads from the clinic app what the clinic should fix first: one ordered list from incident reports, privacy requests, devices, vendors, training, the security checklist and backups, each with why, how, and by when. The clinic app decides the order by fixed rules: keep it. Use it first for broad questions, such as what to do next, what is urgent or what is overdue. An empty list means only that these checks found nothing, not that the clinic is safe or compliant.",
+                    "input_schema": {
+                      "type": "object",
+                      "required": [
+                        "level"
+                      ],
+                      "properties": {
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "now",
+                            "this_week",
+                            "all"
+                          ],
+                          "description": "now: only what is needed now. this_week: that and what is needed this week. all: that and what is needed this month."
+                        }
+                      }
+                    }
+                  },
+                  {
                     "name": "get_security_checklist",
                     "description": "Reads the clinic's Rule 6 security safeguards checklist from the clinic app: each control (two-step sign-in, device encryption, backups, paper records, staff phishing awareness, and so on), whether it is done, partly done, not done or not answered, and whether its review is overdue. Use it to explain a Rule 6 gap or to check the clinic's security.",
                     "input_schema": {
@@ -815,13 +971,13 @@
             "name": "call_tool",
             "args": {
               "arguments": {
-                "only_open": false
+                "level": "now"
               },
-              "name": "get_security_checklist"
+              "name": "get_next_actions"
             },
-            "id": "call_6683974627243362225"
+            "id": "call_12116913302918409569"
           },
-          "thoughtSignature": "EqMBCqABAVjVB3uL5WWy/OTbsUg9Q7gNA0cRAdnN5UF9OEW4CnNVfnRCOJyuAoUe5qeTvQ/ZlFRNFNFYoyn+tX/pCcMPxV6XEA+KYlV8SAyOPGIoITamMSJuEzL7ik/LLDSZ41brh7pNyrabC09x5VL9KgZpwVOiY2eZPGbrbCqR929Squy3ImhbMN0vkMi/RiBfYuroZ7XKuSdScPLKhnSqpkW6XQ=="
+          "thoughtSignature": "EqMBCqABAVjVB3tjvPzuUZMamUWt9nSyFfRKiOUkOxtsjlyUhioZUXAlsoM6+mLxlJw36JATyTfSAsolSrZ3Z7i7n29X5oobm/xS8d0lpSYPYpxGuUI12cq2SFapQc8mpK2YTD3phv5Q7QsDMWULjFkdI4tRE5sjQaBiV3WOqrXJ5iKQ4rXHPz9sEr6gG5my9gIEzCShVRDqHu+SoUNkSt4Q6Cn/Xg=="
         }
       ],
       "role": "model"
@@ -831,7 +987,107 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_6683974627243362225",
+            "id": "call_12116913302918409569",
+            "name": "call_tool",
+            "response": {
+              "ok": true,
+              "data": {
+                "comes_first": "Send 1 incident report to CERT-In",
+                "in_your_answer": "Name what comes_first as the first thing to do, even if the user also asked about something else.",
+                "checked_at": "2026-12-31T17:14:00+05:30",
+                "checked_at_text": "Thu 31 Dec 2026, 17:14 IST",
+                "total": 7,
+                "counts": {
+                  "now": 3,
+                  "this_week": 2,
+                  "this_month": 2
+                },
+                "actions": [
+                  {
+                    "level": "now",
+                    "what": "Send 1 incident report to CERT-In",
+                    "why": "A cyber incident must be reported within 6 hours of noticing it.",
+                    "steps": [
+                      "Open the incident and check the facts",
+                      "Send the report form to CERT-In",
+                      "Write the time you sent it in the incident"
+                    ],
+                    "due": "2026-12-31T18:44:00+05:30",
+                    "due_text": "Thu 31 Dec 2026, 18:44 IST",
+                    "rule": "CERT-In directions, 2022",
+                    "page_in_the_clinic_app": "Incidents"
+                  },
+                  {
+                    "level": "now",
+                    "what": "Update Fortinet FortiGate (FortiOS) on FW-01",
+                    "why": "Attackers use a weakness in version 7.0.13 for ransomware, and the firewall is reached from the internet.",
+                    "steps": [
+                      "Make a copy of the firewall's settings",
+                      "Install version 7.0.14 or later, outside opening hours",
+                      "Write the new version in the inventory"
+                    ],
+                    "who": "Ravi Kumar",
+                    "rule": "Rule 6",
+                    "page_in_the_clinic_app": "Governance, Devices"
+                  },
+                  {
+                    "level": "now",
+                    "what": "Make a backup: the last good one is 9 days old",
+                    "why": "If the computer fails today, nine days of records are gone.",
+                    "steps": [
+                      "Connect the backup disk",
+                      "Press Back up now",
+                      "Unplug the disk and keep it somewhere else"
+                    ],
+                    "overdue": true,
+                    "rule": "Rule 6",
+                    "page_in_the_clinic_app": "Governance, Backups"
+                  }
+                ],
+                "notes": [
+                  "Which incidents and privacy requests these are is never shared with an AI program. The clinic app shows it.",
+                  "Less urgent actions were left out: counts has how many. Ask for level all to see them."
+                ],
+                "could_not_be_checked": [],
+                "checked": [
+                  "Incidents",
+                  "Privacy requests",
+                  "Devices",
+                  "Vendors",
+                  "Training",
+                  "Security checklist",
+                  "Backups"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "functionCall": {
+            "name": "call_tool",
+            "args": {
+              "arguments": {
+                "only_open": false
+              },
+              "name": "get_security_checklist"
+            },
+            "id": "call_7141558226110183045"
+          },
+          "thoughtSignature": "EqMBCqABAVjVB3sXXAdgfyfuMOi1HfRJ/5ay6aEd4j7gWYgsaQQlXPhV7zIBBlcEd+fpnqQp5af30hQjirIA/McwpQ7rRbdr8416THxarm+fOAPAsbN7P2WX+3/T0wGpbSZld+ZK0J5iH1LxxKoYZiK/WpeHK8aTsuZZw4b9ePGJmaF8KYmfwzr4xsp9kbYpcZ/vA+xGADO30x+CUuPfFhEBniePAQ=="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_7141558226110183045",
             "name": "call_tool",
             "response": {
               "ok": true,
@@ -851,6 +1107,7 @@
                     "label": "Two-step sign-in on clinic email, cloud storage and WhatsApp Business",
                     "status": "done",
                     "next_review": "2027-05-20",
+                    "next_review_text": "Thu 20 May 2027",
                     "review_overdue": false
                   },
                   {
@@ -858,6 +1115,7 @@
                     "label": "Everyone has their own login everywhere; passwords kept in a password manager",
                     "status": "partial",
                     "next_review": "2027-05-20",
+                    "next_review_text": "Thu 20 May 2027",
                     "review_overdue": false
                   },
                   {
@@ -865,6 +1123,7 @@
                     "label": "Automatic updates for computers, phones and browsers",
                     "status": "done",
                     "next_review": "2026-12-11",
+                    "next_review_text": "Fri 11 Dec 2026",
                     "review_overdue": true
                   },
                   {
@@ -872,6 +1131,7 @@
                     "label": "Licensed antivirus on every computer",
                     "status": "done",
                     "next_review": "2027-05-20",
+                    "next_review_text": "Thu 20 May 2027",
                     "review_overdue": false
                   },
                   {
@@ -879,6 +1139,7 @@
                     "label": "Laptops encrypted; phones locked with a PIN",
                     "status": "not_done",
                     "next_review": "2027-05-20",
+                    "next_review_text": "Thu 20 May 2027",
                     "review_overdue": false
                   },
                   {
@@ -893,6 +1154,7 @@
                     "label": "No pen drives for patient files (secure links instead)",
                     "status": "done",
                     "next_review": "2027-05-20",
+                    "next_review_text": "Thu 20 May 2027",
                     "review_overdue": false
                   },
                   {
@@ -907,6 +1169,7 @@
                     "label": "Paper records in locked cabinets; shredding for disposal",
                     "status": "done",
                     "next_review": "2027-05-20",
+                    "next_review_text": "Thu 20 May 2027",
                     "review_overdue": false
                   },
                   {
@@ -914,6 +1177,7 @@
                     "label": "Visitor register; patients don’t see screens or files of others",
                     "status": "not_applicable",
                     "next_review": "2027-05-20",
+                    "next_review_text": "Thu 20 May 2027",
                     "review_overdue": false
                   },
                   {
@@ -921,6 +1185,7 @@
                     "label": "Clean desk and screen lock when away",
                     "status": "done",
                     "next_review": "2027-05-20",
+                    "next_review_text": "Thu 20 May 2027",
                     "review_overdue": false
                   },
                   {
@@ -944,11 +1209,13 @@
             "name": "call_tool",
             "args": {
               "name": "check_clinic_software",
-              "arguments": {}
+              "arguments": {
+                "days": 90
+              }
             },
-            "id": "call_14690286807172801075"
+            "id": "call_12369769723517849043"
           },
-          "thoughtSignature": "EqMBCqABAVjVB3uQBaupzYURLqgSlmlQmCYYYdBYF+mqEv2jCTIOXBWGArib3KULJIDDx64+B1XgC5PwdFBEZ5A9b7Qx48wtegBGwQR/VbMH257OmOkxzrVFZs1LKsnhUvTrefiOMt/wRSrU9fCzDTMsmXF16Pl+4zI5NFmZ3JvZshgWmgYqV504oiNGKJmysFXtgi+Rc48vwIJoxrex1wNBzSrfoQ=="
+          "thoughtSignature": "EqMBCqABAVjVB3sGjhqnqkjlNug9+pPpLKjvaYWexLroAbnMIZg7iM7uT5C8+50whNl4ocY+EEpRoWfW6kvtrGgVXQQkwM7EFMqQw3KfKPJW8VLYr+Ucwx6v9Z54j/Jj1EM2QQTNP7AfhiedZOnvQLJ2dXdreQ3vjiUFWBKpYbuj3kpneX07thhqaWXiuBtowAoXmwsrLamaRTLH1FtNI0XJQpD1hA=="
         }
       ],
       "role": "model"
@@ -958,7 +1225,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_14690286807172801075",
+            "id": "call_12369769723517849043",
             "name": "call_tool",
             "response": {
               "ok": true,
@@ -983,30 +1250,33 @@
                         "vendor": "Apple",
                         "product": "iOS and iPadOS",
                         "added": "2026-12-22",
+                        "added_text": "Tue 22 Dec 2026",
                         "ransomware": false,
                         "what": "Apple iOS and iPadOS contain a SQL injection vulnerability in MobileBackup in which processing a maliciously crafted SQLite database during backup may lead to arbitrary code execution.",
                         "advisory": "https://support.apple.com/en-us/150281",
-                        "already_in_register": "T-002"
+                        "already_in_register": "T-001"
                       },
                       {
                         "cve": "CVE-2022-32793",
                         "vendor": "Apple",
                         "product": "Multiple Products",
                         "added": "2026-12-16",
+                        "added_text": "Wed 16 Dec 2026",
                         "ransomware": false,
                         "what": "Apple iOS, iPadOS, macOS, tvOS, and watchOS contain an out-of-bounds write vulnerability in the GPU Drivers component that may allow an application to disclose kernel memory.",
                         "advisory": "https://support.apple.com/en-us/HT213345",
-                        "already_in_register": "T-002"
+                        "already_in_register": "T-001"
                       },
                       {
                         "cve": "CVE-2022-26771",
                         "vendor": "Apple",
                         "product": "Multiple Products",
                         "added": "2026-12-16",
+                        "added_text": "Wed 16 Dec 2026",
                         "ransomware": false,
                         "what": "Apple iOS, iPadOS, watchOS, and tvOS contain a memory corruption vulnerability that could allow a malicious application to execute arbitrary code with kernel privileges. Apple identifies the affected component as …",
                         "advisory": "https://support.apple.com/en-us/HT213258",
-                        "already_in_register": "T-002"
+                        "already_in_register": "T-001"
                       }
                     ]
                   },
@@ -1016,39 +1286,41 @@
                     "suggested_owner": "",
                     "count": 3,
                     "ransomware": 0,
-                    "not_in_register": 3,
-                    "cve_ids_without_a_task": [
-                      "CVE-2026-145705",
-                      "CVE-2026-105519",
-                      "CVE-2026-96951"
-                    ],
+                    "not_in_register": 0,
+                    "cve_ids_without_a_task": [],
                     "newest": [
                       {
                         "cve": "CVE-2026-145705",
                         "vendor": "Microsoft",
                         "product": "Windows",
                         "added": "2026-12-16",
+                        "added_text": "Wed 16 Dec 2026",
                         "ransomware": false,
                         "what": "Microsoft Windows contains an out-of-bounds read vulnerability in HTTP.sys that allows an unauthenticated remote attacker to disclose sensitive memory by sending crafted HTTP requests.",
-                        "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
+                        "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705",
+                        "already_in_register": "T-002"
                       },
                       {
                         "cve": "CVE-2026-105519",
                         "vendor": "Microsoft",
                         "product": "Windows",
                         "added": "2026-12-10",
+                        "added_text": "Thu 10 Dec 2026",
                         "ransomware": false,
                         "what": "Microsoft Windows Internet Information Services (IIS) contains an improper resolution of path equivalence vulnerability that allows an unauthenticated attacker to execute code over a network. Successful exploitation …",
-                        "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
+                        "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
+                        "already_in_register": "T-002"
                       },
                       {
                         "cve": "CVE-2026-96951",
                         "vendor": "Microsoft",
                         "product": "Windows",
                         "added": "2026-10-13",
+                        "added_text": "Tue 13 Oct 2026",
                         "ransomware": false,
                         "what": "Microsoft Windows Shell contains a command injection vulnerability that allows an unauthorized attacker to bypass a security feature over a network.",
-                        "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951"
+                        "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951",
+                        "already_in_register": "T-002"
                       }
                     ]
                   },
@@ -1069,6 +1341,7 @@
                         "vendor": "Google",
                         "product": "Chromium",
                         "added": "2026-12-16",
+                        "added_text": "Wed 16 Dec 2026",
                         "ransomware": false,
                         "what": "Google Chromium contains an out-of-bounds write vulnerability in the Compositing component that may allow a remote attacker who has compromised the GPU process to potentially perform a sandbox escape via specific UI …",
                         "advisory": "https://chromereleases.googleblog.com/2024/04/stable-channel-update-for-desktop_10.html"
@@ -1078,6 +1351,7 @@
                         "vendor": "Google",
                         "product": "Chromium",
                         "added": "2026-11-10",
+                        "added_text": "Tue 10 Nov 2026",
                         "ransomware": false,
                         "what": "Google Chromium contains a use-after-free vulnerability in the XML component that could allow a remote attacker to execute arbitrary code inside the sandbox via a specially crafted webpage. This vulnerability could …",
                         "advisory": "https://chromereleases.googleblog.com/2026/11/stable-channel-update-for-desktop_018223192.html"
@@ -1100,6 +1374,7 @@
                         "vendor": "Meta Platforms",
                         "product": "WhatsApp",
                         "added": "2026-12-09",
+                        "added_text": "Wed 9 Dec 2026",
                         "ransomware": false,
                         "what": "Meta Platforms WhatsApp contains an improper input validation that could have caused a target's device to reveal its IP information to an attacker if an attacker sent media from an attacker-controlled URL when a …",
                         "advisory": "https://www.whatsapp.com/security/advisories/2026"
@@ -1122,6 +1397,7 @@
                         "vendor": "Microsoft",
                         "product": "Office",
                         "added": "2026-11-10",
+                        "added_text": "Tue 10 Nov 2026",
                         "ransomware": false,
                         "what": "Microsoft Office Outlook contains a missing user interaction for potentially unsafe action vulnerability that allows an unauthorized attacker to perform spoofing over a network.",
                         "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-124194"
@@ -1144,6 +1420,7 @@
                         "vendor": "Fortinet",
                         "product": "Multiple Products",
                         "added": "2026-10-16",
+                        "added_text": "Fri 16 Oct 2026",
                         "ransomware": false,
                         "what": "FortiOS, FortiPAM, FortiProxy, and FortiSwitchManager contain a path traversal vulnerability that may allow an authenticated attacker with admin profile and at least read-write permissions to write or delete arbitrary …",
                         "advisory": "https://fortiguard.fortinet.com/psirt/FG-IR-26-122"
@@ -1163,7 +1440,8 @@
                 ],
                 "source": {
                   "catalogue": "CISA Known Exploited Vulnerabilities",
-                  "downloaded_at": "2026-12-31T11:21+00:00"
+                  "downloaded_at": "2026-12-31T11:44+00:00",
+                  "downloaded_at_text": "Thu 31 Dec 2026, 17:14 IST"
                 }
               }
             }
@@ -1182,9 +1460,9 @@
                 "obligation": "security_safeguards"
               }
             },
-            "id": "call_3149454526854404103"
+            "id": "call_937834671424200319"
           },
-          "thoughtSignature": "EqMBCqABAVjVB3tcEo/3R60kyGdtgK1wqR/X7L+HL6r1nvW7O/DyYzdhMzG+oKGiwdy2L7ITYnVpngcYXrWG1PPySPMJzLWDiIjI2Lo80b6g+OP56lrMtO4BP3ywJf9XVL4EBcXaRUuXJlVIi8ltuZPieE3ebY0GrXd4PGwpZbOSThJ6bf1d3XTbvy7EiKvaqkLrXTgSQuyNlGT77LaXuQFKhO6DlA=="
+          "thoughtSignature": "EqMBCqABAVjVB3vqF4+iH7goAmklNNphNd1JVS1c8qleVi9ehAjnVFzYY3hEyLp260zJoyKGs1/nyV7ql9ew48piYyumUj0AZT3LOhbeT4YMnsx1RHEB/dtLM4Y1i5iJohYKLT91i6Oj7MlC4dMjRwtLumSQgWNsYFrL/vomXn8PCt+7t7tahIPVvtDqMjOUheNOBlYvBy2tKPD/ZxzIsU2jhygcqg=="
         }
       ],
       "role": "model"
@@ -1194,7 +1472,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_3149454526854404103",
+            "id": "call_937834671424200319",
             "name": "call_tool",
             "response": {
               "ok": true,
@@ -1219,15 +1497,15 @@
           "functionCall": {
             "name": "call_tool",
             "args": {
-              "name": "show_patch_dashboard",
               "arguments": {
-                "tab": "threats",
-                "title": "Clinic patch desk"
-              }
+                "title": "Clinic patch desk",
+                "tab": "threats"
+              },
+              "name": "show_patch_dashboard"
             },
-            "id": "call_16589071292242552423"
+            "id": "call_13865046145095251426"
           },
-          "thoughtSignature": "EqMBCqABAVjVB3tf7q2V45r3aKBzvbBCjtZGqANXuGpWHtrCNd7kEqxnBsj1p6vYMUvQGJ4+downqVvlDrhxihH8kK+3m4kTlizCdZ0S+HSCcqzZ60MMwMnoO6/SkmuVd8i7vOJIrfhKTSMC9ADUcxQaxSeM/H4pseCDA9/PwkpyA+YgFzxdA+fTfyURQD0uFLYyONSh0RabMdgzpkPLWilc1v6bUw=="
+          "thoughtSignature": "EqMBCqABAVjVB3u+rawp6eePh+BGiEirEN9jualmETeotmrk17OS+iiLRVzbWxQFJgkc9RIg/337vVmnbwqheE/9Q4ohUNGu5YTZZetD+qaWAX0b67mFAfJ7gEVkTTy2jeNh5V8i7R+D9Pn71k1vEizinaH6W2figJeS3cKW0rtvUpHoEU/G8Z8c14aKnT5w1Mtt5YmTuTXwYxUwNlkTejGXbYS/0g=="
         }
       ],
       "role": "model"
@@ -1237,7 +1515,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_16589071292242552423",
+            "id": "call_13865046145095251426",
             "name": "call_tool",
             "response": {
               "ok": true,
@@ -1246,10 +1524,9 @@
                 "tasks": 2,
                 "not_done": 2,
                 "overdue": 0,
-                "critical": 1,
-                "vulnerabilities_without_a_task": 8,
+                "critical": 0,
+                "vulnerabilities_without_a_task": 5,
                 "in_these_products": [
-                  "Microsoft Windows",
                   "Google Chrome",
                   "WhatsApp Business",
                   "Microsoft Office",
@@ -1266,11 +1543,8 @@
     {
       "parts": [
         {
-          "text": "### Rule 6 Safeguards & Security Gaps\n* **Done (6):** Two-step sign-in, automatic updates, antivirus, no pen drives, paper records, clean desk.\n* **Partial (1):** Unique logins and password manager use (`unique_logins`).\n* **Not Done / Open (2):** Device encryption (`device_encryption`) and remote wipe (`remote_wipe` is unanswered"
-        },
-        {
-          "text": ").\n* **Other (3):** Offline backup and staff phishing training are unanswered; visitor register is not applicable.\n* **Review Overdue:** Automatic updates review was due by `Thu 11 Dec 2026`.\n\n### Exploited Vulnerabilities (CISA KEV)\nSix software categories have vulnerabilities that attackers are actively exploiting:\n* **Microsoft Windows:** CVE-2026-145705, CVE-2026-105519, CVE-2026-96951\n* **Google Chrome:** CVE-2024-3157, CVE-2026-125350\n* **WhatsApp Business:** CVE-2026-23871\n* **Microsoft Office:** CVE-2026-124194\n* **FortiGate firewall:** CVE-2025-61624\n* **Apple iPhones/iPads:** CVE-2026-145459, CVE-2022-32793, CVE-2022-26771 (already in register under `T-002`)\n\n### Maximum Penalty\n* **Rule 6 / Section 8(5):** Failure to take reasonable security safeguards carries a maximum penalty of **up to ₹250 crore**.\n\n*The patch dashboard is now open on the threats tab.*",
-          "thoughtSignature": "EqMBCqABAVjVB3uue0+FlyzNzpnaX/F5k/pZ0PnJJlCaXb+M/3EXsmksBFhqzsQQpj8aER2QJ6LBpG5D+j2l9UA7HaDDYyFATsCYForiubzwQepMG0YwdmWddOv94cotSvrdogkcbA/0IKXNUIeHmELF1IYizXi9MnQwr8VGQDvRR7R6z4kYZ+2ldbzlrVtb1jE2BdsrMi6xPrUc48h7wAZLVhXZDA=="
+          "text": "Here is the clinic's security safeguards status under Rule 6:\n\n1. **Next action first**: Send 1 incident report to CERT-In (due Thu 31 Dec 2026, 18:44 IST).\n2. **Rule 6 checklist status**: 6 controls done (two-step sign-in, antivirus, no pen drives, paper records, clean desk, automatic updates), 1 partial (unique logins), 1 not done (device encryption), 3 not answered (remote wipe, offline backup, phishing training), and 1 not applicable. One review (automatic updates) is overdue.\n3. **Exploited vulnerabilities making it worse**: 6 software products have vulnerabilities in CISA's catalogue (Google Chrome, WhatsApp Business, Microsoft Office, FortiGate firewall, iPhones/iPads, and Microsoft Windows), with 5 specific CVE IDs not yet in the patch register. Notably, FW-01 requires an urgent firewall update (FortiOS version 7.0.14 or later) as attackers use a weakness in version 7.0.13 for ransomware.\n4. **Maximum penalty**: Up to ₹250 crore under Section 8(5) and the Schedule (Item 1) of the DPDP Act for failing to take reasonable security safeguards.\n\nThe patch dashboard is now open on the **threats** tab.",
+          "thoughtSignature": "EqMBCqABAVjVB3uINze9ZzkiRuqMcQFvdqBQdQRNNMGFxTOPhALFxaXUVnd3PCn8l1ryR+XqfhEXtLVW6ItwaS/RfvTf7ZWWLdwDiRNU2iyoEJfyvHIAXfBhUWhV/ygY8qKH6gwRgjwDIxb3mbKfWbxgvWTNnGrabCx8vc6IkYDG+tHpZaHkdrBkhEFITHN9J+KQ4VDxl73IyS3RSeuQtYGVqXT9lA=="
         }
       ],
       "role": "model"
