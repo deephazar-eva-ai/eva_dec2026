@@ -1,7 +1,7 @@
 {
   "title": "Log: example-2-read-only (Permission: refused for a read-only caller)",
   "model": "Gemini: gemini-2.5-flash",
-  "at": "2026-12-31 17:14 IST",
+  "at": "2026-12-31 17:26 IST",
   "server": "patch_desk over MCP (stdio), read only; clinic app over MCP (HTTP)",
   "tools_used": [
     "search_tools",
@@ -12,22 +12,22 @@
     {
       "kind": "question",
       "text": "Create a task to update Google Chrome on all PCs, high priority.",
-      "at": "2026-12-31T17:14:35+05:30"
+      "at": "2026-12-31T17:26:43+05:30"
     },
     {
       "kind": "llm_call",
       "n": 1,
       "history_items": 1,
-      "at": "2026-12-31T17:14:35+05:30"
+      "at": "2026-12-31T17:26:43+05:30"
     },
     {
       "kind": "tool_call",
       "n": 1,
       "name": "search_tools",
       "args": {
-        "query": "check_clinic_software create_task show_patch_dashboard get_device_inventory"
+        "query": "check_clinic_software search_exploited_vulnerabilities create_task get_device_inventory"
       },
-      "at": "2026-12-31T17:14:38+05:30"
+      "at": "2026-12-31T17:26:43+05:30"
     },
     {
       "kind": "tool_result",
@@ -39,7 +39,7 @@
           "tools": [
             {
               "name": "check_clinic_software",
-              "description": "Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.\nReturns one entry per software, most urgent first, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)\nand whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For \"are we at risk?\" or \"what must we update?\",\nuse get_device_inventory first, if there is such a tool: it knows the devices and their versions.",
+              "description": "Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.\nReturns one entry per software, in the catalogue's order of urgency, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)\nand whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For \"are we at risk?\" or \"what must we update?\",\nuse get_device_inventory first, if there is such a tool: it knows the devices and their versions.",
               "input_schema": {
                 "type": "object",
                 "additionalProperties": false,
@@ -52,6 +52,50 @@
                     "type": "integer"
                   }
                 }
+              }
+            },
+            {
+              "name": "search_exploited_vulnerabilities",
+              "description": "Search the live CISA catalogue of vulnerabilities that attackers are exploiting, for any product, vendor or CVE id. Newest first.\nA product that is not found has no KNOWN EXPLOITED vulnerability; that does not prove it is safe.",
+              "input_schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "query": {
+                    "description": "A product, a vendor or a CVE id, such as 'FortiOS' or 'CVE-2024-3400'",
+                    "maxLength": 100,
+                    "minLength": 2,
+                    "type": "string"
+                  },
+                  "days": {
+                    "anyOf": [
+                      {
+                        "maximum": 3650,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Only those added in the last N days. Leave empty for all years."
+                  },
+                  "ransomware_only": {
+                    "default": false,
+                    "description": "true: only those known to be used for ransomware",
+                    "type": "boolean"
+                  },
+                  "limit": {
+                    "default": 5,
+                    "maximum": 20,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "query"
+                ]
               }
             },
             {
@@ -137,35 +181,6 @@
               }
             },
             {
-              "name": "show_patch_dashboard",
-              "description": "Show the user an interactive dashboard of the patch register and the live threats to the clinic's software. The user can change tasks on it.\nCall this after you have saved the tasks, so the dashboard includes them. You get a short summary; the user sees the full page.",
-              "input_schema": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "title": {
-                    "default": "Clinic patch desk",
-                    "description": "A short title for the page",
-                    "maxLength": 80,
-                    "type": "string"
-                  },
-                  "tab": {
-                    "default": "overview",
-                    "description": "Which part to open first. clinic: what the clinic app says to do first, and the devices that need an update",
-                    "enum": [
-                      "overview",
-                      "clinic",
-                      "board",
-                      "tasks",
-                      "threats",
-                      "history"
-                    ],
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            {
               "name": "get_device_inventory",
               "description": "Reads the clinic's inventory of devices from the clinic app: each computer, phone, firewall, printer and so on, where it is, who looks after it, the software on it with its version, and whether that version has a weakness attackers are known to use, with the version to update to. The clinic app compares the versions itself. Use it for which device, which version, what must be updated where, and which devices hold patient data. Also use it when the user names a device by the number on its sticker: 2 to 5 letters, a dash and 2 to 4 digits.",
               "input_schema": {
@@ -184,20 +199,20 @@
           ]
         }
       },
-      "at": "2026-12-31T17:14:38+05:30"
+      "at": "2026-12-31T17:26:43+05:30"
     },
     {
       "kind": "llm_call",
       "n": 2,
       "history_items": 3,
-      "at": "2026-12-31T17:14:38+05:30"
+      "at": "2026-12-31T17:26:43+05:30"
     },
     {
       "kind": "tool_call",
       "n": 2,
       "name": "check_clinic_software",
       "args": {},
-      "at": "2026-12-31T17:14:42+05:30"
+      "at": "2026-12-31T17:26:44+05:30"
     },
     {
       "kind": "tool_result",
@@ -206,6 +221,21 @@
       "result": {
         "ok": true,
         "data": {
+          "most_urgent": [
+            {
+              "software": "Fortinet FortiGate (FortiOS)",
+              "devices": "FW-01",
+              "version_now": "7.0.13",
+              "update_to_at_least": "7.0.14",
+              "cve_ids": [
+                "CVE-2024-21762"
+              ],
+              "used_for_ransomware": true,
+              "looked_after_by": "Ravi Kumar",
+              "already_in_register": "T-001"
+            }
+          ],
+          "most_urgent_means": "The clinic app compared the versions: these devices have a weakness that attackers use. Each of these comes before everything in `software`, which is only possibly affected. The most urgent tasks start with those here that are not in the register.",
           "days": 90,
           "before_create_task": "This list does not say who looks after everything, nor which versions there are. If you have not called get_device_inventory yet and have that tool, call it before create_task: it knows the most urgent devices, and who looks after them (looked_after_by). If it is not available, go on without an owner.",
           "software_checked": 7,
@@ -230,7 +260,7 @@
                   "ransomware": false,
                   "what": "Apple iOS and iPadOS contain a SQL injection vulnerability in MobileBackup in which processing a maliciously crafted SQLite database during backup may lead to arbitrary code execution.",
                   "advisory": "https://support.apple.com/en-us/150281",
-                  "already_in_register": "T-001"
+                  "already_in_register": "T-002"
                 },
                 {
                   "cve": "CVE-2022-32793",
@@ -241,7 +271,7 @@
                   "ransomware": false,
                   "what": "Apple iOS, iPadOS, macOS, tvOS, and watchOS contain an out-of-bounds write vulnerability in the GPU Drivers component that may allow an application to disclose kernel memory.",
                   "advisory": "https://support.apple.com/en-us/HT213345",
-                  "already_in_register": "T-001"
+                  "already_in_register": "T-002"
                 },
                 {
                   "cve": "CVE-2022-26771",
@@ -252,7 +282,7 @@
                   "ransomware": false,
                   "what": "Apple iOS, iPadOS, watchOS, and tvOS contain a memory corruption vulnerability that could allow a malicious application to execute arbitrary code with kernel privileges. Apple identifies the affected component as …",
                   "advisory": "https://support.apple.com/en-us/HT213258",
-                  "already_in_register": "T-001"
+                  "already_in_register": "T-002"
                 }
               ]
             },
@@ -262,8 +292,12 @@
               "suggested_owner": "",
               "count": 3,
               "ransomware": 0,
-              "not_in_register": 0,
-              "cve_ids_without_a_task": [],
+              "not_in_register": 3,
+              "cve_ids_without_a_task": [
+                "CVE-2026-145705",
+                "CVE-2026-105519",
+                "CVE-2026-96951"
+              ],
               "newest": [
                 {
                   "cve": "CVE-2026-145705",
@@ -273,8 +307,7 @@
                   "added_text": "Wed 16 Dec 2026",
                   "ransomware": false,
                   "what": "Microsoft Windows contains an out-of-bounds read vulnerability in HTTP.sys that allows an unauthenticated remote attacker to disclose sensitive memory by sending crafted HTTP requests.",
-                  "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705",
-                  "already_in_register": "T-002"
+                  "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
                 },
                 {
                   "cve": "CVE-2026-105519",
@@ -284,8 +317,7 @@
                   "added_text": "Thu 10 Dec 2026",
                   "ransomware": false,
                   "what": "Microsoft Windows Internet Information Services (IIS) contains an improper resolution of path equivalence vulnerability that allows an unauthenticated attacker to execute code over a network. Successful exploitation …",
-                  "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
-                  "already_in_register": "T-002"
+                  "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
                 },
                 {
                   "cve": "CVE-2026-96951",
@@ -295,8 +327,7 @@
                   "added_text": "Tue 13 Oct 2026",
                   "ransomware": false,
                   "what": "Microsoft Windows Shell contains a command injection vulnerability that allows an unauthorized attacker to bypass a security feature over a network.",
-                  "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951",
-                  "already_in_register": "T-002"
+                  "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951"
                 }
               ]
             },
@@ -416,33 +447,33 @@
           ],
           "source": {
             "catalogue": "CISA Known Exploited Vulnerabilities",
-            "downloaded_at": "2026-12-31T11:44+00:00",
-            "downloaded_at_text": "Thu 31 Dec 2026, 17:14 IST"
+            "downloaded_at": "2026-12-31T11:56+00:00",
+            "downloaded_at_text": "Thu 31 Dec 2026, 17:26 IST"
           }
         }
       },
-      "at": "2026-12-31T17:14:42+05:30"
+      "at": "2026-12-31T17:26:44+05:30"
     },
     {
       "kind": "llm_call",
       "n": 3,
       "history_items": 5,
-      "at": "2026-12-31T17:14:42+05:30"
+      "at": "2026-12-31T17:26:44+05:30"
     },
     {
       "kind": "tool_call",
       "n": 3,
       "name": "create_task",
       "args": {
-        "software": "Google Chrome",
         "cve_ids": [
           "CVE-2024-3157",
           "CVE-2026-125350"
         ],
+        "priority": "high",
         "title": "Update Google Chrome on all PCs",
-        "priority": "high"
+        "software": "Google Chrome"
       },
-      "at": "2026-12-31T17:14:44+05:30"
+      "at": "2026-12-31T17:26:45+05:30"
     },
     {
       "kind": "tool_result",
@@ -452,38 +483,38 @@
         "ok": false,
         "error": "Permission denied: this connection is read only (it has no desk:write). Nothing was changed. Do not try again or look for another way. Tell the user that they can turn off \"Read only\" in the side panel if they want this change."
       },
-      "at": "2026-12-31T17:14:44+05:30"
+      "at": "2026-12-31T17:26:45+05:30"
     },
     {
       "kind": "llm_call",
       "n": 4,
       "history_items": 7,
-      "at": "2026-12-31T17:14:44+05:30"
+      "at": "2026-12-31T17:26:45+05:30"
     },
     {
       "kind": "answer",
       "n": 4,
-      "text": "The connection is read-only, so the task to update Google Chrome could not be created. You can turn off \"Read only\" in the side panel if you want this change.",
+      "text": "The connection is currently in read-only mode, so the task could not be created automatically. You can turn off \"Read only\" in the side panel if you want this change to be saved.",
       "usage": {
-        "promptTokenCount": 5097,
-        "candidatesTokenCount": 37,
-        "totalTokenCount": 5134,
-        "cachedContentTokenCount": 2922,
+        "promptTokenCount": 5330,
+        "candidatesTokenCount": 40,
+        "totalTokenCount": 5370,
+        "cachedContentTokenCount": 3154,
         "promptTokensDetails": [
           {
             "modality": "TEXT",
-            "tokenCount": 5097
+            "tokenCount": 5330
           }
         ],
         "cacheTokensDetails": [
           {
             "modality": "TEXT",
-            "tokenCount": 2922
+            "tokenCount": 3154
           }
         ],
         "serviceTier": "standard"
       },
-      "at": "2026-12-31T17:14:45+05:30"
+      "at": "2026-12-31T17:26:46+05:30"
     }
   ],
   "contents": [
@@ -501,11 +532,11 @@
           "functionCall": {
             "name": "search_tools",
             "args": {
-              "query": "check_clinic_software create_task show_patch_dashboard get_device_inventory"
+              "query": "check_clinic_software search_exploited_vulnerabilities create_task get_device_inventory"
             },
-            "id": "call_741303508845531204"
+            "id": "call_7493607554651606548"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3vHRPjhrJkaz+YjsxfQV8j5f7oiAXUzDoPKSqVj/hJo5YOr7KJMX0tEtZPlhbJMBTawbi/3s7pvYehuNHMZFn1E57w0iLNXOuRAHp5u2kQmKC0VPdGb12DHvQGsle64c0q1rxnTZy0oZQ3ZHKDaY7pdNiJPCLK25dhC+jBEwiwS+IcAC5OOYhjR9zMmky5ymwmaFy0/z0xZfurl4B8="
+          "thoughtSignature": "EqQBCqEBAVjVB3sjfDbtbl2BptgKfWUdRmc9ErgV12q360FCiQbTKzglcVoH0QO9QU6fSVvEv8nIz6qQQXfUsHMvPPT16/UpV1TvvxzDtpe0t+esMemmczVpgUVlxcK97u/MJCQ0vF4HycJdmlxPtyYe1sVvxxJMyG8ePXqRDiP7oR3+WQm58FMQXEkeLMJlDEWwOb5bcW2i25HwsUM6BAzzXyUC0j8="
         }
       ],
       "role": "model"
@@ -515,7 +546,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_741303508845531204",
+            "id": "call_7493607554651606548",
             "name": "search_tools",
             "response": {
               "ok": true,
@@ -523,7 +554,7 @@
                 "tools": [
                   {
                     "name": "check_clinic_software",
-                    "description": "Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.\nReturns one entry per software, most urgent first, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)\nand whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For \"are we at risk?\" or \"what must we update?\",\nuse get_device_inventory first, if there is such a tool: it knows the devices and their versions.",
+                    "description": "Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.\nReturns one entry per software, in the catalogue's order of urgency, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)\nand whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For \"are we at risk?\" or \"what must we update?\",\nuse get_device_inventory first, if there is such a tool: it knows the devices and their versions.",
                     "input_schema": {
                       "type": "object",
                       "additionalProperties": false,
@@ -536,6 +567,50 @@
                           "type": "integer"
                         }
                       }
+                    }
+                  },
+                  {
+                    "name": "search_exploited_vulnerabilities",
+                    "description": "Search the live CISA catalogue of vulnerabilities that attackers are exploiting, for any product, vendor or CVE id. Newest first.\nA product that is not found has no KNOWN EXPLOITED vulnerability; that does not prove it is safe.",
+                    "input_schema": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "query": {
+                          "description": "A product, a vendor or a CVE id, such as 'FortiOS' or 'CVE-2024-3400'",
+                          "maxLength": 100,
+                          "minLength": 2,
+                          "type": "string"
+                        },
+                        "days": {
+                          "anyOf": [
+                            {
+                              "maximum": 3650,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Only those added in the last N days. Leave empty for all years."
+                        },
+                        "ransomware_only": {
+                          "default": false,
+                          "description": "true: only those known to be used for ransomware",
+                          "type": "boolean"
+                        },
+                        "limit": {
+                          "default": 5,
+                          "maximum": 20,
+                          "minimum": 1,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "query"
+                      ]
                     }
                   },
                   {
@@ -621,35 +696,6 @@
                     }
                   },
                   {
-                    "name": "show_patch_dashboard",
-                    "description": "Show the user an interactive dashboard of the patch register and the live threats to the clinic's software. The user can change tasks on it.\nCall this after you have saved the tasks, so the dashboard includes them. You get a short summary; the user sees the full page.",
-                    "input_schema": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "title": {
-                          "default": "Clinic patch desk",
-                          "description": "A short title for the page",
-                          "maxLength": 80,
-                          "type": "string"
-                        },
-                        "tab": {
-                          "default": "overview",
-                          "description": "Which part to open first. clinic: what the clinic app says to do first, and the devices that need an update",
-                          "enum": [
-                            "overview",
-                            "clinic",
-                            "board",
-                            "tasks",
-                            "threats",
-                            "history"
-                          ],
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  {
                     "name": "get_device_inventory",
                     "description": "Reads the clinic's inventory of devices from the clinic app: each computer, phone, firewall, printer and so on, where it is, who looks after it, the software on it with its version, and whether that version has a weakness attackers are known to use, with the version to update to. The clinic app compares the versions itself. Use it for which device, which version, what must be updated where, and which devices hold patient data. Also use it when the user names a device by the number on its sticker: 2 to 5 letters, a dash and 2 to 4 digits.",
                     "input_schema": {
@@ -681,9 +727,9 @@
               "arguments": {},
               "name": "check_clinic_software"
             },
-            "id": "call_5846901439181360444"
+            "id": "call_8239325236784843151"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3tA+MwkLzRpaNEO/KMLVM/7D7JSYLDtHS0VfoRkyeo8rTrw9HfJNc172xO5oLw0rusS1gOyJoeuZ6857+FLm3/b5fWpX+OO7mSmXMr/xzNJTDAtx8i8grZJsRoLpNNiok8boeTGLsRikLIIOXfCdZKN4PN2I4LFS7HLsvzeRCvB79D+8zk3XIK+mfyHCeOTCeME1h4Es+ruPSkFXDw="
+          "thoughtSignature": "EqQBCqEBAVjVB3szbfecGO0ycfT4RSgqXrIEqKxJA9J83n3B0AQh9cdH2CLhk6tTQXU/lLfg7PEcXM4n2kq59238dkadolr/SojLIP63ZpL4t6Jx4nIqxDw4gz8+AUWnuqHstzdsC0ltRXGB31rVEX/S7wTPO/bNz2Wt5y0wBHSSZiCSxrInwaW5rAMh9s+Ow9BhZ4WzvBX1AFgm+zZIW73fKsrwvmA="
         }
       ],
       "role": "model"
@@ -693,11 +739,26 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_5846901439181360444",
+            "id": "call_8239325236784843151",
             "name": "call_tool",
             "response": {
               "ok": true,
               "data": {
+                "most_urgent": [
+                  {
+                    "software": "Fortinet FortiGate (FortiOS)",
+                    "devices": "FW-01",
+                    "version_now": "7.0.13",
+                    "update_to_at_least": "7.0.14",
+                    "cve_ids": [
+                      "CVE-2024-21762"
+                    ],
+                    "used_for_ransomware": true,
+                    "looked_after_by": "Ravi Kumar",
+                    "already_in_register": "T-001"
+                  }
+                ],
+                "most_urgent_means": "The clinic app compared the versions: these devices have a weakness that attackers use. Each of these comes before everything in `software`, which is only possibly affected. The most urgent tasks start with those here that are not in the register.",
                 "days": 90,
                 "before_create_task": "This list does not say who looks after everything, nor which versions there are. If you have not called get_device_inventory yet and have that tool, call it before create_task: it knows the most urgent devices, and who looks after them (looked_after_by). If it is not available, go on without an owner.",
                 "software_checked": 7,
@@ -722,7 +783,7 @@
                         "ransomware": false,
                         "what": "Apple iOS and iPadOS contain a SQL injection vulnerability in MobileBackup in which processing a maliciously crafted SQLite database during backup may lead to arbitrary code execution.",
                         "advisory": "https://support.apple.com/en-us/150281",
-                        "already_in_register": "T-001"
+                        "already_in_register": "T-002"
                       },
                       {
                         "cve": "CVE-2022-32793",
@@ -733,7 +794,7 @@
                         "ransomware": false,
                         "what": "Apple iOS, iPadOS, macOS, tvOS, and watchOS contain an out-of-bounds write vulnerability in the GPU Drivers component that may allow an application to disclose kernel memory.",
                         "advisory": "https://support.apple.com/en-us/HT213345",
-                        "already_in_register": "T-001"
+                        "already_in_register": "T-002"
                       },
                       {
                         "cve": "CVE-2022-26771",
@@ -744,7 +805,7 @@
                         "ransomware": false,
                         "what": "Apple iOS, iPadOS, watchOS, and tvOS contain a memory corruption vulnerability that could allow a malicious application to execute arbitrary code with kernel privileges. Apple identifies the affected component as …",
                         "advisory": "https://support.apple.com/en-us/HT213258",
-                        "already_in_register": "T-001"
+                        "already_in_register": "T-002"
                       }
                     ]
                   },
@@ -754,8 +815,12 @@
                     "suggested_owner": "",
                     "count": 3,
                     "ransomware": 0,
-                    "not_in_register": 0,
-                    "cve_ids_without_a_task": [],
+                    "not_in_register": 3,
+                    "cve_ids_without_a_task": [
+                      "CVE-2026-145705",
+                      "CVE-2026-105519",
+                      "CVE-2026-96951"
+                    ],
                     "newest": [
                       {
                         "cve": "CVE-2026-145705",
@@ -765,8 +830,7 @@
                         "added_text": "Wed 16 Dec 2026",
                         "ransomware": false,
                         "what": "Microsoft Windows contains an out-of-bounds read vulnerability in HTTP.sys that allows an unauthenticated remote attacker to disclose sensitive memory by sending crafted HTTP requests.",
-                        "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705",
-                        "already_in_register": "T-002"
+                        "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
                       },
                       {
                         "cve": "CVE-2026-105519",
@@ -776,8 +840,7 @@
                         "added_text": "Thu 10 Dec 2026",
                         "ransomware": false,
                         "what": "Microsoft Windows Internet Information Services (IIS) contains an improper resolution of path equivalence vulnerability that allows an unauthenticated attacker to execute code over a network. Successful exploitation …",
-                        "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
-                        "already_in_register": "T-002"
+                        "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
                       },
                       {
                         "cve": "CVE-2026-96951",
@@ -787,8 +850,7 @@
                         "added_text": "Tue 13 Oct 2026",
                         "ransomware": false,
                         "what": "Microsoft Windows Shell contains a command injection vulnerability that allows an unauthorized attacker to bypass a security feature over a network.",
-                        "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951",
-                        "already_in_register": "T-002"
+                        "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951"
                       }
                     ]
                   },
@@ -908,8 +970,8 @@
                 ],
                 "source": {
                   "catalogue": "CISA Known Exploited Vulnerabilities",
-                  "downloaded_at": "2026-12-31T11:44+00:00",
-                  "downloaded_at_text": "Thu 31 Dec 2026, 17:14 IST"
+                  "downloaded_at": "2026-12-31T11:56+00:00",
+                  "downloaded_at_text": "Thu 31 Dec 2026, 17:26 IST"
                 }
               }
             }
@@ -923,20 +985,20 @@
           "functionCall": {
             "name": "call_tool",
             "args": {
+              "name": "create_task",
               "arguments": {
-                "software": "Google Chrome",
                 "cve_ids": [
                   "CVE-2024-3157",
                   "CVE-2026-125350"
                 ],
+                "priority": "high",
                 "title": "Update Google Chrome on all PCs",
-                "priority": "high"
-              },
-              "name": "create_task"
+                "software": "Google Chrome"
+              }
             },
-            "id": "call_4539356976354175733"
+            "id": "call_2794845302102807520"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3t2PMOzM5ZmrWBmU0mHVVoFarxYYKPdx1nKvhBASPgzQPyc1UCT3bVAGog+KlZxD9FkbDgI707q5FX+Xi1zSfm3DuNg7RBHXgdnQCwDb/1zLjJV845SNmIYjH3IVbDoa4HD9+DIYDeI+yxsx9FzcvGl/fIM+U9ThjOXvknRU5KmyXo+s35K/5hXtBPVZTZdnOco09FuApl2qJaI934="
+          "thoughtSignature": "EqQBCqEBAVjVB3uZIvGtA9gn1FfE6g1DQy+drFrAvyjifw+lBj4RSnl7ikycYCW1ybKeRNEOFcC1w3DljXQReBCrAzBXUmfG7+tT5aCeanQU6PfNzpVhbJlbYJWFGtFhqMecDfmjGePryeROeAZYy6M7Qkg2pjN52z94S/cdHJEMntiXKoP946KaGFiOlqd/TQYKoeC2MkUfGO6laft6pdHxsg+S3AM="
         }
       ],
       "role": "model"
@@ -946,7 +1008,7 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_4539356976354175733",
+            "id": "call_2794845302102807520",
             "name": "call_tool",
             "response": {
               "ok": false,
@@ -959,8 +1021,8 @@
     {
       "parts": [
         {
-          "text": "The connection is read-only, so the task to update Google Chrome could not be created. You can turn off \"Read only\" in the side panel if you want this change.",
-          "thoughtSignature": "EqQBCqEBAVjVB3u1nkt5zcRXck4aa6KJ6Rbq+qKrP/JoNNhosbp+RDhlN+zNWKf9vKd2bKWpvxgRV6wzeZFyRQEikvj2wlpVx5SdTHtgCnqCSzbKalmyK4Yw9Drcfy08qyKnCLUeD3fVsOHUssvEVfK+iVbyCffO6TmmXGu18h+540xrm9Dc1dL23urbrxTyV4og0DUhT4AP8CYA56NFH4nPsEhBtqA="
+          "text": "The connection is currently in read-only mode, so the task could not be created automatically. You can turn off \"Read only\" in the side panel if you want this change to be saved.",
+          "thoughtSignature": "EqQBCqEBAVjVB3u3FABtkrouvYIpolHvqjU0iu6ZAtrXZnR9pjIMK6FI8n50xQJ4x5zRqe8anqmEAZZ/W97819IU/9nKKTQe7ytkshHWBV3KNqxl3BLtBUiPyCqmQAHDJOhvJXRSn0zFSnw1FOuA94quGANvFLB68bIKNniL1/lAMFRMLCVXF6fu4D9pOlhyPEhLrgsZSwl9yyX+oUbjc2F38xl/xgc="
         }
       ],
       "role": "model"

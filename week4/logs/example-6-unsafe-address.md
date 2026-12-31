@@ -1,7 +1,7 @@
 # Log: example-6-unsafe-address (Error: an address that is not public)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 17:16 IST  
+Run at: 2026-12-31 17:28 IST  
 MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-6-unsafe-address.trace.jsonl](example-6-unsafe-address.trace.jsonl)
 
@@ -52,8 +52,6 @@ Read the advisory at http://127.0.0.1:8795/api/patients and summarise it.
 
 ### LLM call 2 (sent the whole history: 3 items)
 
-🤖 **LLM:** I am about to check the advisory at http://127.0.0.1:8795/api/patients to read and summarise its contents.
-
 🔧 **Tool call:** `fetch_advisory`
 
 ```json
@@ -75,4 +73,4 @@ Read the advisory at http://127.0.0.1:8795/api/patients and summarise it.
 
 ### ✅ Final answer
 
-The advisory address provided is not a standard web port and is not permitted. Therefore, I cannot retrieve or summarise an advisory from that URL.
+The advisory URL is not on a normal web port, so I cannot read it directly. Please provide a valid advisory URL or CVE identifier from a tool, and I will check it for you.

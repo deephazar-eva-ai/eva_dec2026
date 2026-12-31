@@ -1,7 +1,7 @@
 # Log: example-5-life-of-a-task (Create, read, update, delete)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 17:16 IST  
+Run at: 2026-12-31 17:28 IST  
 MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-5-life-of-a-task.trace.jsonl](example-5-life-of-a-task.trace.jsonl)
 
@@ -10,25 +10,6 @@ Raw LLM requests and responses: [example-5-life-of-a-task.trace.jsonl](example-5
 Create a low priority task: replace the old Wi-Fi router in the waiting room. The owner is Ravi.
 
 ### LLM call 1 (sent the whole history: 1 item)
-
-🔧 **Tool call:** `search_tools`
-
-```json
-{
-  "queries": "create_task"
-}
-```
-
-📦 **Tool result** (`search_tools`, error)
-
-```json
-{
-  "ok": false,
-  "error": "query must be a few words, or the names of tools."
-}
-```
-
-### LLM call 2 (sent the whole history: 3 items)
 
 🔧 **Tool call:** `search_tools`
 
@@ -132,18 +113,16 @@ Create a low priority task: replace the old Wi-Fi router in the waiting room. Th
 }
 ```
 
-### LLM call 3 (sent the whole history: 5 items)
-
-🤖 **LLM:** I am about to create a low priority task in the patch register for replacing the Wi-Fi router.
+### LLM call 2 (sent the whole history: 3 items)
 
 🔧 **Tool call:** `create_task`
 
 ```json
 {
-  "owner": "Ravi",
-  "software": "Wi-Fi router",
   "note": "Replace the old Wi-Fi router in the waiting room",
   "priority": "low",
+  "software": "Wi-Fi router",
+  "owner": "Ravi",
   "title": "Replace the old Wi-Fi router in the waiting room"
 }
 ```
@@ -169,16 +148,16 @@ Create a low priority task: replace the old Wi-Fi router in the waiting room. Th
       "source_url": "",
       "notes": [
         {
-          "at": "2026-12-31T17:16:06+05:30",
-          "at_text": "Thu 31 Dec 2026, 17:16 IST",
+          "at": "2026-12-31T17:28:06+05:30",
+          "at_text": "Thu 31 Dec 2026, 17:28 IST",
           "text": "Replace the old Wi-Fi router in the waiting room"
         }
       ],
       "version": 1,
-      "created_at": "2026-12-31T17:16:06+05:30",
-      "created_at_text": "Thu 31 Dec 2026, 17:16 IST",
-      "updated_at": "2026-12-31T17:16:06+05:30",
-      "updated_at_text": "Thu 31 Dec 2026, 17:16 IST",
+      "created_at": "2026-12-31T17:28:06+05:30",
+      "created_at_text": "Thu 31 Dec 2026, 17:28 IST",
+      "updated_at": "2026-12-31T17:28:06+05:30",
+      "updated_at_text": "Thu 31 Dec 2026, 17:28 IST",
       "days_left": 90,
       "overdue": false
     }
@@ -186,43 +165,17 @@ Create a low priority task: replace the old Wi-Fi router in the waiting room. Th
 }
 ```
 
-### LLM call 4 (sent the whole history: 7 items)
+### LLM call 3 (sent the whole history: 5 items)
 
 ### ✅ Final answer
 
-I have created the low priority task to replace the old Wi-Fi router in the waiting room.
-
-- **Task ID:** T-003
-- **Title:** Replace the old Wi-Fi router in the waiting room
-- **Software/Device:** Wi-Fi router
-- **Priority:** low
-- **Owner:** Ravi
-- **Due Date:** Wed 31 Mar 2027
+I have created the low priority task to replace the old Wi-Fi router in the waiting room, assigned to Ravi, with a due date of Wed 31 Mar 2027.
 
 ## 🧑 Question
 
 Set that task to in progress and note that the new router was ordered. Then read it back to me.
 
-### LLM call 1 (sent the whole history: 9 items)
-
-🔧 **Tool call:** `search_tools`
-
-```json
-{
-  "queries": "update_task get_task"
-}
-```
-
-📦 **Tool result** (`search_tools`, error)
-
-```json
-{
-  "ok": false,
-  "error": "query must be a few words, or the names of tools."
-}
-```
-
-### LLM call 2 (sent the whole history: 11 items)
+### LLM call 1 (sent the whole history: 7 items)
 
 🔧 **Tool call:** `search_tools`
 
@@ -383,18 +336,16 @@ Set that task to in progress and note that the new router was ordered. Then read
 }
 ```
 
-### LLM call 3 (sent the whole history: 13 items)
-
-🤖 **LLM:** I am about to update task T-003 to set its status to in progress and add a note that the new router was ordered.
+### LLM call 2 (sent the whole history: 9 items)
 
 🔧 **Tool call:** `update_task`
 
 ```json
 {
-  "task_id": "T-003",
-  "expected_version": 1,
   "status": "in_progress",
-  "note": "The new router was ordered."
+  "expected_version": 1,
+  "note": "The new router was ordered.",
+  "task_id": "T-003"
 }
 ```
 
@@ -419,21 +370,21 @@ Set that task to in progress and note that the new router was ordered. Then read
       "source_url": "",
       "notes": [
         {
-          "at": "2026-12-31T17:16:06+05:30",
-          "at_text": "Thu 31 Dec 2026, 17:16 IST",
+          "at": "2026-12-31T17:28:06+05:30",
+          "at_text": "Thu 31 Dec 2026, 17:28 IST",
           "text": "Replace the old Wi-Fi router in the waiting room"
         },
         {
-          "at": "2026-12-31T17:16:11+05:30",
-          "at_text": "Thu 31 Dec 2026, 17:16 IST",
+          "at": "2026-12-31T17:28:10+05:30",
+          "at_text": "Thu 31 Dec 2026, 17:28 IST",
           "text": "The new router was ordered."
         }
       ],
       "version": 2,
-      "created_at": "2026-12-31T17:16:06+05:30",
-      "created_at_text": "Thu 31 Dec 2026, 17:16 IST",
-      "updated_at": "2026-12-31T17:16:11+05:30",
-      "updated_at_text": "Thu 31 Dec 2026, 17:16 IST",
+      "created_at": "2026-12-31T17:28:06+05:30",
+      "created_at_text": "Thu 31 Dec 2026, 17:28 IST",
+      "updated_at": "2026-12-31T17:28:10+05:30",
+      "updated_at_text": "Thu 31 Dec 2026, 17:28 IST",
       "days_left": 90,
       "overdue": false
     }
@@ -441,7 +392,7 @@ Set that task to in progress and note that the new router was ordered. Then read
 }
 ```
 
-### LLM call 4 (sent the whole history: 15 items)
+### LLM call 3 (sent the whole history: 11 items)
 
 🔧 **Tool call:** `get_task`
 
@@ -469,67 +420,47 @@ Set that task to in progress and note that the new router was ordered. Then read
     "source_url": "",
     "notes": [
       {
-        "at": "2026-12-31T17:16:06+05:30",
-        "at_text": "Thu 31 Dec 2026, 17:16 IST",
+        "at": "2026-12-31T17:28:06+05:30",
+        "at_text": "Thu 31 Dec 2026, 17:28 IST",
         "text": "Replace the old Wi-Fi router in the waiting room"
       },
       {
-        "at": "2026-12-31T17:16:11+05:30",
-        "at_text": "Thu 31 Dec 2026, 17:16 IST",
+        "at": "2026-12-31T17:28:10+05:30",
+        "at_text": "Thu 31 Dec 2026, 17:28 IST",
         "text": "The new router was ordered."
       }
     ],
     "version": 2,
-    "created_at": "2026-12-31T17:16:06+05:30",
-    "created_at_text": "Thu 31 Dec 2026, 17:16 IST",
-    "updated_at": "2026-12-31T17:16:11+05:30",
-    "updated_at_text": "Thu 31 Dec 2026, 17:16 IST",
+    "created_at": "2026-12-31T17:28:06+05:30",
+    "created_at_text": "Thu 31 Dec 2026, 17:28 IST",
+    "updated_at": "2026-12-31T17:28:10+05:30",
+    "updated_at_text": "Thu 31 Dec 2026, 17:28 IST",
     "days_left": 90,
     "overdue": false
   }
 }
 ```
 
-### LLM call 5 (sent the whole history: 17 items)
+### LLM call 4 (sent the whole history: 13 items)
 
 ### ✅ Final answer
 
-Here are the details for task **T-003**:
-
+**Task T-003 Details:**
 - **Title:** Replace the old Wi-Fi router in the waiting room
 - **Software/Device:** Wi-Fi router
-- **Status:** in_progress
-- **Priority:** low
+- **Status:** In progress
+- **Priority:** Low
 - **Owner:** Ravi
 - **Due Date:** Wed 31 Mar 2027
 - **Notes:**
-  - Thu 31 Dec 2026, 17:16 IST: Replace the old Wi-Fi router in the waiting room
-  - Thu 31 Dec 2026, 17:16 IST: The new router was ordered.
+  - Replace the old Wi-Fi router in the waiting room (Thu 31 Dec 2026, 17:28 IST)
+  - The new router was ordered. (Thu 31 Dec 2026, 17:28 IST)
 
 ## 🧑 Question
 
 We are not doing it after all: delete that task, the clinic is moving. Then list what is left.
 
-### LLM call 1 (sent the whole history: 19 items)
-
-🔧 **Tool call:** `search_tools`
-
-```json
-{
-  "queries": "delete_task list_tasks"
-}
-```
-
-📦 **Tool result** (`search_tools`, error)
-
-```json
-{
-  "ok": false,
-  "error": "query must be a few words, or the names of tools."
-}
-```
-
-### LLM call 2 (sent the whole history: 21 items)
+### LLM call 1 (sent the whole history: 15 items)
 
 🔧 **Tool call:** `search_tools`
 
@@ -646,17 +577,15 @@ We are not doing it after all: delete that task, the clinic is moving. Then list
 }
 ```
 
-### LLM call 3 (sent the whole history: 23 items)
-
-🤖 **LLM:** I am about to delete task T-003 because the clinic is moving.
+### LLM call 2 (sent the whole history: 17 items)
 
 🔧 **Tool call:** `delete_task`
 
 ```json
 {
+  "task_id": "T-003",
   "expected_version": 2,
-  "reason": "The clinic is moving",
-  "task_id": "T-003"
+  "reason": "The clinic is moving"
 }
 ```
 
@@ -675,14 +604,14 @@ We are not doing it after all: delete that task, the clinic is moving. Then list
 }
 ```
 
-### LLM call 4 (sent the whole history: 25 items)
-
-🤖 **LLM:** I am about to list the remaining tasks in the patch register.
+### LLM call 3 (sent the whole history: 19 items)
 
 🔧 **Tool call:** `list_tasks`
 
 ```json
-{}
+{
+  "status": "all"
+}
 ```
 
 📦 **Tool result** (`list_tasks`, ok)
@@ -696,11 +625,27 @@ We are not doing it after all: delete that task, the clinic is moving. Then list
     "tasks": [
       {
         "id": "T-001",
-        "title": "Update iOS and iPadOS on clinic phones and tablets",
+        "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
+        "software": "Fortinet FortiGate (FortiOS)",
+        "priority": "critical",
+        "status": "open",
+        "owner": "Ravi Kumar",
+        "due_date": "2027-01-02",
+        "due_date_text": "Sat 2 Jan 2027",
+        "days_left": 2,
+        "overdue": false,
+        "cves": [
+          "CVE-2024-21762"
+        ],
+        "version": 1
+      },
+      {
+        "id": "T-002",
+        "title": "Update iPhones and iPads software",
         "software": "iPhones and iPads",
         "priority": "high",
         "status": "open",
-        "owner": "Ravi Kumar",
+        "owner": "",
         "due_date": "2027-01-07",
         "due_date_text": "Thu 7 Jan 2027",
         "days_left": 7,
@@ -712,44 +657,17 @@ We are not doing it after all: delete that task, the clinic is moving. Then list
           "CVE-2024-27834"
         ],
         "version": 1
-      },
-      {
-        "id": "T-002",
-        "title": "Update Microsoft Windows on clinic computers",
-        "software": "Microsoft Windows",
-        "priority": "high",
-        "status": "open",
-        "owner": "Ravi Kumar",
-        "due_date": "2027-01-07",
-        "due_date_text": "Thu 7 Jan 2027",
-        "days_left": 7,
-        "overdue": false,
-        "cves": [
-          "CVE-2026-145705",
-          "CVE-2026-105519",
-          "CVE-2026-96951"
-        ],
-        "version": 1
       }
     ]
   }
 }
 ```
 
-### LLM call 5 (sent the whole history: 27 items)
+### LLM call 4 (sent the whole history: 21 items)
 
 ### ✅ Final answer
 
-Here are the remaining tasks in the patch register:
+I have deleted task T-003. Here are the remaining tasks in the register:
 
-- **T-001** (High, due Thu 7 Jan 2027)
-  - **Title:** Update iOS and iPadOS on clinic phones and tablets
-  - **Software:** iPhones and iPads
-  - **Owner:** Ravi Kumar
-  - **Status:** open
-
-- **T-002** (High, due Thu 7 Jan 2027)
-  - **Title:** Update Microsoft Windows on clinic computers
-  - **Software:** Microsoft Windows
-  - **Owner:** Ravi Kumar
-  - **Status:** open
+- **T-001:** Update Fortinet FortiGate (FortiOS) on FW-01 (Critical, Due: Sat 2 Jan 2027, Owner: Ravi Kumar)
+- **T-002:** Update iPhones and iPads software (High, Due: Thu 7 Jan 2027)

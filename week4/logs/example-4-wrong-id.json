@@ -1,34 +1,33 @@
 {
   "title": "Log: example-4-wrong-id (Error: a task that does not exist)",
   "model": "Gemini: gemini-2.5-flash",
-  "at": "2026-12-31 17:19 IST",
+  "at": "2026-12-31 17:28 IST",
   "server": "patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)",
   "tools_used": [
     "search_tools",
-    "update_task",
-    "search_tools",
+    "get_task",
     "list_tasks"
   ],
   "steps": [
     {
       "kind": "question",
       "text": "Mark task T-999 as done.",
-      "at": "2026-12-31T17:19:03+05:30"
+      "at": "2026-12-31T17:27:04+05:30"
     },
     {
       "kind": "llm_call",
       "n": 1,
       "history_items": 1,
-      "at": "2026-12-31T17:19:03+05:30"
+      "at": "2026-12-31T17:27:04+05:30"
     },
     {
       "kind": "tool_call",
       "n": 1,
       "name": "search_tools",
       "args": {
-        "query": "update_task"
+        "query": "update_task delete_task get_task list_tasks"
       },
-      "at": "2026-12-31T17:19:06+05:30"
+      "at": "2026-12-31T17:28:01+05:30"
     },
     {
       "kind": "tool_result",
@@ -38,6 +37,83 @@
         "ok": true,
         "data": {
           "tools": [
+            {
+              "name": "list_tasks",
+              "description": "List the tasks saved in the patch register: which work is still open, overdue or done, the most urgent first. Notes are left out; get_task returns them.",
+              "input_schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "open",
+                          "in_progress",
+                          "blocked",
+                          "done"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "enum": [
+                          "not_done",
+                          "all"
+                        ],
+                        "type": "string"
+                      }
+                    ],
+                    "default": "all",
+                    "description": "not_done: everything that still needs work"
+                  },
+                  "priority": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "critical",
+                          "high",
+                          "medium",
+                          "low"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Only this priority"
+                  },
+                  "overdue_only": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "search": {
+                    "default": "",
+                    "description": "Words in the title, software, owner or CVE id",
+                    "maxLength": 100,
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "name": "get_task",
+              "description": "Read one task in full, with its notes and its version.",
+              "input_schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "task_id": {
+                    "description": "The id of a task, such as T-001",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "task_id"
+                ]
+              }
+            },
             {
               "name": "update_task",
               "description": "Change one task in the patch register. Give only the fields that change. To finish a task, set status to done.",
@@ -159,177 +235,158 @@
                   "task_id"
                 ]
               }
-            }
-          ]
-        }
-      },
-      "at": "2026-12-31T17:19:06+05:30"
-    },
-    {
-      "kind": "llm_call",
-      "n": 2,
-      "history_items": 3,
-      "at": "2026-12-31T17:19:06+05:30"
-    },
-    {
-      "kind": "tool_call",
-      "n": 2,
-      "name": "update_task",
-      "args": {
-        "task_id": "T-999",
-        "status": "done"
-      },
-      "at": "2026-12-31T17:19:10+05:30"
-    },
-    {
-      "kind": "tool_result",
-      "n": 2,
-      "name": "update_task",
-      "result": {
-        "ok": false,
-        "error": "There is no task T-999. Call list_tasks to see the ids that exist. Do not guess one."
-      },
-      "at": "2026-12-31T17:19:10+05:30"
-    },
-    {
-      "kind": "llm_call",
-      "n": 3,
-      "history_items": 5,
-      "at": "2026-12-31T17:19:10+05:30"
-    },
-    {
-      "kind": "tool_call",
-      "n": 3,
-      "name": "search_tools",
-      "args": {
-        "query": "list_tasks"
-      },
-      "at": "2026-12-31T17:19:11+05:30"
-    },
-    {
-      "kind": "tool_result",
-      "n": 3,
-      "name": "search_tools",
-      "result": {
-        "ok": true,
-        "data": {
-          "tools": [
+            },
             {
-              "name": "list_tasks",
-              "description": "List the tasks saved in the patch register: which work is still open, overdue or done, the most urgent first. Notes are left out; get_task returns them.",
+              "name": "delete_task",
+              "description": "Delete one task from the patch register for ever. Only when the user asked to delete that task: finished work is status done, not deleted.",
               "input_schema": {
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "status": {
-                    "anyOf": [
-                      {
-                        "enum": [
-                          "open",
-                          "in_progress",
-                          "blocked",
-                          "done"
-                        ],
-                        "type": "string"
-                      },
-                      {
-                        "enum": [
-                          "not_done",
-                          "all"
-                        ],
-                        "type": "string"
-                      }
-                    ],
-                    "default": "all",
-                    "description": "not_done: everything that still needs work"
+                  "task_id": {
+                    "description": "The id of a task, such as T-001",
+                    "type": "string"
                   },
-                  "priority": {
+                  "reason": {
+                    "description": "Why, for the history (at least 5 characters)",
+                    "type": "string"
+                  },
+                  "expected_version": {
                     "anyOf": [
                       {
-                        "enum": [
-                          "critical",
-                          "high",
-                          "medium",
-                          "low"
-                        ],
-                        "type": "string"
+                        "minimum": 1,
+                        "type": "integer"
                       },
                       {
                         "type": "null"
                       }
                     ],
                     "default": null,
-                    "description": "Only this priority"
-                  },
-                  "overdue_only": {
-                    "default": false,
-                    "type": "boolean"
-                  },
-                  "search": {
-                    "default": "",
-                    "description": "Words in the title, software, owner or CVE id",
-                    "maxLength": 100,
-                    "type": "string"
+                    "description": "The version you read. If the task has changed since, nothing is deleted."
                   }
-                }
+                },
+                "required": [
+                  "task_id",
+                  "reason"
+                ]
               }
             }
           ]
         }
       },
-      "at": "2026-12-31T17:19:11+05:30"
+      "at": "2026-12-31T17:28:01+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 2,
+      "history_items": 3,
+      "at": "2026-12-31T17:28:01+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 2,
+      "name": "get_task",
+      "args": {
+        "task_id": "T-999"
+      },
+      "at": "2026-12-31T17:28:02+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 2,
+      "name": "get_task",
+      "result": {
+        "ok": false,
+        "error": "There is no task T-999. Call list_tasks to see the ids that exist. Do not guess one."
+      },
+      "at": "2026-12-31T17:28:02+05:30"
+    },
+    {
+      "kind": "llm_call",
+      "n": 3,
+      "history_items": 5,
+      "at": "2026-12-31T17:28:02+05:30"
+    },
+    {
+      "kind": "tool_call",
+      "n": 3,
+      "name": "list_tasks",
+      "args": {},
+      "at": "2026-12-31T17:28:03+05:30"
+    },
+    {
+      "kind": "tool_result",
+      "n": 3,
+      "name": "list_tasks",
+      "result": {
+        "ok": true,
+        "data": {
+          "tasks_in_register": 2,
+          "found": 2,
+          "tasks": [
+            {
+              "id": "T-001",
+              "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
+              "software": "Fortinet FortiGate (FortiOS)",
+              "priority": "critical",
+              "status": "open",
+              "owner": "Ravi Kumar",
+              "due_date": "2027-01-02",
+              "due_date_text": "Sat 2 Jan 2027",
+              "days_left": 2,
+              "overdue": false,
+              "cves": [
+                "CVE-2024-21762"
+              ],
+              "version": 1
+            },
+            {
+              "id": "T-002",
+              "title": "Update iPhones and iPads software",
+              "software": "iPhones and iPads",
+              "priority": "high",
+              "status": "open",
+              "owner": "",
+              "due_date": "2027-01-07",
+              "due_date_text": "Thu 7 Jan 2027",
+              "days_left": 7,
+              "overdue": false,
+              "cves": [
+                "CVE-2026-145459",
+                "CVE-2022-32793",
+                "CVE-2022-26771",
+                "CVE-2024-27834"
+              ],
+              "version": 1
+            }
+          ]
+        }
+      },
+      "at": "2026-12-31T17:28:03+05:30"
     },
     {
       "kind": "llm_call",
       "n": 4,
       "history_items": 7,
-      "at": "2026-12-31T17:19:11+05:30"
-    },
-    {
-      "kind": "tool_call",
-      "n": 4,
-      "name": "list_tasks",
-      "args": {},
-      "at": "2026-12-31T17:19:12+05:30"
-    },
-    {
-      "kind": "tool_result",
-      "n": 4,
-      "name": "list_tasks",
-      "result": {
-        "ok": true,
-        "data": {
-          "tasks_in_register": 0,
-          "found": 0,
-          "tasks": [],
-          "hint": "The register is empty. Nothing has been saved yet."
-        }
-      },
-      "at": "2026-12-31T17:19:12+05:30"
-    },
-    {
-      "kind": "llm_call",
-      "n": 5,
-      "history_items": 9,
-      "at": "2026-12-31T17:19:12+05:30"
+      "at": "2026-12-31T17:28:03+05:30"
     },
     {
       "kind": "answer",
-      "n": 5,
-      "text": "I am checking the patch register to see the available tasks, but it is currently empty, so task T-999 could not be found.",
+      "n": 4,
+      "text": "There is no task T-999; the available task IDs are T-001 and T-002.",
       "usage": {
-        "promptTokenCount": 2302,
-        "candidatesTokenCount": 30,
-        "totalTokenCount": 2332,
+        "promptTokenCount": 2794,
+        "candidatesTokenCount": 27,
+        "totalTokenCount": 2821,
         "promptTokensDetails": [
           {
             "modality": "TEXT",
-            "tokenCount": 2302
+            "tokenCount": 2794
           }
         ],
         "serviceTier": "standard"
       },
-      "at": "2026-12-31T17:19:15+05:30"
+      "at": "2026-12-31T17:28:04+05:30"
     }
   ],
   "contents": [
@@ -347,11 +404,11 @@
           "functionCall": {
             "name": "search_tools",
             "args": {
-              "query": "update_task"
+              "query": "update_task delete_task get_task list_tasks"
             },
-            "id": "call_1191965851993665156"
+            "id": "call_13041650409501821418"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3tioZGyOtoovyGzs5l4+TiHjN9Slfu31zF4AqSNNuuORxsTL4lzaoQMR6eLNcq9ystm1GL+P71azwNAfdgLqqF0FcfrB1se/vsPBeYUsr3tqoBH9oUzE7s0rsQDj1laoWcZcM+KD9NqpTxNUXgrObDR5oTDmnmYOOOPR1RH/ol+mwzUTMercnpxKB4P0oHEoBKrxjDGu13M6crgKTE="
+          "thoughtSignature": "EqQBCqEBAVjVB3sD0CW4ldpAxCAWUlF+ErFOG4SlD1G6xAr5RiWYD6wKMwzaUIcCRNbWO1RH8FRNkUdfkvxwp6JbZTpo1A0Gwomu09taFlZOTRlPjDAa3JoyqwuNzYwzyjINlNnPIkggpqmHThOpuYqo2EGYTvk3nWi3dcPoldw0pQcrXEQKxOyJ26NOcU6M387RRW7SJB4rmbbcOH3A2S2MbuFzOSE="
         }
       ],
       "role": "model"
@@ -361,12 +418,89 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_1191965851993665156",
+            "id": "call_13041650409501821418",
             "name": "search_tools",
             "response": {
               "ok": true,
               "data": {
                 "tools": [
+                  {
+                    "name": "list_tasks",
+                    "description": "List the tasks saved in the patch register: which work is still open, overdue or done, the most urgent first. Notes are left out; get_task returns them.",
+                    "input_schema": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "status": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "open",
+                                "in_progress",
+                                "blocked",
+                                "done"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "enum": [
+                                "not_done",
+                                "all"
+                              ],
+                              "type": "string"
+                            }
+                          ],
+                          "default": "all",
+                          "description": "not_done: everything that still needs work"
+                        },
+                        "priority": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "critical",
+                                "high",
+                                "medium",
+                                "low"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Only this priority"
+                        },
+                        "overdue_only": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "search": {
+                          "default": "",
+                          "description": "Words in the title, software, owner or CVE id",
+                          "maxLength": 100,
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "name": "get_task",
+                    "description": "Read one task in full, with its notes and its version.",
+                    "input_schema": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "task_id": {
+                          "description": "The id of a task, such as T-001",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "task_id"
+                      ]
+                    }
+                  },
                   {
                     "name": "update_task",
                     "description": "Change one task in the patch register. Give only the fields that change. To finish a task, set status to done.",
@@ -488,132 +622,40 @@
                         "task_id"
                       ]
                     }
-                  }
-                ]
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "parts": [
-        {
-          "functionCall": {
-            "name": "call_tool",
-            "args": {
-              "arguments": {
-                "task_id": "T-999",
-                "status": "done"
-              },
-              "name": "update_task"
-            },
-            "id": "call_15035083302505972968"
-          },
-          "thoughtSignature": "EqQBCqEBAVjVB3vAQVP9VgxPqcAvn08iMZ10oWQoZ6fNPsH6AWiJSwjJQnRi2Qo2l1Kxlb/Oznpc1dcLJxx2m89BRCfS6YKseflArvc4hL5UDxjbwU76/IjWeWT+84CWcacRhrtM2tiZtn6NJoxEoSp1W6ond0BvrmAGyqK5fsgqePSITUrT8/7gE+lBpuhr+BbKqrRZX2jYUFDe/pIj4ry7wMuX5Uo="
-        }
-      ],
-      "role": "model"
-    },
-    {
-      "role": "user",
-      "parts": [
-        {
-          "functionResponse": {
-            "id": "call_15035083302505972968",
-            "name": "call_tool",
-            "response": {
-              "ok": false,
-              "error": "There is no task T-999. Call list_tasks to see the ids that exist. Do not guess one."
-            }
-          }
-        }
-      ]
-    },
-    {
-      "parts": [
-        {
-          "functionCall": {
-            "name": "search_tools",
-            "args": {
-              "query": "list_tasks"
-            },
-            "id": "call_11592056828575877593"
-          },
-          "thoughtSignature": "EqQBCqEBAVjVB3tmMf3YamRLqz/KDth+H9FqFCRJH4232QDa6qdf113jvRkwW6s1kDpbwcnmF+OLTmNgAmOtWJpTKlSIYF8MuBd2e1lvFtWZXZDGGlc3sZ+UTg22uD33AEAHgCHE+DSl/gqVMT2P242zH1F8RI5m0+nc2ZxqnnBzWSmUMqNajTc8mk5m6oNet3TZPy+HslCx+VeuoZSfkf0qDnz27a0="
-        }
-      ],
-      "role": "model"
-    },
-    {
-      "role": "user",
-      "parts": [
-        {
-          "functionResponse": {
-            "id": "call_11592056828575877593",
-            "name": "search_tools",
-            "response": {
-              "ok": true,
-              "data": {
-                "tools": [
+                  },
                   {
-                    "name": "list_tasks",
-                    "description": "List the tasks saved in the patch register: which work is still open, overdue or done, the most urgent first. Notes are left out; get_task returns them.",
+                    "name": "delete_task",
+                    "description": "Delete one task from the patch register for ever. Only when the user asked to delete that task: finished work is status done, not deleted.",
                     "input_schema": {
                       "type": "object",
                       "additionalProperties": false,
                       "properties": {
-                        "status": {
-                          "anyOf": [
-                            {
-                              "enum": [
-                                "open",
-                                "in_progress",
-                                "blocked",
-                                "done"
-                              ],
-                              "type": "string"
-                            },
-                            {
-                              "enum": [
-                                "not_done",
-                                "all"
-                              ],
-                              "type": "string"
-                            }
-                          ],
-                          "default": "all",
-                          "description": "not_done: everything that still needs work"
+                        "task_id": {
+                          "description": "The id of a task, such as T-001",
+                          "type": "string"
                         },
-                        "priority": {
+                        "reason": {
+                          "description": "Why, for the history (at least 5 characters)",
+                          "type": "string"
+                        },
+                        "expected_version": {
                           "anyOf": [
                             {
-                              "enum": [
-                                "critical",
-                                "high",
-                                "medium",
-                                "low"
-                              ],
-                              "type": "string"
+                              "minimum": 1,
+                              "type": "integer"
                             },
                             {
                               "type": "null"
                             }
                           ],
                           "default": null,
-                          "description": "Only this priority"
-                        },
-                        "overdue_only": {
-                          "default": false,
-                          "type": "boolean"
-                        },
-                        "search": {
-                          "default": "",
-                          "description": "Words in the title, software, owner or CVE id",
-                          "maxLength": 100,
-                          "type": "string"
+                          "description": "The version you read. If the task has changed since, nothing is deleted."
                         }
-                      }
+                      },
+                      "required": [
+                        "task_id",
+                        "reason"
+                      ]
                     }
                   }
                 ]
@@ -629,12 +671,14 @@
           "functionCall": {
             "name": "call_tool",
             "args": {
-              "name": "list_tasks",
-              "arguments": {}
+              "arguments": {
+                "task_id": "T-999"
+              },
+              "name": "get_task"
             },
-            "id": "call_2130410490692736307"
+            "id": "call_9570636818246707779"
           },
-          "thoughtSignature": "EqQBCqEBAVjVB3u9/LWmzbjy2V/X6uhR1D6voJdwSbMmfBWqe3W0q0RusgCVtiChfOVP40IJWZrcgGTPYHtcO2NieQzEP9VrLxc7OcAfZyzdWfgajRDbpkVWA6u5rvdPHJ36gPerlPS6PGYTuv2FIFnm/trezWSmgX5G0l8i4qQKJbb+MPQOa42sj60ptduusgOiMW+EyQb+4+APMq/VMAReKigz9AM="
+          "thoughtSignature": "EqQBCqEBAVjVB3uV1GSQy2LEzRRNihIRb18hVpajiRHoQ/7mPlT/t94RA2gMfY7zwWwippSSwHypOECg0AZ2CKKDCtVczxG85sk6ixnGptnYFrqhZ+G27bFic338Yuhbay/1B8Bi/Rq8AER1IcNDBhEMJpj5tohcXyS7aMnN8WPkKem6+fpayOWiuQyStdxQND4ZRFsRmCrKhi6CqKgNXsfwQ9U6FIM="
         }
       ],
       "role": "model"
@@ -644,15 +688,81 @@
       "parts": [
         {
           "functionResponse": {
-            "id": "call_2130410490692736307",
+            "id": "call_9570636818246707779",
+            "name": "call_tool",
+            "response": {
+              "ok": false,
+              "error": "There is no task T-999. Call list_tasks to see the ids that exist. Do not guess one."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "functionCall": {
+            "name": "call_tool",
+            "args": {
+              "arguments": {},
+              "name": "list_tasks"
+            },
+            "id": "call_7101282170938783945"
+          },
+          "thoughtSignature": "EqQBCqEBAVjVB3v6lTjNBFUSV2Xg0EPVHwqHzDiUJClx3I+UQUo4dg1bXsmypR6ZzxHyxgeE7Tgv4A/J+LDNXrh4i2EzuvTIbnYHiRVRcPzRn8w8Q2ipHrBIFpFUN6e9RCT0NVJUKlmDLkc0RLL2Qnfowf3KzYbFTVI2w7lPJyQfdt2v3RhD0OBrOdq0LolHw7Ag8kWOxP6Dy0hvsaru4pKcKT6byG8="
+        }
+      ],
+      "role": "model"
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_7101282170938783945",
             "name": "call_tool",
             "response": {
               "ok": true,
               "data": {
-                "tasks_in_register": 0,
-                "found": 0,
-                "tasks": [],
-                "hint": "The register is empty. Nothing has been saved yet."
+                "tasks_in_register": 2,
+                "found": 2,
+                "tasks": [
+                  {
+                    "id": "T-001",
+                    "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
+                    "software": "Fortinet FortiGate (FortiOS)",
+                    "priority": "critical",
+                    "status": "open",
+                    "owner": "Ravi Kumar",
+                    "due_date": "2027-01-02",
+                    "due_date_text": "Sat 2 Jan 2027",
+                    "days_left": 2,
+                    "overdue": false,
+                    "cves": [
+                      "CVE-2024-21762"
+                    ],
+                    "version": 1
+                  },
+                  {
+                    "id": "T-002",
+                    "title": "Update iPhones and iPads software",
+                    "software": "iPhones and iPads",
+                    "priority": "high",
+                    "status": "open",
+                    "owner": "",
+                    "due_date": "2027-01-07",
+                    "due_date_text": "Thu 7 Jan 2027",
+                    "days_left": 7,
+                    "overdue": false,
+                    "cves": [
+                      "CVE-2026-145459",
+                      "CVE-2022-32793",
+                      "CVE-2022-26771",
+                      "CVE-2024-27834"
+                    ],
+                    "version": 1
+                  }
+                ]
               }
             }
           }
@@ -662,8 +772,8 @@
     {
       "parts": [
         {
-          "text": "I am checking the patch register to see the available tasks, but it is currently empty, so task T-999 could not be found.",
-          "thoughtSignature": "EqQBCqEBAVjVB3u1FSMcHdfsy8ivmVjx+oGck8dA/odUTNEYYPhm+YFseh288FrdZnGYMRSNDUlQ0UbvuiM2RkFJsf9esBrdwHFJJLkdEE7c7lRbRIg/9153TmMWwVN2Tbq183IqlOaWECYP1ZDqwbvnzZcTK+K9m5kAuXqfgYAbVNGlt+m2QF5msilFcpZJ6i5eX55G7ywO0Se7lJEXbvNZpB0CgkA="
+          "text": "There is no task T-999; the available task IDs are T-001 and T-002.",
+          "thoughtSignature": "EqQBCqEBAVjVB3v70e4uKm7pOTkQoFFUkxcBZf53csDDYcowKtveZTnQQS0oF4DinslcfmgJfHgxjkE8/Hgbz/zXxu/xm+BpQX+uHn0xfUVDCC+eRs7FjBkWC2OSK7PRjVSZ4qk/Y9Dz3scsjaK6ui58cHpsPlVwmkbI77tmg3HsF/WrlBXlVwIZsQVJzpDvewt2WEr38iyN0QrxDha/HnYWu/PkIz8="
         }
       ],
       "role": "model"

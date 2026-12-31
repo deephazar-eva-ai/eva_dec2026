@@ -1,7 +1,7 @@
 # Log: example-3-declined (Approval: you say no)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 17:14 IST  
+Run at: 2026-12-31 17:27 IST  
 MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-3-declined.trace.jsonl](example-3-declined.trace.jsonl)
 
@@ -107,7 +107,7 @@ Delete task T-001 from the patch register, it was a mistake.
 
 ### LLM call 3 (sent the whole history: 5 items)
 
-🤖 **LLM:** I am about to check the details of task T-001 so I can delete it as requested.
+🤖 **LLM:** I am about to check the task details to verify its version before deletion.
 
 🔧 **Tool call:** `get_task`
 
@@ -124,33 +124,24 @@ Delete task T-001 from the patch register, it was a mistake.
   "ok": true,
   "data": {
     "id": "T-001",
-    "title": "Update iOS and iPadOS on clinic phones and tablets",
-    "software": "iPhones and iPads",
+    "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
+    "software": "Fortinet FortiGate (FortiOS)",
     "cves": [
-      "CVE-2026-145459",
-      "CVE-2022-32793",
-      "CVE-2022-26771",
-      "CVE-2024-27834"
+      "CVE-2024-21762"
     ],
-    "priority": "high",
+    "priority": "critical",
     "status": "open",
     "owner": "Ravi Kumar",
-    "due_date": "2027-01-07",
-    "due_date_text": "Thu 7 Jan 2027",
-    "source_url": "https://support.apple.com/en-us/150281",
-    "notes": [
-      {
-        "at": "2026-12-31T17:14:20+05:30",
-        "at_text": "Thu 31 Dec 2026, 17:14 IST",
-        "text": "Apple iOS and iPadOS vulnerabilities (newest added 2026-12-22)"
-      }
-    ],
+    "due_date": "2027-01-02",
+    "due_date_text": "Sat 2 Jan 2027",
+    "source_url": "",
+    "notes": [],
     "version": 1,
-    "created_at": "2026-12-31T17:14:20+05:30",
-    "created_at_text": "Thu 31 Dec 2026, 17:14 IST",
-    "updated_at": "2026-12-31T17:14:20+05:30",
-    "updated_at_text": "Thu 31 Dec 2026, 17:14 IST",
-    "days_left": 7,
+    "created_at": "2026-12-31T17:26:38+05:30",
+    "created_at_text": "Thu 31 Dec 2026, 17:26 IST",
+    "updated_at": "2026-12-31T17:26:38+05:30",
+    "updated_at_text": "Thu 31 Dec 2026, 17:26 IST",
+    "days_left": 2,
     "overdue": false
   }
 }
@@ -158,7 +149,7 @@ Delete task T-001 from the patch register, it was a mistake.
 
 ### LLM call 4 (sent the whole history: 7 items)
 
-🤖 **LLM:** I am about to delete task T-001 from the patch register because it was logged by mistake.
+🤖 **LLM:** I am about to delete task T-001 from the patch register because it was created by mistake.
 
 🔧 **Tool call:** `delete_task`
 
@@ -166,11 +157,11 @@ Delete task T-001 from the patch register, it was a mistake.
 {
   "task_id": "T-001",
   "expected_version": 1,
-  "reason": "Logged by mistake"
+  "reason": "Created by mistake"
 }
 ```
 
-✋ **Approval:** Declined: delete_task on T-001: Update iOS and iPadOS on clinic phones and tablets (high, open, owner Ravi Kumar, due 2027-01-07)
+✋ **Approval:** Declined: delete_task on T-001: Update Fortinet FortiGate (FortiOS) on FW-01 (critical, open, owner Ravi Kumar, due 2027-01-02)
 
 📦 **Tool result** (`delete_task`, error)
 
@@ -185,4 +176,4 @@ Delete task T-001 from the patch register, it was a mistake.
 
 ### ✅ Final answer
 
-Task T-001 was not deleted because the user did not approve the change.
+Task T-001 was not deleted because the user did not approve the deletion.

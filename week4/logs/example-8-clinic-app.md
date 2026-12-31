@@ -1,7 +1,7 @@
 # Log: example-8-clinic-app (The clinic app's own MCP server, then the register and the dashboard)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 17:18 IST  
+Run at: 2026-12-31 17:30 IST  
 MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-8-clinic-app.trace.jsonl](example-8-clinic-app.trace.jsonl)
 
@@ -15,7 +15,7 @@ What does our clinic have to do first? Take the most urgent device update from t
 
 ```json
 {
-  "query": "get_next_actions get_device_inventory check_clinic_software search_exploited_vulnerabilities create_task show_patch_dashboard"
+  "query": "get_next_actions get_device_inventory search_exploited_vulnerabilities check_clinic_software create_task show_patch_dashboard"
 }
 ```
 
@@ -28,7 +28,7 @@ What does our clinic have to do first? Take the most urgent device update from t
     "tools": [
       {
         "name": "check_clinic_software",
-        "description": "Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.\nReturns one entry per software, most urgent first, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)\nand whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For \"are we at risk?\" or \"what must we update?\",\nuse get_device_inventory first, if there is such a tool: it knows the devices and their versions.",
+        "description": "Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.\nReturns one entry per software, in the catalogue's order of urgency, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)\nand whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For \"are we at risk?\" or \"what must we update?\",\nuse get_device_inventory first, if there is such a tool: it knows the devices and their versions.",
         "input_schema": {
           "type": "object",
           "additionalProperties": false,
@@ -258,8 +258,8 @@ What does our clinic have to do first? Take the most urgent device update from t
   "data": {
     "comes_first": "Send 1 incident report to CERT-In",
     "in_your_answer": "Name what comes_first as the first thing to do, even if the user also asked about something else.",
-    "checked_at": "2026-12-31T17:18:00+05:30",
-    "checked_at_text": "Thu 31 Dec 2026, 17:18 IST",
+    "checked_at": "2026-12-31T17:30:00+05:30",
+    "checked_at_text": "Thu 31 Dec 2026, 17:30 IST",
     "total": 7,
     "counts": {
       "now": 3,
@@ -276,8 +276,8 @@ What does our clinic have to do first? Take the most urgent device update from t
           "Send the report form to CERT-In",
           "Write the time you sent it in the incident"
         ],
-        "due": "2026-12-31T18:48:00+05:30",
-        "due_text": "Thu 31 Dec 2026, 18:48 IST",
+        "due": "2026-12-31T19:00:00+05:30",
+        "due_text": "Thu 31 Dec 2026, 19:00 IST",
         "rule": "CERT-In directions, 2022",
         "page_in_the_clinic_app": "Incidents"
       },
@@ -349,8 +349,8 @@ What does our clinic have to do first? Take the most urgent device update from t
       "not_checked": 1,
       "none": 1
     },
-    "vulnerability_lists_of": "2026-12-31T14:18:00+05:30",
-    "vulnerability_lists_of_text": "Thu 31 Dec 2026, 14:18 IST",
+    "vulnerability_lists_of": "2026-12-31T14:30:00+05:30",
+    "vulnerability_lists_of_text": "Thu 31 Dec 2026, 14:30 IST",
     "devices": [
       {
         "device": "FW-01",
@@ -363,8 +363,8 @@ What does our clinic have to do first? Take the most urgent device update from t
         "reached_from_internet": true,
         "status": "in_use",
         "what_to_do": "update now: a weakness in this version is used for ransomware, and the device holds patient data or is reached from the internet",
-        "last_confirmed": "2026-12-11T17:18:00+05:30",
-        "last_confirmed_text": "Fri 11 Dec 2026, 17:18 IST",
+        "last_confirmed": "2026-12-11T17:30:00+05:30",
+        "last_confirmed_text": "Fri 11 Dec 2026, 17:30 IST",
         "must_be_confirmed_again": false,
         "software": [
           {
@@ -392,8 +392,8 @@ What does our clinic have to do first? Take the most urgent device update from t
         "reached_from_internet": false,
         "status": "in_use",
         "what_to_do": "find out the version: it is unknown or could not be compared",
-        "last_confirmed": "2026-12-11T17:18:00+05:30",
-        "last_confirmed_text": "Fri 11 Dec 2026, 17:18 IST",
+        "last_confirmed": "2026-12-11T17:30:00+05:30",
+        "last_confirmed_text": "Fri 11 Dec 2026, 17:30 IST",
         "must_be_confirmed_again": false,
         "software": [
           {
@@ -418,8 +418,8 @@ What does our clinic have to do first? Take the most urgent device update from t
         "reached_from_internet": false,
         "status": "in_use",
         "what_to_do": "not checked",
-        "last_confirmed": "2026-12-11T17:18:00+05:30",
-        "last_confirmed_text": "Fri 11 Dec 2026, 17:18 IST",
+        "last_confirmed": "2026-12-11T17:30:00+05:30",
+        "last_confirmed_text": "Fri 11 Dec 2026, 17:30 IST",
         "must_be_confirmed_again": false,
         "software": []
       }
@@ -460,14 +460,33 @@ What does our clinic have to do first? Take the most urgent device update from t
     ],
     "source": {
       "catalogue": "CISA Known Exploited Vulnerabilities",
-      "downloaded_at": "2026-12-31T11:48+00:00",
-      "downloaded_at_text": "Thu 31 Dec 2026, 17:18 IST"
+      "downloaded_at": "2026-12-31T12:00+00:00",
+      "downloaded_at_text": "Thu 31 Dec 2026, 17:30 IST"
     }
   }
 }
 ```
 
 ### LLM call 5 (sent the whole history: 9 items)
+
+🔧 **Tool call:** `check_clinic_software`
+
+```json
+{
+  "software": "Fortinet FortiGate (FortiOS)"
+}
+```
+
+📦 **Tool result** (`check_clinic_software`, error)
+
+```json
+{
+  "ok": false,
+  "error": "The arguments of check_clinic_software are not right. software: is not an argument of this tool. Nothing was changed. Correct them and call check_clinic_software again."
+}
+```
+
+### LLM call 6 (sent the whole history: 11 items)
 
 🔧 **Tool call:** `check_clinic_software`
 
@@ -483,6 +502,20 @@ What does our clinic have to do first? Take the most urgent device update from t
 {
   "ok": true,
   "data": {
+    "most_urgent": [
+      {
+        "software": "Fortinet FortiGate (FortiOS)",
+        "devices": "FW-01",
+        "version_now": "7.0.13",
+        "update_to_at_least": "7.0.14",
+        "cve_ids": [
+          "CVE-2024-21762"
+        ],
+        "used_for_ransomware": true,
+        "looked_after_by": "Ravi Kumar"
+      }
+    ],
+    "most_urgent_means": "The clinic app compared the versions: these devices have a weakness that attackers use. Each of these comes before everything in `software`, which is only possibly affected. The most urgent tasks start with those here that are not in the register.",
     "days": 90,
     "before_create_task": "This list does not say who looks after everything, nor which versions there are. If you have not called get_device_inventory yet and have that tool, call it before create_task: it knows the most urgent devices, and who looks after them (looked_after_by). If it is not available, go on without an owner.",
     "software_checked": 7,
@@ -696,25 +729,26 @@ What does our clinic have to do first? Take the most urgent device update from t
     ],
     "source": {
       "catalogue": "CISA Known Exploited Vulnerabilities",
-      "downloaded_at": "2026-12-31T11:48+00:00",
-      "downloaded_at_text": "Thu 31 Dec 2026, 17:18 IST"
+      "downloaded_at": "2026-12-31T12:00+00:00",
+      "downloaded_at_text": "Thu 31 Dec 2026, 17:30 IST"
     }
   }
 }
 ```
 
-### LLM call 6 (sent the whole history: 11 items)
+### LLM call 7 (sent the whole history: 13 items)
 
 🔧 **Tool call:** `create_task`
 
 ```json
 {
-  "title": "Update FortiOS on FW-01",
   "software": "Fortinet FortiGate (FortiOS)",
+  "source_url": "https://fortiguard.fortinet.com/psirt/FG-IR-24-015",
   "cve_ids": [
     "CVE-2024-21762"
   ],
-  "source_url": "https://fortiguard.fortinet.com/psirt/FG-IR-24-015",
+  "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
+  "note": "Out-of-bound write vulnerability allowing remote unauthenticated code execution via crafted HTTP requests. Update FortiOS to 7.0.14 or later.",
   "owner": "Ravi Kumar"
 }
 ```
@@ -729,7 +763,7 @@ What does our clinic have to do first? Take the most urgent device update from t
   "data": {
     "created": {
       "id": "T-001",
-      "title": "Update FortiOS on FW-01",
+      "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
       "software": "Fortinet FortiGate (FortiOS)",
       "cves": [
         "CVE-2024-21762"
@@ -740,12 +774,18 @@ What does our clinic have to do first? Take the most urgent device update from t
       "due_date": "2027-01-02",
       "due_date_text": "Sat 2 Jan 2027",
       "source_url": "https://fortiguard.fortinet.com/psirt/FG-IR-24-015",
-      "notes": [],
+      "notes": [
+        {
+          "at": "2026-12-31T17:30:13+05:30",
+          "at_text": "Thu 31 Dec 2026, 17:30 IST",
+          "text": "Out-of-bound write vulnerability allowing remote unauthenticated code execution via crafted HTTP requests. Update FortiOS to 7.0.14 or later."
+        }
+      ],
       "version": 1,
-      "created_at": "2026-12-31T17:18:36+05:30",
-      "created_at_text": "Thu 31 Dec 2026, 17:18 IST",
-      "updated_at": "2026-12-31T17:18:36+05:30",
-      "updated_at_text": "Thu 31 Dec 2026, 17:18 IST",
+      "created_at": "2026-12-31T17:30:13+05:30",
+      "created_at_text": "Thu 31 Dec 2026, 17:30 IST",
+      "updated_at": "2026-12-31T17:30:13+05:30",
+      "updated_at_text": "Thu 31 Dec 2026, 17:30 IST",
       "days_left": 2,
       "overdue": false
     }
@@ -753,14 +793,14 @@ What does our clinic have to do first? Take the most urgent device update from t
 }
 ```
 
-### LLM call 7 (sent the whole history: 13 items)
+### LLM call 8 (sent the whole history: 15 items)
 
 🔧 **Tool call:** `show_patch_dashboard`
 
 ```json
 {
-  "tab": "clinic",
-  "title": "Clinic patch desk"
+  "title": "Clinic Patch Desk",
+  "tab": "clinic"
 }
 ```
 
@@ -792,12 +832,13 @@ What does our clinic have to do first? Take the most urgent device update from t
 }
 ```
 
-### LLM call 8 (sent the whole history: 15 items)
+### LLM call 9 (sent the whole history: 17 items)
 
 ### ✅ Final answer
 
-1. **Send 1 incident report to CERT-In** (due Thu 31 Dec 2026, 18:48 IST, under Incidents).
-2. **Update FortiOS on FW-01** (Fortinet FortiGate, version 7.0.13 to 7.0.14 or later, assigned to Ravi Kumar).
-   - **Weakness (CVE-2024-21762):** An out-of-bound write vulnerability in FortiOS that allows a remote unauthenticated attacker to execute code or commands via specially crafted HTTP requests. This is actively exploited by ransomware and affects internet-facing firewall devices.
+1. **Send 1 incident report to CERT-In** (due Thu 31 Dec 2026, 19:00 IST) — A cyber incident must be reported within 6 hours of noticing it.
+2. **Update Fortinet FortiGate (FortiOS) on FW-01** — Attackers use a weakness in version 7.0.13 (`CVE-2024-21762`, an out-of-bound write vulnerability allowing remote unauthenticated code execution via crafted HTTP requests) for ransomware, and the firewall is reached from the internet.
+   - **Owner:** Ravi Kumar
+   - **Task ID:** T-001 (Critical, due Sat 2 Jan 2027)
 
-The task has been saved in the patch register, and the **Clinic** tab of the dashboard is now open.
+The Clinic tab of the patch dashboard has been opened for you.

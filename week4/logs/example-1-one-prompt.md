@@ -1,7 +1,7 @@
 # Log: example-1-one-prompt (One prompt, all three kinds of tool)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 17:14 IST  
+Run at: 2026-12-31 17:26 IST  
 MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-1-one-prompt.trace.jsonl](example-1-one-prompt.trace.jsonl)
 
@@ -15,7 +15,26 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
 
 ```json
 {
-  "query": "check_clinic_software search_exploited_vulnerabilities create_task show_patch_dashboard get_device_inventory"
+  "queries": "check_clinic_software search_exploited_vulnerabilities get_device_inventory create_task show_patch_dashboard"
+}
+```
+
+📦 **Tool result** (`search_tools`, error)
+
+```json
+{
+  "ok": false,
+  "error": "query must be a few words, or the names of tools."
+}
+```
+
+### LLM call 2 (sent the whole history: 3 items)
+
+🔧 **Tool call:** `search_tools`
+
+```json
+{
+  "query": "check_clinic_software search_exploited_vulnerabilities get_device_inventory create_task show_patch_dashboard"
 }
 ```
 
@@ -28,7 +47,7 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
     "tools": [
       {
         "name": "check_clinic_software",
-        "description": "Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.\nReturns one entry per software, most urgent first, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)\nand whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For \"are we at risk?\" or \"what must we update?\",\nuse get_device_inventory first, if there is such a tool: it knows the devices and their versions.",
+        "description": "Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.\nReturns one entry per software, in the catalogue's order of urgency, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)\nand whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For \"are we at risk?\" or \"what must we update?\",\nuse get_device_inventory first, if there is such a tool: it knows the devices and their versions.",
         "input_schema": {
           "type": "object",
           "additionalProperties": false,
@@ -219,16 +238,12 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
 }
 ```
 
-### LLM call 2 (sent the whole history: 3 items)
-
-🤖 **LLM:** I am about to check the clinic's software against the live CISA catalogue of exploited vulnerabilities to identify urgent updates.
+### LLM call 3 (sent the whole history: 5 items)
 
 🔧 **Tool call:** `check_clinic_software`
 
 ```json
-{
-  "days": 90
-}
+{}
 ```
 
 📦 **Tool result** (`check_clinic_software`, ok)
@@ -237,6 +252,20 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
 {
   "ok": true,
   "data": {
+    "most_urgent": [
+      {
+        "software": "Fortinet FortiGate (FortiOS)",
+        "devices": "FW-01",
+        "version_now": "7.0.13",
+        "update_to_at_least": "7.0.14",
+        "cve_ids": [
+          "CVE-2024-21762"
+        ],
+        "used_for_ransomware": true,
+        "looked_after_by": "Ravi Kumar"
+      }
+    ],
+    "most_urgent_means": "The clinic app compared the versions: these devices have a weakness that attackers use. Each of these comes before everything in `software`, which is only possibly affected. The most urgent tasks start with those here that are not in the register.",
     "days": 90,
     "before_create_task": "This list does not say who looks after everything, nor which versions there are. If you have not called get_device_inventory yet and have that tool, call it before create_task: it knows the most urgent devices, and who looks after them (looked_after_by). If it is not available, go on without an owner.",
     "software_checked": 7,
@@ -450,22 +479,20 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
     ],
     "source": {
       "catalogue": "CISA Known Exploited Vulnerabilities",
-      "downloaded_at": "2026-12-31T11:44+00:00",
-      "downloaded_at_text": "Thu 31 Dec 2026, 17:14 IST"
+      "downloaded_at": "2026-12-31T11:56+00:00",
+      "downloaded_at_text": "Thu 31 Dec 2026, 17:26 IST"
     }
   }
 }
 ```
 
-### LLM call 3 (sent the whole history: 5 items)
-
-🤖 **LLM:** I am about to check the clinic device inventory to find who looks after the devices running iPhones and iPads, and Microsoft Windows.
+### LLM call 4 (sent the whole history: 7 items)
 
 🔧 **Tool call:** `get_device_inventory`
 
 ```json
 {
-  "only_problems": false
+  "only_problems": true
 }
 ```
 
@@ -482,8 +509,8 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
       "not_checked": 1,
       "none": 1
     },
-    "vulnerability_lists_of": "2026-12-31T14:14:00+05:30",
-    "vulnerability_lists_of_text": "Thu 31 Dec 2026, 14:14 IST",
+    "vulnerability_lists_of": "2026-12-31T14:26:00+05:30",
+    "vulnerability_lists_of_text": "Thu 31 Dec 2026, 14:26 IST",
     "devices": [
       {
         "device": "FW-01",
@@ -496,8 +523,8 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
         "reached_from_internet": true,
         "status": "in_use",
         "what_to_do": "update now: a weakness in this version is used for ransomware, and the device holds patient data or is reached from the internet",
-        "last_confirmed": "2026-12-11T17:14:00+05:30",
-        "last_confirmed_text": "Fri 11 Dec 2026, 17:14 IST",
+        "last_confirmed": "2026-12-11T17:26:00+05:30",
+        "last_confirmed_text": "Fri 11 Dec 2026, 17:26 IST",
         "must_be_confirmed_again": false,
         "software": [
           {
@@ -525,8 +552,8 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
         "reached_from_internet": false,
         "status": "in_use",
         "what_to_do": "find out the version: it is unknown or could not be compared",
-        "last_confirmed": "2026-12-11T17:14:00+05:30",
-        "last_confirmed_text": "Fri 11 Dec 2026, 17:14 IST",
+        "last_confirmed": "2026-12-11T17:26:00+05:30",
+        "last_confirmed_text": "Fri 11 Dec 2026, 17:26 IST",
         "must_be_confirmed_again": false,
         "software": [
           {
@@ -551,58 +578,28 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
         "reached_from_internet": false,
         "status": "in_use",
         "what_to_do": "not checked",
-        "last_confirmed": "2026-12-11T17:14:00+05:30",
-        "last_confirmed_text": "Fri 11 Dec 2026, 17:14 IST",
+        "last_confirmed": "2026-12-11T17:26:00+05:30",
+        "last_confirmed_text": "Fri 11 Dec 2026, 17:26 IST",
         "must_be_confirmed_again": false,
         "software": []
-      },
-      {
-        "device": "PC-01",
-        "name": "Front desk computer",
-        "kind": "desktop",
-        "location": "Front desk",
-        "looked_after_by": "Ravi Kumar",
-        "maintained_by_vendor": null,
-        "holds_patient_data": true,
-        "reached_from_internet": false,
-        "status": "in_use",
-        "what_to_do": "no exploited weakness is known for these versions. That does not prove the device is safe: say so",
-        "last_confirmed": "2026-12-11T17:14:00+05:30",
-        "last_confirmed_text": "Fri 11 Dec 2026, 17:14 IST",
-        "must_be_confirmed_again": false,
-        "software": [
-          {
-            "name": "Google Chrome",
-            "version": "143.0.7499.170"
-          }
-        ]
       }
     ]
   }
 }
 ```
 
-### LLM call 4 (sent the whole history: 7 items)
-
-🤖 **LLM:** I am about to save the patch task for iPhones and iPads in the patch register.
+### LLM call 5 (sent the whole history: 9 items)
 
 🔧 **Tool call:** `create_task`
 
 ```json
 {
-  "title": "Update iOS and iPadOS on clinic phones and tablets",
-  "note": "Apple iOS and iPadOS vulnerabilities (newest added 2026-12-22)",
-  "due_date": "2027-01-07",
-  "owner": "Ravi Kumar",
+  "software": "Fortinet FortiGate (FortiOS)",
+  "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
   "cve_ids": [
-    "CVE-2026-145459",
-    "CVE-2022-32793",
-    "CVE-2022-26771",
-    "CVE-2024-27834"
+    "CVE-2024-21762"
   ],
-  "source_url": "https://support.apple.com/en-us/150281",
-  "priority": "high",
-  "software": "iPhones and iPads"
+  "owner": "Ravi Kumar"
 }
 ```
 
@@ -616,59 +613,45 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
   "data": {
     "created": {
       "id": "T-001",
-      "title": "Update iOS and iPadOS on clinic phones and tablets",
-      "software": "iPhones and iPads",
+      "title": "Update Fortinet FortiGate (FortiOS) on FW-01",
+      "software": "Fortinet FortiGate (FortiOS)",
       "cves": [
-        "CVE-2026-145459",
-        "CVE-2022-32793",
-        "CVE-2022-26771",
-        "CVE-2024-27834"
+        "CVE-2024-21762"
       ],
-      "priority": "high",
+      "priority": "critical",
       "status": "open",
       "owner": "Ravi Kumar",
-      "due_date": "2027-01-07",
-      "due_date_text": "Thu 7 Jan 2027",
-      "source_url": "https://support.apple.com/en-us/150281",
-      "notes": [
-        {
-          "at": "2026-12-31T17:14:20+05:30",
-          "at_text": "Thu 31 Dec 2026, 17:14 IST",
-          "text": "Apple iOS and iPadOS vulnerabilities (newest added 2026-12-22)"
-        }
-      ],
+      "due_date": "2027-01-02",
+      "due_date_text": "Sat 2 Jan 2027",
+      "source_url": "",
+      "notes": [],
       "version": 1,
-      "created_at": "2026-12-31T17:14:20+05:30",
-      "created_at_text": "Thu 31 Dec 2026, 17:14 IST",
-      "updated_at": "2026-12-31T17:14:20+05:30",
-      "updated_at_text": "Thu 31 Dec 2026, 17:14 IST",
-      "days_left": 7,
+      "created_at": "2026-12-31T17:26:38+05:30",
+      "created_at_text": "Thu 31 Dec 2026, 17:26 IST",
+      "updated_at": "2026-12-31T17:26:38+05:30",
+      "updated_at_text": "Thu 31 Dec 2026, 17:26 IST",
+      "days_left": 2,
       "overdue": false
     }
   }
 }
 ```
 
-### LLM call 5 (sent the whole history: 9 items)
-
-🤖 **LLM:** I am about to save the patch task for Microsoft Windows in the patch register.
+### LLM call 6 (sent the whole history: 11 items)
 
 🔧 **Tool call:** `create_task`
 
 ```json
 {
-  "title": "Update Microsoft Windows on clinic computers",
-  "owner": "Ravi Kumar",
-  "source_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705",
   "cve_ids": [
-    "CVE-2026-145705",
-    "CVE-2026-105519",
-    "CVE-2026-96951"
+    "CVE-2026-145459",
+    "CVE-2022-32793",
+    "CVE-2022-26771",
+    "CVE-2024-27834"
   ],
-  "priority": "high",
-  "software": "Microsoft Windows",
-  "note": "Microsoft Windows vulnerabilities (newest added 2026-12-16)",
-  "due_date": "2027-01-07"
+  "owner": "Ravi Kumar",
+  "title": "Update iPhones and iPads software",
+  "software": "iPhones and iPads"
 }
 ```
 
@@ -682,47 +665,41 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
   "data": {
     "created": {
       "id": "T-002",
-      "title": "Update Microsoft Windows on clinic computers",
-      "software": "Microsoft Windows",
+      "title": "Update iPhones and iPads software",
+      "software": "iPhones and iPads",
       "cves": [
-        "CVE-2026-145705",
-        "CVE-2026-105519",
-        "CVE-2026-96951"
+        "CVE-2026-145459",
+        "CVE-2022-32793",
+        "CVE-2022-26771",
+        "CVE-2024-27834"
       ],
       "priority": "high",
       "status": "open",
-      "owner": "Ravi Kumar",
+      "owner": "",
       "due_date": "2027-01-07",
       "due_date_text": "Thu 7 Jan 2027",
-      "source_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705",
-      "notes": [
-        {
-          "at": "2026-12-31T17:14:25+05:30",
-          "at_text": "Thu 31 Dec 2026, 17:14 IST",
-          "text": "Microsoft Windows vulnerabilities (newest added 2026-12-16)"
-        }
-      ],
+      "source_url": "",
+      "notes": [],
       "version": 1,
-      "created_at": "2026-12-31T17:14:25+05:30",
-      "created_at_text": "Thu 31 Dec 2026, 17:14 IST",
-      "updated_at": "2026-12-31T17:14:25+05:30",
-      "updated_at_text": "Thu 31 Dec 2026, 17:14 IST",
+      "created_at": "2026-12-31T17:26:39+05:30",
+      "created_at_text": "Thu 31 Dec 2026, 17:26 IST",
+      "updated_at": "2026-12-31T17:26:39+05:30",
+      "updated_at_text": "Thu 31 Dec 2026, 17:26 IST",
       "days_left": 7,
       "overdue": false
-    }
+    },
+    "owner_left_empty": "Ravi Kumar was left out as the owner: no tool says that they look after this, and the user did not name them. Say that this task has no owner yet. The user can name one, or assign the device in the clinic app, under Governance, Devices."
   }
 }
 ```
 
-### LLM call 6 (sent the whole history: 11 items)
-
-🤖 **LLM:** I am about to display the patch dashboard.
+### LLM call 7 (sent the whole history: 13 items)
 
 🔧 **Tool call:** `show_patch_dashboard`
 
 ```json
 {
-  "title": "Clinic patch desk",
+  "title": "Clinic Patch Desk",
   "tab": "overview"
 }
 ```
@@ -739,9 +716,10 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
     "tasks": 2,
     "not_done": 2,
     "overdue": 0,
-    "critical": 0,
-    "vulnerabilities_without_a_task": 5,
+    "critical": 1,
+    "vulnerabilities_without_a_task": 8,
     "in_these_products": [
+      "Microsoft Windows",
       "Google Chrome",
       "WhatsApp Business",
       "Microsoft Office",
@@ -753,24 +731,16 @@ Check the software our clinic uses for vulnerabilities that attackers are exploi
 }
 ```
 
-### LLM call 7 (sent the whole history: 13 items)
+### LLM call 8 (sent the whole history: 15 items)
 
 ### ✅ Final answer
 
-Here are the two most urgent software vulnerabilities currently being exploited by attackers, now saved as tasks in the patch register:
+1. **Update Fortinet FortiGate (FortiOS) on FW-01** (Critical, due Sat 2 Jan 2027)
+   - **Software:** Fortinet FortiGate (FortiOS)
+   - **CVE IDs:** CVE-2024-21762
+   - **Owner:** Ravi Kumar
 
-1. **Update iOS and iPadOS on clinic phones and tablets**
+2. **Update iPhones and iPads software** (High, due Thu 7 Jan 2027)
    - **Software:** iPhones and iPads
-   - **Owner:** Ravi Kumar *(Assigned in clinic app under Governance, Devices)*
-   - **Priority:** High
-   - **Due Date:** Thu 7 Jan 2027 (7 days left)
-   - **CVE IDs:** `CVE-2026-145459`, `CVE-2022-32793`, `CVE-2022-26771`, `CVE-2024-27834`
-
-2. **Update Microsoft Windows on clinic computers**
-   - **Software:** Microsoft Windows
-   - **Owner:** Ravi Kumar *(Assigned in clinic app under Governance, Devices)*
-   - **Priority:** High
-   - **Due Date:** Thu 7 Jan 2027 (7 days left)
-   - **CVE IDs:** `CVE-2026-145705`, `CVE-2026-105519`, `CVE-2026-96951`
-
-*(Note: The patch dashboard has now been opened for your review.)*
+   - **CVE IDs:** CVE-2026-145459, CVE-2022-32793, CVE-2022-26771, CVE-2024-27834
+   - **Owner:** None assigned yet *(People are assigned to devices in the clinic app under Governance, Devices)*

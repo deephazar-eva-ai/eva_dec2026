@@ -1,7 +1,7 @@
 # Log: example-7-rule-6 (Week 3 and week 4 tools together)
 
 Model: `Gemini: gemini-2.5-flash`  
-Run at: 2026-12-31 17:18 IST  
+Run at: 2026-12-31 17:30 IST  
 MCP server: patch_desk over MCP (stdio), read and write; clinic app over MCP (HTTP)  
 Raw LLM requests and responses: [example-7-rule-6.trace.jsonl](example-7-rule-6.trace.jsonl)
 
@@ -15,7 +15,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
 
 ```json
 {
-  "query": "get_security_checklist check_clinic_software search_exploited_vulnerabilities dpdp_penalty_lookup show_patch_dashboard get_next_actions"
+  "query": "get_security_checklist check_clinic_software dpdp_penalty_lookup show_patch_dashboard"
 }
 ```
 
@@ -53,7 +53,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
       },
       {
         "name": "check_clinic_software",
-        "description": "Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.\nReturns one entry per software, most urgent first, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)\nand whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For \"are we at risk?\" or \"what must we update?\",\nuse get_device_inventory first, if there is such a tool: it knows the devices and their versions.",
+        "description": "Check the clinic's hand-written software list, which has no versions, against the live CISA catalogue of vulnerabilities that attackers are exploiting.\nReturns one entry per software, in the catalogue's order of urgency, with the newest vulnerabilities, all CVE ids that have no task yet (give them all to create_task), where the software is, who looks after it (suggested_owner)\nand whether the register already covers it. Use it to plan and save patch tasks, and when the clinic app's device inventory is not available. For \"are we at risk?\" or \"what must we update?\",\nuse get_device_inventory first, if there is such a tool: it knows the devices and their versions.",
         "input_schema": {
           "type": "object",
           "additionalProperties": false,
@@ -66,50 +66,6 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
               "type": "integer"
             }
           }
-        }
-      },
-      {
-        "name": "search_exploited_vulnerabilities",
-        "description": "Search the live CISA catalogue of vulnerabilities that attackers are exploiting, for any product, vendor or CVE id. Newest first.\nA product that is not found has no KNOWN EXPLOITED vulnerability; that does not prove it is safe.",
-        "input_schema": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "query": {
-              "description": "A product, a vendor or a CVE id, such as 'FortiOS' or 'CVE-2024-3400'",
-              "maxLength": 100,
-              "minLength": 2,
-              "type": "string"
-            },
-            "days": {
-              "anyOf": [
-                {
-                  "maximum": 3650,
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "description": "Only those added in the last N days. Leave empty for all years."
-            },
-            "ransomware_only": {
-              "default": false,
-              "description": "true: only those known to be used for ransomware",
-              "type": "boolean"
-            },
-            "limit": {
-              "default": 5,
-              "maximum": 20,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          "required": [
-            "query"
-          ]
         }
       },
       {
@@ -142,27 +98,6 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
         }
       },
       {
-        "name": "get_next_actions",
-        "description": "Reads from the clinic app what the clinic should fix first: one ordered list from incident reports, privacy requests, devices, vendors, training, the security checklist and backups, each with why, how, and by when. The clinic app decides the order by fixed rules: keep it. Use it first for broad questions, such as what to do next, what is urgent or what is overdue. An empty list means only that these checks found nothing, not that the clinic is safe or compliant.",
-        "input_schema": {
-          "type": "object",
-          "required": [
-            "level"
-          ],
-          "properties": {
-            "level": {
-              "type": "string",
-              "enum": [
-                "now",
-                "this_week",
-                "all"
-              ],
-              "description": "now: only what is needed now. this_week: that and what is needed this week. all: that and what is needed this month."
-            }
-          }
-        }
-      },
-      {
         "name": "get_security_checklist",
         "description": "Reads the clinic's Rule 6 security safeguards checklist from the clinic app: each control (two-step sign-in, device encryption, backups, paper records, staff phishing awareness, and so on), whether it is done, partly done, not done or not answered, and whether its review is overdue. Use it to explain a Rule 6 gap or to check the clinic's security.",
         "input_schema": {
@@ -184,92 +119,6 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
 ```
 
 ### LLM call 2 (sent the whole history: 3 items)
-
-🔧 **Tool call:** `get_next_actions`
-
-```json
-{
-  "level": "now"
-}
-```
-
-📦 **Tool result** (`get_next_actions`, ok)
-
-```json
-{
-  "ok": true,
-  "data": {
-    "comes_first": "Send 1 incident report to CERT-In",
-    "in_your_answer": "Name what comes_first as the first thing to do, even if the user also asked about something else.",
-    "checked_at": "2026-12-31T17:14:00+05:30",
-    "checked_at_text": "Thu 31 Dec 2026, 17:14 IST",
-    "total": 7,
-    "counts": {
-      "now": 3,
-      "this_week": 2,
-      "this_month": 2
-    },
-    "actions": [
-      {
-        "level": "now",
-        "what": "Send 1 incident report to CERT-In",
-        "why": "A cyber incident must be reported within 6 hours of noticing it.",
-        "steps": [
-          "Open the incident and check the facts",
-          "Send the report form to CERT-In",
-          "Write the time you sent it in the incident"
-        ],
-        "due": "2026-12-31T18:44:00+05:30",
-        "due_text": "Thu 31 Dec 2026, 18:44 IST",
-        "rule": "CERT-In directions, 2022",
-        "page_in_the_clinic_app": "Incidents"
-      },
-      {
-        "level": "now",
-        "what": "Update Fortinet FortiGate (FortiOS) on FW-01",
-        "why": "Attackers use a weakness in version 7.0.13 for ransomware, and the firewall is reached from the internet.",
-        "steps": [
-          "Make a copy of the firewall's settings",
-          "Install version 7.0.14 or later, outside opening hours",
-          "Write the new version in the inventory"
-        ],
-        "who": "Ravi Kumar",
-        "rule": "Rule 6",
-        "page_in_the_clinic_app": "Governance, Devices"
-      },
-      {
-        "level": "now",
-        "what": "Make a backup: the last good one is 9 days old",
-        "why": "If the computer fails today, nine days of records are gone.",
-        "steps": [
-          "Connect the backup disk",
-          "Press Back up now",
-          "Unplug the disk and keep it somewhere else"
-        ],
-        "overdue": true,
-        "rule": "Rule 6",
-        "page_in_the_clinic_app": "Governance, Backups"
-      }
-    ],
-    "notes": [
-      "Which incidents and privacy requests these are is never shared with an AI program. The clinic app shows it.",
-      "Less urgent actions were left out: counts has how many. Ask for level all to see them."
-    ],
-    "could_not_be_checked": [],
-    "checked": [
-      "Incidents",
-      "Privacy requests",
-      "Devices",
-      "Vendors",
-      "Training",
-      "Security checklist",
-      "Backups"
-    ]
-  }
-}
-```
-
-### LLM call 3 (sent the whole history: 5 items)
 
 🔧 **Tool call:** `get_security_checklist`
 
@@ -393,7 +242,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
 }
 ```
 
-### LLM call 4 (sent the whole history: 7 items)
+### LLM call 3 (sent the whole history: 5 items)
 
 🔧 **Tool call:** `check_clinic_software`
 
@@ -409,6 +258,21 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
 {
   "ok": true,
   "data": {
+    "most_urgent": [
+      {
+        "software": "Fortinet FortiGate (FortiOS)",
+        "devices": "FW-01",
+        "version_now": "7.0.13",
+        "update_to_at_least": "7.0.14",
+        "cve_ids": [
+          "CVE-2024-21762"
+        ],
+        "used_for_ransomware": true,
+        "looked_after_by": "Ravi Kumar",
+        "already_in_register": "T-001"
+      }
+    ],
+    "most_urgent_means": "The clinic app compared the versions: these devices have a weakness that attackers use. Each of these comes before everything in `software`, which is only possibly affected. The most urgent tasks start with those here that are not in the register.",
     "days": 90,
     "before_create_task": "This list does not say who looks after everything, nor which versions there are. If you have not called get_device_inventory yet and have that tool, call it before create_task: it knows the most urgent devices, and who looks after them (looked_after_by). If it is not available, go on without an owner.",
     "software_checked": 7,
@@ -433,7 +297,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
             "ransomware": false,
             "what": "Apple iOS and iPadOS contain a SQL injection vulnerability in MobileBackup in which processing a maliciously crafted SQLite database during backup may lead to arbitrary code execution.",
             "advisory": "https://support.apple.com/en-us/150281",
-            "already_in_register": "T-001"
+            "already_in_register": "T-002"
           },
           {
             "cve": "CVE-2022-32793",
@@ -444,7 +308,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
             "ransomware": false,
             "what": "Apple iOS, iPadOS, macOS, tvOS, and watchOS contain an out-of-bounds write vulnerability in the GPU Drivers component that may allow an application to disclose kernel memory.",
             "advisory": "https://support.apple.com/en-us/HT213345",
-            "already_in_register": "T-001"
+            "already_in_register": "T-002"
           },
           {
             "cve": "CVE-2022-26771",
@@ -455,7 +319,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
             "ransomware": false,
             "what": "Apple iOS, iPadOS, watchOS, and tvOS contain a memory corruption vulnerability that could allow a malicious application to execute arbitrary code with kernel privileges. Apple identifies the affected component as …",
             "advisory": "https://support.apple.com/en-us/HT213258",
-            "already_in_register": "T-001"
+            "already_in_register": "T-002"
           }
         ]
       },
@@ -465,8 +329,12 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
         "suggested_owner": "",
         "count": 3,
         "ransomware": 0,
-        "not_in_register": 0,
-        "cve_ids_without_a_task": [],
+        "not_in_register": 3,
+        "cve_ids_without_a_task": [
+          "CVE-2026-145705",
+          "CVE-2026-105519",
+          "CVE-2026-96951"
+        ],
         "newest": [
           {
             "cve": "CVE-2026-145705",
@@ -476,8 +344,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
             "added_text": "Wed 16 Dec 2026",
             "ransomware": false,
             "what": "Microsoft Windows contains an out-of-bounds read vulnerability in HTTP.sys that allows an unauthenticated remote attacker to disclose sensitive memory by sending crafted HTTP requests.",
-            "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705",
-            "already_in_register": "T-002"
+            "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
           },
           {
             "cve": "CVE-2026-105519",
@@ -487,8 +354,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
             "added_text": "Thu 10 Dec 2026",
             "ransomware": false,
             "what": "Microsoft Windows Internet Information Services (IIS) contains an improper resolution of path equivalence vulnerability that allows an unauthenticated attacker to execute code over a network. Successful exploitation …",
-            "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
-            "already_in_register": "T-002"
+            "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
           },
           {
             "cve": "CVE-2026-96951",
@@ -498,8 +364,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
             "added_text": "Tue 13 Oct 2026",
             "ransomware": false,
             "what": "Microsoft Windows Shell contains a command injection vulnerability that allows an unauthorized attacker to bypass a security feature over a network.",
-            "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951",
-            "already_in_register": "T-002"
+            "advisory": "https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-96951"
           }
         ]
       },
@@ -619,14 +484,14 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
     ],
     "source": {
       "catalogue": "CISA Known Exploited Vulnerabilities",
-      "downloaded_at": "2026-12-31T11:44+00:00",
-      "downloaded_at_text": "Thu 31 Dec 2026, 17:14 IST"
+      "downloaded_at": "2026-12-31T11:56+00:00",
+      "downloaded_at_text": "Thu 31 Dec 2026, 17:26 IST"
     }
   }
 }
 ```
 
-### LLM call 5 (sent the whole history: 9 items)
+### LLM call 4 (sent the whole history: 7 items)
 
 🔧 **Tool call:** `dpdp_penalty_lookup`
 
@@ -654,7 +519,7 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
 }
 ```
 
-### LLM call 6 (sent the whole history: 11 items)
+### LLM call 5 (sent the whole history: 9 items)
 
 🔧 **Tool call:** `show_patch_dashboard`
 
@@ -677,9 +542,10 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
     "tasks": 2,
     "not_done": 2,
     "overdue": 0,
-    "critical": 0,
-    "vulnerabilities_without_a_task": 5,
+    "critical": 1,
+    "vulnerabilities_without_a_task": 8,
     "in_these_products": [
+      "Microsoft Windows",
       "Google Chrome",
       "WhatsApp Business",
       "Microsoft Office",
@@ -691,15 +557,30 @@ How far are we with the security safeguards of Rule 6, and which exploited vulne
 }
 ```
 
-### LLM call 7 (sent the whole history: 13 items)
+### LLM call 6 (sent the whole history: 11 items)
 
 ### ✅ Final answer
 
-Here is the clinic's security safeguards status under Rule 6:
+Here is where the clinic stands on Rule 6 safeguards, exploited vulnerabilities, and penalties:
 
-1. **Next action first**: Send 1 incident report to CERT-In (due Thu 31 Dec 2026, 18:44 IST).
-2. **Rule 6 checklist status**: 6 controls done (two-step sign-in, antivirus, no pen drives, paper records, clean desk, automatic updates), 1 partial (unique logins), 1 not done (device encryption), 3 not answered (remote wipe, offline backup, phishing training), and 1 not applicable. One review (automatic updates) is overdue.
-3. **Exploited vulnerabilities making it worse**: 6 software products have vulnerabilities in CISA's catalogue (Google Chrome, WhatsApp Business, Microsoft Office, FortiGate firewall, iPhones/iPads, and Microsoft Windows), with 5 specific CVE IDs not yet in the patch register. Notably, FW-01 requires an urgent firewall update (FortiOS version 7.0.14 or later) as attackers use a weakness in version 7.0.13 for ransomware.
-4. **Maximum penalty**: Up to ₹250 crore under Section 8(5) and the Schedule (Item 1) of the DPDP Act for failing to take reasonable security safeguards.
+### 1. Rule 6 Security Safeguards Checklist Status
+* **Done (6 controls):** Two-step sign-in, antivirus, no pen drives, paper records, clean desk, and automatic updates (though its review was due on Fri 11 Dec 2026).
+* **Partially done (1 control):** Unique logins and password manager use.
+* **Not done (1 control):** Device encryption (laptops unencrypted, phones without PINs).
+* **Not answered / pending review (3 controls):** Remote wipe, offline backup, and staff phishing awareness.
+* **Not applicable (1 control):** Visitor register.
 
-The patch dashboard is now open on the **threats** tab.
+### 2. Explorted Vulnerabilities (CISA Known Exploited Catalogue)
+Six of the clinic's software categories have active exploited vulnerabilities (8 CVEs without tasks):
+* **FortiGate Firewall (`FW-01`):** FortiOS 7.0.13 (Ransomware-exploited CVE-2024-21762; update to at least 7.0.14 needed immediately).
+* **Microsoft Windows:** 3 unpatched CVEs.
+* **Google Chrome:** 2 unpatched CVEs.
+* **WhatsApp Business:** 1 unpatched CVE.
+* **Microsoft Office:** 1 unpatched CVE.
+* **FortiGate firewall (other items):** 1 unpatched CVE.
+*(Apple iOS/iPadOS is also tracked, with existing register tasks).*
+
+### 3. Maximum Penalty for Rule 6 Breach
+Under Section 8(5) of the DPDP Act and Item 1 of the Schedule, failing to maintain reasonable security safeguards carries a maximum penalty of **up to ₹250 crore**.
+
+*The dashboard has been opened on the **threats** tab.*
