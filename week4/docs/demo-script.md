@@ -1,5 +1,7 @@
 # Demo video: what to show (about 4 minutes)
 
+The full text to read aloud, scene by scene and at a calmer speed (7 to 8 minutes): [voiceover script](demo/voiceover-script.md).
+
 ## Before recording
 
 1. `cd week4 && uv sync && uv run python host/install_host.py`
@@ -19,7 +21,7 @@
 | 0:55 | The approval card appears. Read it, press **Approve**. Do the same for the second task | "It may not change my file without asking. This is in the code, not in the prompt." |
 | 1:20 | The dashboard opens. Go through Overview, Board and Threats | "This page is made with Prefab, and it comes from the MCP server." |
 | 1:45 | On Threats, press **Create a task**. On Board, press **Start** | "The buttons call the same MCP tools and change the same file." |
-| 1:55 | Open the **Clinic** tab. Press **Create a task** on the firewall | "This comes from the clinic app's own MCP server, a second one: which device, which version, and who looks after it." |
+| 1:55 | Open the **Clinic** tab. Point at the firewall: its versions, and **In the register: T-001** | "This comes from the clinic app's own MCP server, a second one: which device, which version, and who looks after it." |
 | 2:05 | Go back to the panel: the changes are listed there. Ask: "What did I just change?" | "The agent knows what I did on the page." |
 | 2:15 | Under **Pick a question…**, choose **Explain a vulnerability**, type `CVE-2024-21762`, press **Fill in the question**. Show the text; don't press Ask, and empty the box | "The server also offers questions. I pick these, not the model." |
 | 2:25 | Ask: "Mark task T-999 as done." | "**A failure.** The error tells the model what to do next: look at the list, and don't guess." |
