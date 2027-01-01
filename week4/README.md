@@ -206,6 +206,8 @@ uv run python cli/run_tests.py              # everything, about a minute
 
 No test needs an LLM, a key or the internet. The browser tests need Chrome: they load the real extension, approve and decline changes, and press the buttons of the dashboard. They are skipped if there is no Chrome. The result of the last run is in [`docs/test-output.txt`](docs/test-output.txt).
 
+**Does the LLM pick the right tools?** The [evaluation set](evals/README.md) asks it 30 questions and checks the tools, the register and the answer. This one does need an LLM and a key: `uv run python cli/run_evals.py`.
+
 ## Limits
 
 - `check_clinic_software` works from a list without versions, so a product is "possibly affected until updated". A product that is not in it is not proven safe.
@@ -218,4 +220,4 @@ No test needs an LLM, a key or the internet. The browser tests need Chrome: they
 
 ## Where things are
 
-`patch_desk/` the MCP server · `clinic_agent/` the agent · `extension/` the Chrome side panel · `host/` the installer · `cli/` the command line and the test runner · `demo_clinic/` week 3's demo clinic (fictional data) · `tests/` · `logs/` · [`docs/demo-script.md`](docs/demo-script.md) what to show in the video · [`docs/class-notes-check.md`](docs/class-notes-check.md) what the class notes teach, and what was missing · [`docs/todo.md`](docs/todo.md) the to-do list
+`patch_desk/` the MCP server · `clinic_agent/` the agent · `extension/` the Chrome side panel · `host/` the installer · `cli/` the command line and the test runner · `demo_clinic/` week 3's demo clinic (fictional data) · `tests/` · [`evals/`](evals/README.md) the evaluation set · `logs/` · [`docs/demo-script.md`](docs/demo-script.md) what to show in the video · [`docs/class-notes-check.md`](docs/class-notes-check.md) what the class notes teach, and what was missing · [`docs/todo.md`](docs/todo.md) the to-do list

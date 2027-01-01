@@ -19,7 +19,8 @@ The clinic app has its own list, in `dataprotection-onprem`. Why each gap matter
 ## Later
 
 - [ ] **Try the agent with the real clinic app:** since the latest changes, its questions were tested only against the demo clinic. [How to switch, and how far it is](real-clinic-app.md).
-- [ ] **Evaluation set:** does the LLM pick the right tools? With session 7.
+- [x] **Evaluation set, first version:** 30 cases that check the tools, the register and the answer, without a second LLM. [How it works](../evals/README.md).
+- [ ] **Evaluation set, baseline:** run all cases three times and save the report. On 1 January 2027 only 8 of the 30 cases were run, once; all 8 passed. Extend it with session 7.
 
 ## Question: does the data of the MCP tools come from the on-prem application?
 
