@@ -1,6 +1,6 @@
 # Demo video: what to show (about 5 minutes)
 
-The full text to read aloud, scene by scene and at a calmer speed (8 to 9 minutes): [voiceover script](demo/voiceover-script.md).
+The full text to read aloud, scene by scene and at a calmer speed (8 to 9 minutes): [voiceover script](demo/week4_voiceover-script.md).
 
 ## Before recording
 
