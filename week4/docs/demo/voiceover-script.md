@@ -101,7 +101,18 @@ The video uses the real clinic app, `dataprotection-onprem`, with its developmen
 >
 > So one agent is connected to two servers: one over standard input and output, the other over HTTP, with a token.
 
-**Do:** open the tab with the sequence diagram. Follow the arrows with the mouse, from top to bottom.
+**Do:** open the tab with the [sequence diagram](https://github.com/deephazar-eva-ai/eva_dec2026/blob/main/week4/docs/design/architecture-mapping.md#the-same-picture-for-this-project). Follow the arrows with the mouse, from top to bottom:
+
+| When you say | Point at |
+|---|---|
+| "the agent asks each server which tools it has" | `tools/list + token` and the reply |
+| "my question goes to the model" | `your question`, then `question + search_tools, call_tool` |
+| "it only asks for a tool" | `call_tool(get_vendor_status)` |
+| "The agent makes the call" | `tools/call get_vendor_status + token` |
+| "gives the result back, and the model writes the answer" | `tool result`, `text, no tool call`, then `final answer` |
+| "only the fields it's allowed to" | `allowed fields only` |
+
+The diagram's example is a question about vendor contracts, not WinRAR: the steps are the same for every question to the clinic app.
 
 **Say:**
 > This is what happens with every question. When the panel opens, the agent asks each server which tools it has. Then my question goes to the model. The model can't reach the clinic app itself: it only asks for a tool. The agent makes the call, gives the result back, and the model writes the answer.
