@@ -4,7 +4,7 @@ The clinic app has its own list, in `dataprotection-onprem`. Why each gap matter
 
 ## To submit week 4
 
-- [ ] Record the video ([script](demo-script.md)) and add its YouTube link to the [README](../README.md).
+- [x] Record the video ([script](demo-script.md)) and add its YouTube link to the [README](../README.md): https://youtu.be/hDwQox7Uuo0
 - [ ] Submit both links on the LMS.
 
 ## Gaps against the class notes

@@ -12,7 +12,7 @@ The [week 3 agent](../week3/README.md) told a small clinic that it was not ready
 
 ![The dashboard after that prompt](screenshots/dashboard.png)
 
-**Demo video:** *add the YouTube link here.*
+**Demo video:** https://youtu.be/hDwQox7Uuo0
 
 <img src="screenshots/approval.png" alt="The side panel asks before a task is saved" width="330"> <img src="screenshots/panel.png" alt="The answer in the side panel" width="330">
 
