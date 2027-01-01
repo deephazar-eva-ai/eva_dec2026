@@ -19,9 +19,25 @@ Due dates are IST calendar dates in `YYYY-MM-DD` format. Priority-based defaults
 | Medium | 30 days |
 | Low | 90 days |
 
+## Limits
+
+| What | Limit |
+|---|---|
+| Tasks in the register | 500 |
+| CVE ids per task | 20 |
+| Notes per task | 50 |
+| History events | 300; the oldest are removed first |
+| A new due date | From today to two years ahead |
+
+A task that is already overdue can still be changed without choosing a new date.
+
+## Duplicates
+
+A new task is refused if the register has an unfinished task for the same software with the same title or a shared CVE id. The error names that task, so that it can be updated instead.
+
 ## Concurrency
 
-On Linux and macOS, an advisory lock protects the complete read-change-write transaction. This prevents simultaneous Chrome or CLI processes from losing updates.
+On Linux and macOS, an advisory lock protects the complete read-change-write transaction. This prevents simultaneous Chrome or CLI processes from losing updates. A program waits about 5 seconds for the lock; then nothing is changed and the error says to try once more. On Windows there is no lock between programs.
 
 Updates also use task versions. An update with an old `expected_version` is refused if another writer changed the task in the meantime.
 
@@ -39,4 +55,4 @@ A damaged register is never overwritten. The error names the backup when one exi
 
 ## History
 
-Create, update, and delete operations append history events. History is bounded and deletes retain the task id, title, action, time, and supplied reason. Histories are used for visibility, not as the authoritative task state.
+Create, update, and delete operations append history events. History keeps the last 300 events. Deletes retain the task id, title, action, time, and supplied reason. Histories are used for visibility, not as the authoritative task state.
