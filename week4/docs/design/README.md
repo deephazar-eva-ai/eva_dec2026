@@ -3,6 +3,7 @@
 This folder describes the design of the Clinic Desk Agent introduced in week 4.
 
 - [System architecture](architecture.md)
+- [The reference diagram and this project](architecture-mapping.md)
 - [MCP server and tools](mcp-server.md)
 - [Patch register](patch-register.md)
 - [Dashboard and UI security](dashboard.md)
