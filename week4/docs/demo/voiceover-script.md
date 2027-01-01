@@ -2,7 +2,7 @@
 
 The words to say while recording the week 4 demo: the Clinic Desk Agent, a Chrome side panel whose Python agent now uses our own MCP server. The setup steps and a one-line version of each scene are in [demo-script.md](../demo-script.md).
 
-**Running time:** about 8 minutes, or about 7 without the scenes marked *optional*. This is spoken at a calm speed, with short waits for the tools.
+**Running time:** about 9 minutes, or about 8 without the scenes marked *optional*. This is spoken at a calm speed, with short waits for the tools.
 
 The video uses the real clinic app, `dataprotection-onprem`, with its development clinic. The vulnerabilities are real and live. The tasks, devices and versions below are what the app and the agent gave in two rehearsals on 1 January 2027. If you update a device in the clinic app before recording, rehearse again.
 
@@ -19,8 +19,9 @@ The video uses the real clinic app, `dataprotection-onprem`, with its developmen
 2. Show only test data. Keep the clinic app's pages with patients, privacy requests and incidents off the screen.
 3. Reload the extension in `chrome://extensions`, so that it uses the newest code.
 4. The panel says **connected**, **21 tools, loaded when needed** and **clinic app over MCP**. **Read only** is off.
-5. A terminal is open in `week4/`, cleared, with large text.
-6. Close `.env` and Settings. **Never show them: they hold your key and the clinic app's token.**
+5. [The architecture mapping](https://github.com/deephazar-eva-ai/eva_dec2026/blob/main/week4/docs/design/architecture-mapping.md#the-same-picture-for-this-project) is open in another tab, at the sequence diagram, for scene 5. Check that the diagram is drawn.
+6. A terminal is open in `week4/`, cleared, with large text.
+7. Close `.env` and Settings. **Never show them: they hold your key and the clinic app's token.**
 
 ---
 
@@ -91,14 +92,21 @@ The video uses the real clinic app, `dataprotection-onprem`, with its developmen
 
 ---
 
-## Scene 5: A second MCP server (≈ 35 s)
+## Scene 5: A second MCP server, and how it all fits (≈ 80 s)
 
 **Do:** open the **Clinic** tab. Point at WinRAR: the device, its versions, and **In the register: T-001**.
 
 **Say:**
-> This tab comes from a second MCP server, the one in the clinic's own app. It knows every device: this front desk computer has WinRAR 7.12, and it needs 7.13 or later. It also knows that the task is already in the register, so nobody does the work twice.
+> This tab comes from a second MCP server, the one in the clinic's own app. It knows every device: this front desk computer has WinRAR 7.12, and it needs 7.13 or later. And the agent has matched that with my register: the task is already there, so nobody does the work twice.
 >
-> So the agent is one client with two servers: one over standard input and output, the other over HTTP, with a token.
+> So one agent is connected to two servers: one over standard input and output, the other over HTTP, with a token.
+
+**Do:** open the tab with the sequence diagram. Follow the arrows with the mouse, from top to bottom.
+
+**Say:**
+> This is what happens with every question. When the panel opens, the agent asks each server which tools it has. Then my question goes to the model. The model can't reach the clinic app itself: it only asks for a tool. The agent makes the call, gives the result back, and the model writes the answer.
+>
+> The token stays in the agent. The model never sees it. And the clinic's server sends only the fields it's allowed to, and never patient data.
 
 ---
 
@@ -196,7 +204,7 @@ The video uses the real clinic app, `dataprotection-onprem`, with its developmen
 **On screen:** the dashboard, on **Overview**.
 
 **Say:**
-> So that's the Clinic Desk Agent. It finds what's dangerous, it asks before it changes anything, and it shows its work. Thank you for watching.
+> So that's the Clinic Desk Agent. It finds what's dangerous, it asks before it changes anything, and it shows its work. The model, the agent and the servers each have one job, and that's the foundation I'll build on. Thank you for watching.
 
 ---
 
@@ -210,7 +218,7 @@ The video uses the real clinic app, `dataprotection-onprem`, with its developmen
 | Contract tests without a model | 12 |
 | The tool calls (the logs) | the steps in the panel in every scene, and 11 |
 
-If you need a shorter video, leave out scene 7 first. If you leave out scene 11, open one more step in the panel, so that the tool calls are clearly seen.
+If you need a shorter video, leave out scene 7 first, then the diagram in scene 5. If you leave out scene 11, open one more step in the panel, so that the tool calls are clearly seen.
 
 ## If something goes wrong while recording
 

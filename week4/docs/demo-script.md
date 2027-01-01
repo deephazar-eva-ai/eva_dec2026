@@ -1,6 +1,6 @@
-# Demo video: what to show (about 4 minutes)
+# Demo video: what to show (about 5 minutes)
 
-The full text to read aloud, scene by scene and at a calmer speed (7 to 8 minutes): [voiceover script](demo/voiceover-script.md).
+The full text to read aloud, scene by scene and at a calmer speed (8 to 9 minutes): [voiceover script](demo/voiceover-script.md).
 
 ## Before recording
 
@@ -22,13 +22,14 @@ The full text to read aloud, scene by scene and at a calmer speed (7 to 8 minute
 | 1:20 | The dashboard opens, perhaps on the Clinic tab. Go through Overview, Board and Threats | "This page is made with Prefab, and it comes from the MCP server." |
 | 1:45 | On Threats, press **Create a task**. On Board, press **Start** on WinRAR | "The buttons call the same MCP tools and change the same file." |
 | 1:55 | Open the **Clinic** tab. Point at WinRAR on PC-01: 7.12 → 7.13, and **In the register: T-001** | "This comes from the clinic app's own MCP server, a second one: which device, which version, and what it must be updated to." |
-| 2:05 | Go back to the panel: the changes are listed there. Ask: "What did I just change?" | "The agent knows what I did on the page." |
-| 2:15 | Under **Pick a question…**, choose **Explain a vulnerability**, type `CVE-2024-21762`, press **Fill in the question**. Show the text; don't press Ask, and empty the box | "The server also offers questions. I pick these, not the model." |
-| 2:25 | Ask: "Mark task T-999 as done." | "**A failure.** The error tells the model what to do next: look at the list, and don't guess." |
-| 2:50 | Ask: "Delete task T-001, it was a mistake." Type a reason and press **Decline** | "The card shows the real title from the register. I say no, and nothing changes." |
-| 3:10 | Turn on **Read only**. Run example 2 | "Now the server itself refuses. No prompt can get around that." |
-| 3:30 | Press **LLM console** and scroll | "Every request to the model, and every response." |
-| 3:45 | In a terminal: `uv run pytest tests/test_contract.py -v` | "The contract tests: no LLM, no key, a few seconds." |
+| 2:05 | Show the sequence diagram in the [architecture mapping](design/architecture-mapping.md#the-same-picture-for-this-project) | "The model only asks for a tool. The agent makes the call, and the token stays there." |
+| 2:30 | Go back to the panel: the changes are listed there. Ask: "What did I just change?" | "The agent knows what I did on the page." |
+| 2:40 | Under **Pick a question…**, choose **Explain a vulnerability**, type `CVE-2024-21762`, press **Fill in the question**. Show the text; don't press Ask, and empty the box | "The server also offers questions. I pick these, not the model." |
+| 2:50 | Ask: "Mark task T-999 as done." | "**A failure.** The error tells the model what to do next: look at the list, and don't guess." |
+| 3:15 | Ask: "Delete task T-001, it was a mistake." Type a reason and press **Decline** | "The card shows the real title from the register. I say no, and nothing changes." |
+| 3:35 | Turn on **Read only**. Run example 2 | "Now the server itself refuses. No prompt can get around that." |
+| 3:55 | Press **LLM console** and scroll | "Every request to the model, and every response." |
+| 4:10 | In a terminal: `uv run pytest tests/test_contract.py -v` | "The contract tests: no LLM, no key, a few seconds." |
 
 ## If something goes wrong while recording
 
