@@ -4,7 +4,7 @@ The words to say while recording the week 4 demo: the Clinic Desk Agent, a Chrom
 
 **Running time:** about 8 minutes, or about 7 without the scenes marked *optional*. This is spoken at a calm speed, with short waits for the tools.
 
-Everything about the clinic is fictional: Sunrise Family Clinic, Ravi Kumar, the devices and the vendors are the demo clinic's made-up data. The vulnerabilities are real and live.
+The video uses the real clinic app, `dataprotection-onprem`, with its development clinic. The vulnerabilities are real and live. The tasks, devices and versions below are what the app and the agent gave in two rehearsals on 1 January 2027. If you update a device in the clinic app before recording, rehearse again.
 
 **How to read this script**
 
@@ -16,16 +16,17 @@ Everything about the clinic is fictional: Sunrise Family Clinic, Ravi Kumar, the
 ## Before you press record
 
 1. Do the steps in [demo-script.md → Before recording](../demo-script.md#before-recording). Start with an **empty register**, or the tasks won't be T-001 and T-002.
-2. Reload the extension in `chrome://extensions`, so that it uses the newest code.
-3. The panel says **connected**, **21 tools, loaded when needed** and **clinic app over MCP**. **Read only** is off.
-4. A terminal is open in `week4/`, cleared, with large text.
-5. Close `.env` and Settings. **Never show them: they hold your key.**
+2. Show only test data. Keep the clinic app's pages with patients, privacy requests and incidents off the screen.
+3. Reload the extension in `chrome://extensions`, so that it uses the newest code.
+4. The panel says **connected**, **21 tools, loaded when needed** and **clinic app over MCP**. **Read only** is off.
+5. A terminal is open in `week4/`, cleared, with large text.
+6. Close `.env` and Settings. **Never show them: they hold your key and the clinic app's token.**
 
 ---
 
 ## Scene 1: What this is (≈ 35 s)
 
-**On screen:** the demo clinic's tab, with the side panel open.
+**On screen:** the clinic app's tab, on a page without names of patients or staff, with the side panel open. Not **Governance → Devices**: it can show who looks after each device.
 
 **Say:**
 > This is the Clinic Desk Agent. Last week, it could tell a small clinic that it wasn't ready for the security rule of India's data protection law. But it could only tell. It couldn't help to fix anything.
@@ -54,17 +55,19 @@ Everything about the clinic is fictional: Sunrise Family Clinic, Ravi Kumar, the
 
 ## Scene 3: It has to ask me (≈ 55 s)
 
-**Do:** when the first approval card appears, point at the title, the priority and the owner. Don't press anything yet.
+**Do:** when the first approval card appears, point at the title and the CVE id. Don't press anything yet.
 
 **Say:**
 > Now it stops. It wants to save a task, and it isn't allowed to do that without asking me. That rule is in the code, not in the prompt, so the model can't talk its way around it.
 >
-> The first task is the clinic's firewall. This weakness is used for ransomware, so it's critical, and it's due in two days. The owner is Ravi Kumar, because the device list says that he looks after the firewall.
+> The first task is WinRAR, on a front desk computer. Its weakness is used for ransomware, so it's critical, and it's due in two days.
+>
+> I asked for an owner too, but there isn't one. The clinic app doesn't share staff names with this agent, because its token doesn't allow that. So the agent leaves the owner empty, and doesn't make up a name.
 
 **Do:** press **Approve**. Wait for the second card and read it.
 
 **Say:**
-> And here's the second one. [It has an owner too, from the same list. / This one has no owner. The device list doesn't name anybody, so the agent leaves it empty and doesn't make up a name.]
+> And here's the second one: Windows 11, on three computers. One task covers all three.
 
 **Do:** press **Approve**.
 
@@ -74,14 +77,14 @@ Everything about the clinic is fictional: Sunrise Family Clinic, Ravi Kumar, the
 
 **On screen:** the dashboard opens in a new tab.
 
-**Do:** scroll slowly through **Overview**, then open **Board**.
+**Do:** the dashboard may open on the **Clinic** tab. Choose **Overview** first, and scroll slowly through it. Then open **Board**.
 
 **Say:**
 > And this is the third kind of tool: a dashboard, made with Prefab. It comes from the MCP server itself. The model only gets a short summary, and I get the whole page.
 >
-> It shows what's late, what's critical, and who has the work.
+> It shows what's late, what's critical, and what still needs an owner.
 
-**Do:** on **Board**, press **Start** on the firewall task. Then open **Threats**, and press **Create a task** on a product that has none.
+**Do:** on **Board**, press **Start** on the WinRAR task. Then open **Threats**, and press **Create a task** on a product that has none, such as WhatsApp Business.
 
 **Say:**
 > It isn't just a picture. When I press Start, the task moves to In progress. And here, one click turns a live threat into a new task. These buttons use the same MCP tools as the agent, and they change the same file.
@@ -90,10 +93,10 @@ Everything about the clinic is fictional: Sunrise Family Clinic, Ravi Kumar, the
 
 ## Scene 5: A second MCP server (≈ 35 s)
 
-**Do:** open the **Clinic** tab. Point at the firewall: its versions, who looks after it, and **In the register: T-001**.
+**Do:** open the **Clinic** tab. Point at WinRAR: the device, its versions, and **In the register: T-001**.
 
 **Say:**
-> This tab comes from a second MCP server, the one in the clinic's own app. It knows every device: this firewall runs version 7.0.13, and it needs 7.0.14 or later. It also knows that the task is already in the register, so nobody does the work twice.
+> This tab comes from a second MCP server, the one in the clinic's own app. It knows every device: this front desk computer has WinRAR 7.12, and it needs 7.13 or later. It also knows that the task is already in the register, so nobody does the work twice.
 >
 > So the agent is one client with two servers: one over standard input and output, the other over HTTP, with a token.
 
@@ -213,9 +216,10 @@ If you need a shorter video, leave out scene 7 first. If you leave out scene 11,
 
 | What you see | What to do |
 |---|---|
-| "Trying again in 8 seconds" | The free limit per minute is reached. Wait, it goes on by itself; cut the pause later |
+| "Trying again in 20 seconds" | The free limit per minute is reached. It can take a minute or more. Wait, it goes on by itself; cut the pause later |
 | "first turn Read only off" under the examples | Turn **Read only** off, then choose the example again |
-| The firewall isn't one of the two tasks | The register wasn't empty: the firewall had a task already. Empty it and start scene 2 again |
+| WinRAR or Windows 11 isn't one of the two tasks | Either the register wasn't empty, or the devices in the clinic app have changed. Empty the register and start scene 2 again. If it is still different, say what you see |
+| The answer names Windows 11 first, but T-001 is WinRAR | That is normal: the clinic app puts Windows 11 first. Both are critical |
 | Scene 6 doesn't mention your changes | You pressed **New chat** in between. Change something on the board and ask again |
-| The **Clinic** tab says it isn't connected | Read the message: it says what to change. For the video, **Clinic app address** in Settings must be `http://127.0.0.1:8795`, and the demo clinic's two lines must be in `.env` |
+| The **Clinic** tab says it isn't connected | Read the message: it says what to change. For the video, **Clinic app address** in Settings must be `http://127.0.0.1:8790`, and `.env` must have the real app's address and token. See [Switch to the real clinic app](../real-clinic-app.md) |
 | "The agent isn't installed" | Run `uv run python host/install_host.py`, then close and open the panel |

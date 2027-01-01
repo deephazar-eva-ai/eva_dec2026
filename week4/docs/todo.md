@@ -37,7 +37,7 @@ Asked on 31 December 2026. **Partly.** Only the clinic tools can read from it, a
 
 | | Settings | `CLINIC_MCP_URL` | Token |
 |---|---|---|---|
-| Demo clinic, for the video | `http://127.0.0.1:8795` | `http://127.0.0.1:8795/mcp` | The one that `uv run python -m demo_clinic.server` prints |
-| Real clinic app | `http://127.0.0.1:8790` | `http://127.0.0.1:8790/mcp` | Made there under Governance, AI programs |
+| Demo clinic | `http://127.0.0.1:8795` | `http://127.0.0.1:8795/mcp` | The one that `uv run python -m demo_clinic.server` prints |
+| Real clinic app, for the video | `http://127.0.0.1:8790` | `http://127.0.0.1:8790/mcp` | Made there under Governance, AI programs |
 
 Over MCP the agent can only read from the clinic app, and never gets patient data.

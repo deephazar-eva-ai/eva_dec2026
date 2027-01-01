@@ -66,7 +66,7 @@ Then run `chmod 600 .env`. The token is a secret: never put it in a chat, a comm
 
 ## Back to the demo clinic
 
-The [demo video](demo-script.md) is planned with the demo clinic.
+The [demo video](demo-script.md) uses the real clinic app, so the demo clinic is not needed for it.
 
 1. Run `uv run python -m demo_clinic.server`, and put the two lines it prints into `.env`.
 2. Set the address in the panel's Settings to `http://127.0.0.1:8795`, save, and open the panel again.
